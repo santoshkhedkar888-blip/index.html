@@ -1,0 +1,32 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+    // फक्त JPG, PNG, WEBP आणि PDF (SVG/HTML सारखे प्रकार नकोत)
+    function isAllowedUpload() {
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    }
+    function ownsPhone(phone) {
+      return signedIn() && request.auth.token.phone_number is string
+        && request.auth.token.phone_number == '+91' + phone;
+    }
+    match /jobs/{customerPhone}/{fileName} {
+      // Admins and the Firebase-authenticated phone owner may read the private file.
+      allow read: if isAdmin() || ownsPhone(customerPhone);
+      allow create, update: if isAdmin()
+        && request.resource.size <= 5 * 1024 * 1024
+        && isAllowedUpload();
+      allow delete: if isAdmin();
+    }
+    match /customer_docs/{uid}/{fileName} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.size <= 5 * 1024 * 1024
+        && isAllowedUpload();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
