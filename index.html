@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SK Computer - ग्राहक व Admin पोर्टल</title>
+  <meta name="description" content="SK Computer - आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी). पॅन, आधार, उत्पन्न दाखला, ७/१२ व इतर ऑनलाइन सेवा.">
+  <meta name="theme-color" content="#1769e0">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SK Computer - आपले सरकार सेवा केंद्र, एकनाथवाडी">
+  <meta property="og:description" content="ऑनलाइन फॉर्म, पॅन, आधार, दाखले व इतर सेवा. WhatsApp: 8888146077">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231769e0'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESK%3C/text%3E%3C/svg%3E">
+  <script src="./vendor/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --primary: #1769e0;
+      --success: #198754;
+      --danger: #dc3545;
+      --warning: #f59e0b;
+      --dark: #172033;
+      --gray: #667085;
+      --light: #f5f8ff;
+      --border: #d0d5dd;
+    }
+    body {
+      margin: 0;
+      padding: 15px;
+      min-height: 100vh;
+      font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, "Segoe UI", Tahoma, sans-serif;
+      color: #1f2937;
+      background: linear-gradient(135deg, #eaf2ff, #f8fbff);
+    }
+    .container { width: 100%; max-width: 1100px; margin: auto; }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+    }
+    .logo { text-align: center; color: var(--primary); font-size: 30px; font-weight: 800; }
+    .subtitle { text-align: center; color: var(--gray); margin-bottom: 10px; }
+    h2, h3 { margin-top: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .full { grid-column: 1/-1; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.12);
+    }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 15px;
+      color: #fff;
+      background: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: inherit;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-green { background: var(--success); }
+    .btn-red { background: var(--danger); }
+    .btn-gray { background: #667085; }
+    .btn-orange { background: var(--warning); }
+    .btn-dark { background: var(--dark); }
+    .btn-small { padding: 8px 10px; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .center { text-align: center; }
+    .hidden { display: none !important; }
+    .msg { min-height: 20px; margin-top: 12px; text-align: center; font-size: 14px; font-weight: 600; }
+    .success { color: var(--success); }
+    .error { color: var(--danger); }
+    .info { color: var(--primary); }
+    .link { text-align: center; margin-top: 15px; }
+    .link a, .link .link-btn {
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .link .link-btn {
+      background: transparent;
+      border: 0;
+      padding: 2px 4px;
+      margin: 0;
+      font-size: inherit;
+      display: inline;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .link .link-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    .wa-link { color: var(--success); font-weight: 700; text-decoration: none; }
+    .phone-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .user-box {
+      background: var(--light);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      overflow-wrap: anywhere;
+    }
+    .verify {
+      background: #fff3cd;
+      color: #664d03;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ffecb5;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 15px 0; }
+    .stat { padding: 16px; border-radius: 12px; background: var(--light); text-align: center; }
+    .stat b { display: block; font-size: 25px; margin-top: 5px; }
+    .status-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cfe2ff; color: #084298; }
+    .status-completed { background: #d1e7dd; color: #0f5132; }
+    .status-cancelled { background: #f8d7da; color: #842029; }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .customer-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .customer-card.selected {
+      border-color: var(--primary);
+      background: #f5f9ff;
+    }
+    .customer-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .job-select-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .job-select-cb {
+      margin-top: 4px;
+    }
+    .bulk-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--light);
+      border: 1px solid #d5e4ff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .bulk-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bulk-select-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .bulk-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .bulk-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bulk-controls select {
+      width: auto;
+      min-width: 135px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .bulk-controls button {
+      margin-top: 0;
+    }
+    .pay-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #ccc;
+      font-size: 13px;
+    }
+    details {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    summary { cursor: pointer; font-weight: 700; }
+    .receipt {
+      max-width: 700px;
+      margin: auto;
+      border: 2px solid #222;
+      padding: 25px;
+      background: #fff;
+    }
+    .receipt.small { max-width: 300px; font-size: 12px; padding: 10px; }
+    .receipt-header {
+      text-align: center;
+      border-bottom: 1px solid #222;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #aaa;
+    }
+    .amount-box { background: #f5f5f5; padding: 12px; margin-top: 15px; }
+    .qr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 15px;
+      padding: 10px;
+    }
+    .sign {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 40px;
+      font-size: 13px;
+    }
+    .helper-note {
+      display: block;
+      color: var(--gray);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    @media (max-width: 700px) {
+      .form-grid, .filter-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      @page { margin: 10mm; }
+      body { background: #fff; padding: 0; }
+      .container > *:not(#receiptPrint) { display: none !important; }
+      #receiptPrint { box-shadow: none; padding: 0; margin: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <noscript>हे पोर्टल वापरण्यासाठी JavaScript चालू असणे आवश्यक आहे.</noscript>
+  <div class="container">
+    <div class="card">
+      <div class="logo">SK COMPUTER</div>
+      <div class="subtitle">आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर)</div>
+      <div class="center">
+        <a class="wa-link" href="https://wa.me/918888146077" target="_blank" rel="noopener">💬 WhatsApp वर संपर्क करा (8888146077)</a>
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <section id="authSection" class="card">
+      <h2 id="authTitle" class="center">ग्राहक लॉगिन</h2>
+      <div class="form-grid">
+        <div class="full">
+          <label for="email">ईमेल पत्ता</label>
+          <input type="email" id="email" placeholder="example@gmail.com" autocomplete="email">
+        </div>
+        <div class="full">
+          <label for="password">पासवर्ड</label>
+          <input type="password" id="password" placeholder="तुमचा पासवर्ड" autocomplete="current-password">
+        </div>
+      </div>
+      <button id="loginBtn">लॉगिन करा</button>
+      <button id="registerBtn" class="btn-green hidden">नवीन खाते तयार करा</button>
+      <button id="resetBtn" class="btn-gray hidden">पासवर्ड रीसेट ईमेल पाठवा</button>
+      <div class="link"><span id="toggleText">खाते नाही का?</span> <button type="button" id="toggleAuth" class="link-btn">येथे नोंदणी करा</button></div>
+      <div class="link" id="forgotBox"><button type="button" id="forgotPassword" class="link-btn">पासवर्ड विसरलात?</button></div>
+      <p id="authMsg" class="msg"></p>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="servicesCard" class="card">
+      <h3>आमच्या सेवा व लागणारी कागदपत्रे</h3>
+      <div id="serviceList"></div>
+      <small style="color:var(--gray)">कागदपत्रे योजनेनुसार बदलू शकतात. खात्रीसाठी WhatsApp वर विचारा.</small>
+    </section>
+
+    <!-- CUSTOMER -->
+    <section id="customerSection" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <h2>ग्राहक डॅशबोर्ड</h2>
+            <div class="user-box">ईमेल: <b id="customerEmail"></b></div>
+          </div>
+          <button id="customerLogout" class="btn-red">Logout</button>
+        </div>
+
+        <div id="verifyBox" class="verify hidden">
+          तुमचा ईमेल अजून व्हेरिफाय झालेला नाही. ईमेलमधील लिंकवर क्लिक करा (Spam फोल्डरही तपासा), मग खालील बटन दाबा.
+          <div class="actions">
+            <button id="verifyCheck" class="btn-green btn-small">मी व्हेरिफाय केले</button>
+            <button id="verifyResend" class="btn-gray btn-small">पुन्हा ईमेल पाठवा</button>
+          </div>
+        </div>
+
+        <div class="customer-card">
+          <h3>माझी माहिती</h3>
+          <div class="form-grid">
+            <div>
+              <label for="pName">पूर्ण नाव</label>
+              <input id="pName" placeholder="उदा. संतोष खेडकर">
+            </div>
+            <div>
+              <label for="pPhone">मोबाईल नंबर</label>
+              <input id="pPhone" inputmode="numeric" placeholder="10 अंकी मोबाईल नंबर">
+            </div>
+            <div class="full">
+              <label for="pAddress">पत्ता</label>
+              <textarea id="pAddress" rows="2" placeholder="गाव, तालुका, जिल्हा"></textarea>
+            </div>
+          </div>
+          <button id="saveProfile" class="btn-green">माहिती Save करा</button>
+        </div>
+
+        <div class="customer-card">
+          <h3>नवीन काम नोंदवा</h3>
+          <div class="form-grid">
+            <div class="full">
+              <label for="jService">सेवा</label>
+              <select id="jService"></select>
+            </div>
+            <div class="full">
+              <label for="jDetails">कामाचे तपशील</label>
+              <textarea id="jDetails" rows="2" placeholder="कामाबद्दल आवश्यक माहिती लिहा"></textarea>
+            </div>
+            <div class="full">
+              <label for="jRemarks">ग्राहक सूचना (Customer Remarks)</label>
+              <textarea id="jRemarks" rows="2" placeholder="कामाबाबत विशेष सूचना असल्यास लिहा (ऐच्छिक)"></textarea>
+            </div>
+            <div class="full">
+              <label for="jFile">कागदपत्र (JPG, PNG, WEBP किंवा PDF - कमाल ५ MB)</label>
+              <input type="file" id="jFile" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
+              <small class="helper-note">फक्त स्पष्ट फोटो किंवा PDF फाइल अपलोड करा.</small>
+            </div>
+          </div>
+          <button id="addJob" class="btn-green">काम नोंदवा</button>
+          <p id="customerMsg" class="msg"></p>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <h3 style="margin:0">माझी कामे</h3>
+          <button id="refreshMyJobs" class="btn-dark btn-small" style="margin:0">🔄 Refresh</button>
+        </div>
+        <div id="myJobs" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="adminSection" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <div>
+            <h2>SK Computer Admin Panel</h2>
+            <div class="user-box">Admin: <b id="adminEmail"></b></div>
+          </div>
+          <button id="adminLogout" class="btn-red">Logout</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">एकूण कामे<b id="statTotal">0</b></div>
+          <div class="stat">Pending<b id="statPending">0</b></div>
+          <div class="stat">Processing<b id="statProcessing">0</b></div>
+          <div class="stat">Completed<b id="statCompleted">0</b></div>
+        </div>
+
+        <div class="filter-grid">
+          <div>
+            <label for="adminSearch">शोधा</label>
+            <input id="adminSearch" placeholder="नाव / मोबाईल / तपशील">
+          </div>
+          <div>
+            <label for="serviceFilter">सेवेनुसार Filter</label>
+            <select id="serviceFilter">
+              <option value="all">सर्व सेवा</option>
+            </select>
+          </div>
+          <div>
+            <label for="statusFilter">Status Filter</label>
+            <select id="statusFilter">
+              <option value="all">सर्व Status</option>
+              <option>Pending</option>
+              <option>Processing</option>
+              <option>Completed</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top:8px">
+          <button id="newJobBtn" class="btn-green">➕ नवीन जॉब कार्ड</button>
+          <button id="refreshJobs" class="btn-dark">🔄 Refresh</button>
+        </div>
+        <p id="adminMsg" class="msg"></p>
+      </div>
+
+      <div class="card">
+        <h3>कामांची यादी</h3>
+        <div id="bulkToolbar" class="bulk-toolbar" role="region" aria-label="Bulk status actions">
+          <div class="bulk-left">
+            <label class="bulk-select-all">
+              <input type="checkbox" id="selectAllJobs">
+              <span>सर्व निवडा</span>
+            </label>
+            <span id="selectedCount" class="bulk-count">0 निवडले</span>
+          </div>
+          <div class="bulk-controls">
+            <select id="bulkStatusSelect" aria-label="नवीन Status निवडा">
+              <option value="Completed" selected>Completed</option>
+              <option value="Processing">Processing</option>
+              <option value="Pending">Pending</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button type="button" id="bulkApplyBtn" class="btn-green btn-small" disabled>Status अपडेट करा</button>
+            <button type="button" id="bulkClearBtn" class="btn-gray btn-small" disabled>निवड रद्द करा</button>
+          </div>
+        </div>
+        <div id="jobList"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN EDITOR -->
+    <section id="adminEditor" class="card hidden">
+      <h2 id="editTitle">जॉब कार्ड</h2>
+      <div class="form-grid">
+        <div>
+          <label for="eName">ग्राहकाचे नाव</label>
+          <input id="eName">
+        </div>
+        <div>
+          <label for="ePhone">मोबाईल</label>
+          <input id="ePhone" inputmode="numeric">
+        </div>
+        <div>
+          <label for="eService">सेवा</label>
+          <select id="eService"></select>
+        </div>
+        <div>
+          <label for="eStatus">Status</label>
+          <select id="eStatus">
+            <option>Pending</option>
+            <option>Processing</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="eDetails">कामाचे तपशील</label>
+          <textarea id="eDetails" rows="2"></textarea>
+        </div>
+        <div class="full">
+          <label for="eRemarks">ग्राहक सूचना (Customer Remarks)</label>
+          <textarea id="eRemarks" rows="2"></textarea>
+        </div>
+        <div class="full">
+          <label for="eNotes">Admin Notes</label>
+          <textarea id="eNotes" rows="2"></textarea>
+        </div>
+        <div>
+          <label for="eTotal">एकूण रक्कम (₹)</label>
+          <input id="eTotal" type="number" min="0" step="0.01">
+        </div>
+        <div>
+          <label>हिशोब</label>
+          <div id="eCalc" class="user-box" style="margin:0"></div>
+        </div>
+        <div class="full" id="eDoc"></div>
+        <div class="full">
+          <label>पेमेंट इतिहास</label>
+          <div id="ePayList"></div>
+          <div class="form-grid" style="margin-top:8px">
+            <input id="payAmt" type="number" min="0" step="0.01" placeholder="नवीन पेमेंट ₹">
+            <select id="payMode">
+              <option>रोख</option>
+              <option>UPI</option>
+              <option>इतर</option>
+            </select>
+          </div>
+          <button id="payAdd" class="btn-orange btn-small">➕ पेमेंट जोडा</button>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:15px">
+        <button id="saveJob" class="btn-green">Save</button>
+        <button id="waBtn" class="btn-green">WhatsApp पाठवा</button>
+        <button id="receiptBtn" class="btn-orange">पावती</button>
+        <button id="closeEditor" class="btn-gray">Close</button>
+      </div>
+      <p id="editorMsg" class="msg"></p>
+    </section>
+
+    <!-- RECEIPT -->
+    <section id="receiptPrint" class="card hidden">
+      <div class="receipt" id="receiptBox">
+        <div class="receipt-header">
+          <h2>SK COMPUTER</h2>
+          <div>आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी)</div>
+          <div>संचालक: संतोष खेडकर | मो: 8888146077</div>
+          <div><b>पेमेंट पावती</b></div>
+        </div>
+        <div class="receipt-row"><b>पावती क्र.</b><span id="rNo"></span></div>
+        <div class="receipt-row"><b>दिनांक</b><span id="rDate"></span></div>
+        <div class="receipt-row"><b>ग्राहक</b><span id="rName"></span></div>
+        <div class="receipt-row"><b>मोबाईल</b><span id="rPhone"></span></div>
+        <div class="receipt-row"><b>काम</b><span id="rWork"></span></div>
+        <div style="margin-top:10px">
+          <b>पेमेंट तपशील</b>
+          <div id="rPays"></div>
+        </div>
+        <div class="amount-box">
+          <div class="receipt-row"><b>एकूण रक्कम</b><span id="rTotal"></span></div>
+          <div class="receipt-row"><b>भरलेली रक्कम</b><span id="rPaid"></span></div>
+          <div class="receipt-row"><b>शिल्लक रक्कम</b><span id="rBal"></span></div>
+        </div>
+        <div id="rQrBox" class="qr-container hidden">
+          <div id="rQr"></div>
+          <small style="margin-top:5px">शिल्लक रक्कम भरण्यासाठी कोड स्कॅन करा (UPI: santoshkhedkar@ybl)</small>
+        </div>
+        <div class="sign"><span>ग्राहकाची सही</span><span>SK Computer (सही / शिक्का)</span></div>
+        <div class="center" style="margin-top:12px">धन्यवाद!</div>
+      </div>
+      <div class="actions no-print" style="margin-top:15px">
+        <button id="printA4" class="btn-dark">A4 प्रिंट</button>
+        <button id="printSmall" class="btn-dark">छोटी पावती प्रिंट</button>
+        <button id="closeReceipt" class="btn-gray">Close</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app-check.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      sendPasswordResetEmail,
+      sendEmailVerification,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      addDoc,
+      collection,
+      getDocs,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as sRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-analytics.js";
+    import {
+      toggleJobSelection,
+      toggleSelectAllVisible,
+      pruneSelection,
+      computeSelectAllState,
+      buildBulkStatusTargets,
+      summarizeBulkResult
+    } from "./js/bulk-utils.js";
+
+    const SHOP_UPI_ID = "santoshkhedkar@ybl";
+    const SHOP_NAME = "SK Computer";
+    const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+    const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp|pdf)$/i;
+    const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+    const SERVICES = [
+      ["पॅन कार्ड", "आधार कार्ड, फोटो, सही"],
+      ["आधार दुरुस्ती / अपडेट", "आधार कार्ड, पुरावा कागदपत्र"],
+      ["मतदार कार्ड", "आधार कार्ड, फोटो, वयाचा/पत्त्याचा पुरावा"],
+      ["ड्रायव्हिंग लायसन्स", "आधार कार्ड, फोटो, पत्त्याचा पुरावा"],
+      ["उत्पन्न दाखला", "आधार कार्ड, रेशन कार्ड, उत्पन्नाचा पुरावा"],
+      ["जात प्रमाणपत्र", "आधार कार्ड, शाळा सोडल्याचा दाखला, वडिलांचे कागदपत्र"],
+      ["७/१२ / ८अ उतारा", "गट/सर्व्हे नंबर माहिती"],
+      ["रेशन कार्ड", "आधार कार्ड सर्व सदस्यांचे, फोटो"],
+      ["ऑनलाइन फॉर्म / अर्ज", "संबंधित कागदपत्रे, आधार, मोबाईल नंबर"],
+      ["झेरॉक्स / प्रिंट / स्कॅन", "मूळ कागदपत्र"],
+      ["इतर", "कामाची माहिती लिहा"]
+    ];
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCguRWlUD0XhbTT-t90qxmhVMKRe-j09b8",
+      authDomain: "sk-computer-53668.firebaseapp.com",
+      projectId: "sk-computer-53668",
+      storageBucket: "sk-computer-53668.firebasestorage.app",
+      messagingSenderId: "181873271339",
+      appId: "1:181873271339:web:b22202fac5706669e8406e",
+      measurementId: "G-SH186W2EVD"
+    });
+
+    const isLocalOrPreviewHost =
+      /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(location.hostname) ||
+      location.hostname.endsWith(".run.app");
+
+    if (!isLocalOrPreviewHost) {
+      try {
+        initializeAppCheck(app, {
+          provider: new ReCaptchaEnterpriseProvider('6LfsBiwuAAAAAEAKdo4jE_z6GvxXSh-lJKmgsMjY'),
+          isTokenAutoRefreshEnabled: true
+        });
+      } catch (err) {
+        console.warn("App Check initialization skipped:", err);
+      }
+    }
+
+    const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
+    isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
+
+    const $ = id => document.getElementById(id);
+    let registerMode = false, isAdmin = false, allJobs = [], sel = null, editPays = [], authRun = 0, selectedJobIds = new Set(), visibleAdminJobIds = [];
+
+    // ---------- Helpers ----------
+    const num = v => parseFloat(v) || 0;
+    const r2 = n => Math.round((num(n) + Number.EPSILON) * 100) / 100;
+    const money = n => "₹" + r2(n).toFixed(2);
+    const fmtDate = d => { const x = new Date(d); return isNaN(x) ? "-" : x.toLocaleDateString("en-IN"); };
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      })[m]);
+    }
+
+    function safeUrl(u) {
+      try {
+        const x = new URL(u);
+        return x.protocol === "https:" ? x.href : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function message(el, text, type = "info") {
+      if (el) {
+        el.textContent = text;
+        el.className = "msg " + type;
+      }
+    }
+
+    // डबल-क्लिक प्रतिबंध व लोडिंग स्टेटससाठी सुरक्षित हेल्पर
+    async function withLoading(btn, loadingText, fn) {
+      if (!btn || btn.disabled) return;
+      const origText = btn.textContent;
+      btn.disabled = true;
+      if (loadingText) btn.textContent = loadingText;
+      try {
+        return await fn();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    function validateUploadFile(file) {
+      if (!file) return null;
+      if (file.size > MAX_FILE_BYTES) {
+        return "फाइल ५ MB पेक्षा कमी असावी.";
+      }
+      if (!ALLOWED_MIME_TYPES.includes(file.type) || !ALLOWED_EXTENSIONS.test(file.name)) {
+        return "फक्त JPG, PNG, WEBP फोटो किंवा PDF फाइल चालेल.";
+      }
+      return null;
+    }
+
+    function calc(j) {
+      const total = r2(j.totalAmount), pays = j.payments || [];
+      const paid = r2(pays.reduce((a, p) => a + num(p.amt), 0));
+      return {
+        total,
+        paid,
+        pays,
+        bal: Math.max(r2(total - paid), 0),
+        ps: total > 0 && paid >= total ? "Paid" : paid > 0 ? "Partial" : "Unpaid"
+      };
+    }
+
+    function statusBadge(s) {
+      const m = {
+        Pending: "status-pending",
+        Processing: "status-processing",
+        Completed: "status-completed",
+        Cancelled: "status-cancelled"
+      };
+      return `<span class="status-badge ${m[s] || "status-pending"}">${esc(s)}</span>`;
+    }
+
+    function paymentBadge(s) {
+      const m = {
+        Unpaid: "status-cancelled",
+        Partial: "status-pending",
+        Paid: "status-completed"
+      };
+      return `<span class="status-badge ${m[s] || "status-cancelled"}">${esc(s)}</span>`;
+    }
+
+    function firebaseError(c) {
+      return ({
+        "auth/invalid-credential": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
+        "auth/email-already-in-use": "हा ईमेल आधीच नोंदणीकृत आहे.",
+        "auth/weak-password": "पासवर्ड किमान ६ अक्षरांचा असावा.",
+        "auth/invalid-email": "ईमेल पत्ता योग्य नाही.",
+        "auth/user-not-found": "या ईमेलने खाते सापडले नाही.",
+        "auth/missing-password": "पासवर्ड टाका.",
+        "auth/too-many-requests": "खूप प्रयत्न झाले. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+        "auth/network-request-failed": "इंटरनेट कनेक्शन तपासा.",
+        "permission-denied": "परवानगी नाही. (ईमेल व्हेरिफाय केला आहे का? Rules तपासा.)",
+        "storage/unauthorized": "फाइल अपलोड परवानगी नाकारली गेली."
+      })[c] || "काहीतरी त्रुटी आली. पुन्हा प्रयत्न करा.";
+    }
+
+    function renderQr(id, amount, note = "SK Computer Payment", size = 120) {
+      const t = $(id);
+      if (!t) return;
+      t.innerHTML = "";
+      if (amount <= 0 || typeof QRCode === "undefined") return;
+      const tn = String(note).replace(/[^\x20-\x7E]/g, "").trim() || "SK Computer Payment";
+      const url = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(tn)}`;
+      try {
+        new QRCode(t, { text: url, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    const payHtml = pays =>
+      (pays || []).map(p => `<div class="pay-row"><span>${fmtDate(p.date)} • ${esc(p.mode)}</span><b>${money(p.amt)}</b></div>`).join("") ||
+      `<small style="color:var(--gray)">अजून पेमेंट नाही</small>`;
+
+    function digitsOnly(...els) {
+      // maxlength नको: "+91 98765 43210" पेस्ट केल्यावर तो आधीच कापला जात होता.
+      els.forEach(i => i.addEventListener("input", () => {
+        let v = i.value.replace(/\D/g, "");
+        if (v.length > 10 && v.startsWith("91")) v = v.slice(2);
+        i.value = v.slice(0, 10);
+      }));
+    }
+
+    // ---------- Static UI ----------
+    $("serviceList").innerHTML = SERVICES.map(([n, d]) =>
+      `<details><summary>${esc(n)}</summary><div style="margin-top:6px">लागणारी कागदपत्रे: ${esc(d)}</div></details>`
+    ).join("");
+
+    const svcOptions = SERVICES.map(([n]) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    $("jService").innerHTML = svcOptions;
+    $("eService").innerHTML = svcOptions;
+    $("serviceFilter").innerHTML = `<option value="all">सर्व सेवा</option>` + svcOptions;
+    digitsOnly($("pPhone"), $("ePhone"));
+
+    // फाइल निवडताच त्वरित तपासणी
+    $("jFile").addEventListener("change", () => {
+      const file = $("jFile").files[0];
+      const err = validateUploadFile(file);
+      if (err) {
+        message($("customerMsg"), err, "error");
+        $("jFile").value = "";
+      } else {
+        message($("customerMsg"), "");
+      }
+    });
+
+    // ---------- Auth ----------
+    $("password").addEventListener("keydown", e => {
+      if (e.key === "Enter") (registerMode ? $("registerBtn") : $("loginBtn")).click();
+    });
+
+    function setAuthMode(reg, keepMsg = false) {
+      registerMode = reg;
+      if (!keepMsg) $("authMsg").textContent = "";
+      $("authTitle").textContent = registerMode ? "नवीन ग्राहक नोंदणी" : "ग्राहक लॉगिन";
+      $("loginBtn").classList.toggle("hidden", registerMode);
+      $("registerBtn").classList.toggle("hidden", !registerMode);
+      $("resetBtn").classList.add("hidden");
+      $("forgotBox").classList.toggle("hidden", registerMode);
+      $("toggleText").textContent = registerMode ? "आधीच खाते आहे का?" : "खाते नाही का?";
+      $("toggleAuth").textContent = registerMode ? "लॉगिन करा" : "येथे नोंदणी करा";
+      $("password").autocomplete = registerMode ? "new-password" : "current-password";
+    }
+
+    $("toggleAuth").addEventListener("click", () => setAuthMode(!registerMode));
+
+    $("registerBtn").addEventListener("click", () => {
+      const email = $("email").value.trim(), pw = $("password").value;
+      if (!email || pw.length < 6) {
+        message($("authMsg"), "योग्य ईमेल आणि किमान ६ अक्षरांचा पासवर्ड टाका.", "error");
+        return;
+      }
+      withLoading($("registerBtn"), "खाते तयार होत आहे...", async () => {
+        try {
+          const r = await createUserWithEmailAndPassword(auth, email, pw);
+          try { await sendEmailVerification(r.user); } catch (e) { console.warn(e); }
+        } catch (err) {
+          message($("authMsg"), firebaseError(err.code), "error");
+        }
+      });
+    });
+
+    $("loginBtn").addEventListener("click", () => {
+      const email = $("email").value.trim(), pw = $("password").value;
+      if (!email || !pw) {
+        message($("authMsg"), "ईमेल आणि पासवर्ड भरा.", "error");
+        return;
+      }
+      withLoading($("loginBtn"), "लॉगिन होत आहे...", async () => {
+        try {
+          await signInWithEmailAndPassword(auth, email, pw);
+        } catch (err) {
+          message($("authMsg"), firebaseError(err.code), "error");
+        }
+      });
+    });
+
+    $("forgotPassword").addEventListener("click", () => {
+      $("resetBtn").classList.remove("hidden");
+      message($("authMsg"), "ईमेल टाकून रीसेट बटनावर क्लिक करा.", "info");
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      const email = $("email").value.trim();
+      if (!email) {
+        message($("authMsg"), "प्रथम ईमेल लिहा.", "error");
+        return;
+      }
+      withLoading($("resetBtn"), "पाठवत आहे...", async () => {
+        try {
+          await sendPasswordResetEmail(auth, email);
+          message($("authMsg"), "रीसेट लिंक पाठवली आहे.", "success");
+        } catch (err) {
+          message($("authMsg"), firebaseError(err.code), "error");
+        }
+      });
+    });
+
+    $("customerLogout").addEventListener("click", () => signOut(auth));
+    $("adminLogout").addEventListener("click", () => signOut(auth));
+
+    function hideAll() {
+      ["authSection", "customerSection", "adminSection", "adminEditor", "receiptPrint"].forEach(i => $(i).classList.add("hidden"));
+    }
+
+    function resetState() {
+      allJobs = [];
+      sel = null;
+      editPays = [];
+      isAdmin = false;
+      selectedJobIds = new Set();
+      visibleAdminJobIds = [];
+      updateBulkToolbar([]);
+      ["pName", "pPhone", "pAddress", "jDetails", "jRemarks", "password", "adminSearch"].forEach(i => {
+        if ($(i)) $(i).value = "";
+      });
+      if ($("statusFilter")) $("statusFilter").value = "all";
+      if ($("serviceFilter")) $("serviceFilter").value = "all";
+      try { if ($("jFile")) $("jFile").value = ""; } catch (e) {}
+      ["myJobs", "jobList", "rQr", "ePayList"].forEach(i => {
+        if ($(i)) $(i).innerHTML = "";
+      });
+      ["customerMsg", "adminMsg", "editorMsg"].forEach(i => message($(i), ""));
+    }
+
+    onAuthStateChanged(auth, async user => {
+      const run = ++authRun;
+      hideAll();
+      resetState();
+      $("servicesCard").classList.remove("hidden");
+      if (!user) {
+        setAuthMode(false, true); // लॉगआउट नंतर नेहमी लॉगिन स्क्रीन दिसावी (त्रुटी संदेश तसाच राहतो)
+        $("authSection").classList.remove("hidden");
+        return;
+      }
+      try {
+        const adminSnap = await getDoc(doc(db, "admins", user.uid));
+        if (run !== authRun) return;
+        if (adminSnap.exists()) {
+          isAdmin = true;
+          $("servicesCard").classList.add("hidden");
+          $("adminSection").classList.remove("hidden");
+          $("adminEmail").textContent = user.email || "";
+          await loadJobs();
+          return;
+        }
+        $("customerSection").classList.remove("hidden");
+        $("customerEmail").textContent = user.email || "";
+        $("verifyBox").classList.toggle("hidden", user.emailVerified);
+        try { await loadProfile(user.uid); } catch (e) { console.warn(e); }
+        if (run !== authRun) return;
+        await loadJobs();
+      } catch (err) {
+        if (run !== authRun) return;
+        message($("authMsg"), "डेटाबेस लोड करताना त्रुटी आली. पुन्हा लॉगिन करा.", "error");
+        try { await signOut(auth); } catch (e) {}
+      }
+    });
+
+    // ---------- Customer ----------
+    $("verifyResend").addEventListener("click", () => {
+      if (!auth.currentUser) return;
+      withLoading($("verifyResend"), "पाठवत आहे...", async () => {
+        try {
+          await sendEmailVerification(auth.currentUser);
+          message($("customerMsg"), "व्हेरिफिकेशन ईमेल पाठवला.", "success");
+        } catch (e) {
+          message($("customerMsg"), firebaseError(e.code), "error");
+        }
+      });
+    });
+
+    $("verifyCheck").addEventListener("click", () => {
+      if (!auth.currentUser) return;
+      withLoading($("verifyCheck"), "तपासत आहे...", async () => {
+        try {
+          await auth.currentUser.reload();
+          await auth.currentUser.getIdToken(true);
+        } catch (e) {
+          message($("customerMsg"), firebaseError(e.code), "error");
+          return;
+        }
+        if (auth.currentUser.emailVerified) {
+          $("verifyBox").classList.add("hidden");
+          message($("customerMsg"), "ईमेल व्हेरिफाय झाला!", "success");
+          await loadJobs();
+        } else {
+          message($("customerMsg"), "अजून व्हेरिफाय झालेला नाही. ईमेलमधील लिंकवर क्लिक करा.", "error");
+        }
+      });
+    });
+
+    async function loadProfile(uid) {
+      const s = await getDoc(doc(db, "customers", uid));
+      if (!s.exists()) return;
+      const d = s.data();
+      $("pName").value = d.name || "";
+      $("pPhone").value = d.phone || "";
+      $("pAddress").value = d.address || "";
+    }
+
+    function profileData() {
+      const name = $("pName").value.trim();
+      const phone = $("pPhone").value.trim();
+      const address = $("pAddress").value.trim();
+      if (!auth.currentUser) {
+        message($("customerMsg"), "कृपया पुन्हा लॉगिन करा.", "error");
+        return null;
+      }
+      if (!auth.currentUser.emailVerified) {
+        message($("customerMsg"), "प्रथम ईमेल व्हेरिफाय करा.", "error");
+        return null;
+      }
+      if (!name) {
+        message($("customerMsg"), "कृपया पूर्ण नाव टाका.", "error");
+        return null;
+      }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        message($("customerMsg"), "मोबाईल नंबर १० अंकी असावा.", "error");
+        return null;
+      }
+      return { name, phone, address };
+    }
+
+    async function saveProfileDoc(p) {
+      const u = auth.currentUser;
+      await setDoc(doc(db, "customers", u.uid), {
+        ...p,
+        email: u.email || "",
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    $("saveProfile").addEventListener("click", () => {
+      const p = profileData();
+      if (!p) return;
+      withLoading($("saveProfile"), "सेव्ह होत आहे...", async () => {
+        try {
+          await saveProfileDoc(p);
+          message($("customerMsg"), "माहिती सेव्ह झाली!", "success");
+        } catch (e) {
+          message($("customerMsg"), firebaseError(e.code), "error");
+        }
+      });
+    });
+
+    $("addJob").addEventListener("click", () => {
+      const p = profileData();
+      if (!p) return;
+      const u = auth.currentUser;
+      const file = $("jFile").files[0];
+      const details = $("jDetails").value.trim();
+      const customerRemarks = $("jRemarks").value.trim();
+
+      const fileErr = validateUploadFile(file);
+      if (fileErr) {
+        message($("customerMsg"), fileErr, "error");
+        return;
+      }
+
+      withLoading($("addJob"), "काम नोंदवत आहे...", async () => {
+        message($("customerMsg"), file ? "कागदपत्र अपलोड व काम नोंदणी सुरू आहे..." : "काम नोंदवत आहे...", "info");
+        try {
+          await saveProfileDoc(p);
+          let documentUrl = "";
+          if (file) {
+            const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
+            const r = await uploadBytes(
+              sRef(storage, `customer_docs/${u.uid}/${Date.now()}_${safeName}`),
+              file,
+              { contentType: file.type }
+            );
+            documentUrl = await getDownloadURL(r.ref);
+          }
+          await addDoc(collection(db, "jobs"), {
+            ownerUid: u.uid,
+            custName: p.name,
+            custPhone: p.phone,
+            custEmail: u.email || "",
+            service: $("jService").value,
+            details,
+            ...(customerRemarks ? { customerRemarks } : {}),
+            documentUrl,
+            status: "Pending",
+            totalAmount: 0,
+            paidAmount: 0,
+            paymentStatus: "Unpaid",
+            payments: [],
+            adminNotes: "",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          $("jDetails").value = "";
+          $("jRemarks").value = "";
+          try { $("jFile").value = ""; } catch (e) {}
+          await loadJobs();
+          message($("customerMsg"), "काम यशस्वीरित्या नोंदवले गेले!", "success");
+        } catch (e) {
+          message($("customerMsg"), "त्रुटी: " + firebaseError(e.code), "error");
+        }
+      });
+    });
+
+    $("refreshMyJobs").addEventListener("click", () => {
+      withLoading($("refreshMyJobs"), "लोड होत आहे...", loadJobs);
+    });
+
+    // ---------- Jobs list ----------
+    async function loadJobs() {
+      const u = auth.currentUser;
+      if (!u) return;
+      const run = authRun;
+      try {
+        const q = isAdmin ? collection(db, "jobs") : query(collection(db, "jobs"), where("ownerUid", "==", u.uid));
+        const snap = await getDocs(q);
+        if (run !== authRun) return;
+        allJobs = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        allJobs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        selectedJobIds = pruneSelection(selectedJobIds, allJobs.map(j => j.id));
+        if (sel && !sel.isNew) sel = allJobs.find(x => x.id === sel.id) || null;
+        if (isAdmin) {
+          updateStats();
+          renderAdminJobs();
+        } else {
+          renderMyJobs();
+        }
+      } catch (e) {
+        message(isAdmin ? $("adminMsg") : $("customerMsg"), "यादी लोड झाली नाही. " + firebaseError(e.code), "error");
+      }
+    }
+
+    function renderMyJobs() {
+      if (!allJobs.length) {
+        $("myJobs").innerHTML = `<div class="center" style="padding:15px">अजून कोणतेही काम नोंदवलेले नाही.</div>`;
+        return;
+      }
+      $("myJobs").innerHTML = allJobs.map(j => {
+        const c = calc(j), link = safeUrl(j.documentUrl);
+        return `<div class="customer-card">
+          <div class="customer-title"><h3>${esc(j.service || "काम")}</h3><div>${statusBadge(j.status || "Pending")} ${paymentBadge(c.ps)}</div></div>
+          <div>${esc(j.details || "-")}</div>
+          ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना (Remarks):</b> ${esc(j.customerRemarks)}</div>` : ""}
+          ${link ? `<div style="margin-top:5px"><a href="${esc(link)}" target="_blank" rel="noopener">📄 अपलोड केलेले कागदपत्र पाहा</a></div>` : ""}
+          <div style="margin-top:6px">एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
+          <div style="margin-top:6px">${payHtml(c.pays)}</div>
+          ${c.bal > 0 ? `<div class="qr-container"><b>ऑनलाइन पेमेंटसाठी QR स्कॅन करा</b><div id="qr_${esc(j.id)}" style="margin-top:8px"></div></div>` : ""}
+        </div>`;
+      }).join("");
+      allJobs.forEach(j => {
+        const c = calc(j);
+        if (c.bal > 0) renderQr("qr_" + j.id, c.bal, "Payment " + (j.service || ""));
+      });
+    }
+
+    // ---------- Admin ----------
+    function updateStats() {
+      $("statTotal").textContent = allJobs.length;
+      ["Pending", "Processing", "Completed"].forEach(s =>
+        $("stat" + s).textContent = allJobs.filter(x => (x.status || "Pending") === s).length
+      );
+    }
+
+    function updateBulkToolbar(visibleIds = visibleAdminJobIds) {
+      const state = computeSelectAllState(selectedJobIds, visibleIds);
+      const selectAllEl = $("selectAllJobs");
+      if (selectAllEl) {
+        selectAllEl.checked = state.allSelected;
+        selectAllEl.indeterminate = state.someSelected;
+        selectAllEl.disabled = visibleIds.length === 0;
+      }
+      if ($("selectedCount")) {
+        $("selectedCount").textContent = `${state.totalSelectedCount} निवडले`;
+      }
+      if ($("bulkApplyBtn")) $("bulkApplyBtn").disabled = state.totalSelectedCount === 0;
+      if ($("bulkClearBtn")) $("bulkClearBtn").disabled = state.totalSelectedCount === 0;
+    }
+
+    function renderAdminJobs() {
+      const s = $("adminSearch").value.trim().toLowerCase();
+      const f = $("statusFilter").value;
+      const sf = $("serviceFilter").value;
+
+      const list = allJobs.filter(j =>
+        `${j.custName || ""} ${j.custPhone || ""} ${j.service || ""} ${j.details || ""} ${j.customerRemarks || ""}`.toLowerCase().includes(s) &&
+        (f === "all" || (j.status || "Pending") === f) &&
+        (sf === "all" || (j.service || "") === sf)
+      );
+
+      visibleAdminJobIds = list.map(j => j.id);
+      updateBulkToolbar(visibleAdminJobIds);
+
+      if (!list.length) {
+        $("jobList").innerHTML = `<div class="center" style="padding:15px">कोणतेही काम सापडले नाही.</div>`;
+        return;
+      }
+
+      $("jobList").innerHTML = list.map(j => {
+        const c = calc(j), link = safeUrl(j.documentUrl);
+        const cleanPhone = String(j.custPhone || "").replace(/\D/g, "");
+        const isChecked = selectedJobIds.has(j.id);
+        return `<div class="customer-card${isChecked ? " selected" : ""}" data-job-card="${esc(j.id)}">
+          <div class="customer-title">
+            <div class="job-select-wrap">
+              <input type="checkbox" class="job-select-cb" data-select-id="${esc(j.id)}" aria-label="${esc(j.custName || "काम")} — ${esc(j.service || "")} निवडा"${isChecked ? " checked" : ""}>
+              <div>
+                <h3>${esc(j.custName || "नाव नाही")} — ${esc(j.service || "")}</h3>
+                <div>
+                  ${cleanPhone ? `<a class="phone-link" href="tel:${esc(cleanPhone)}">📞 ${esc(cleanPhone)}</a>` : "-"}
+                  ${j.custEmail ? " | " + esc(j.custEmail) : ""}
+                </div>
+              </div>
+            </div>
+            <div>${statusBadge(j.status || "Pending")}</div>
+          </div>
+          <div style="margin-top:6px">${esc(j.details || "-")}</div>
+          ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना (Remarks):</b> ${esc(j.customerRemarks)}</div>` : ""}
+          ${link ? `<div style="margin-top:5px"><a href="${esc(link)}" target="_blank" rel="noopener">📄 कागदपत्र पाहा</a></div>` : ""}
+          <div style="margin-top:6px">${paymentBadge(c.ps)} एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
+          <div class="actions" style="margin-top:10px">
+            <button class="btn-dark btn-small" data-a="manage" data-id="${esc(j.id)}">Manage</button>
+            <button class="btn-green btn-small" data-a="wa" data-id="${esc(j.id)}">WhatsApp</button>
+            <button class="btn-orange btn-small" data-a="receipt" data-id="${esc(j.id)}">पावती</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    $("refreshJobs").addEventListener("click", () => {
+      withLoading($("refreshJobs"), "लोड होत आहे...", loadJobs);
+    });
+    $("adminSearch").addEventListener("input", renderAdminJobs);
+    $("statusFilter").addEventListener("change", renderAdminJobs);
+    $("serviceFilter").addEventListener("change", renderAdminJobs);
+
+    $("jobList").addEventListener("change", e => {
+      const cb = e.target.closest("input.job-select-cb[data-select-id]");
+      if (!cb) return;
+      const jobId = cb.dataset.selectId;
+      selectedJobIds = toggleJobSelection(selectedJobIds, jobId, cb.checked);
+      const card = cb.closest(".customer-card");
+      if (card) card.classList.toggle("selected", cb.checked);
+      updateBulkToolbar(visibleAdminJobIds);
+    });
+
+    $("selectAllJobs").addEventListener("change", e => {
+      selectedJobIds = toggleSelectAllVisible(selectedJobIds, visibleAdminJobIds, e.target.checked);
+      renderAdminJobs();
+    });
+
+    $("bulkClearBtn").addEventListener("click", () => {
+      selectedJobIds = new Set();
+      renderAdminJobs();
+    });
+
+    $("bulkApplyBtn").addEventListener("click", () => {
+      if (!selectedJobIds.size) return;
+      const targetStatus = $("bulkStatusSelect").value;
+      const { toUpdate, skippedCount } = buildBulkStatusTargets(allJobs, selectedJobIds, targetStatus);
+      if (!toUpdate.length) {
+        selectedJobIds = new Set();
+        renderAdminJobs();
+        message($("adminMsg"), summarizeBulkResult(0, skippedCount, 0, targetStatus), "info");
+        return;
+      }
+
+      withLoading($("bulkApplyBtn"), "अपडेट होत आहे...", async () => {
+        message($("adminMsg"), `${toUpdate.length} कामांचा Status "${targetStatus}" करत आहे...`, "info");
+        const results = await Promise.allSettled(
+          toUpdate.map(j => updateDoc(doc(db, "jobs", j.id), { status: targetStatus, updatedAt: serverTimestamp() }))
+        );
+        let updatedCount = 0, failedCount = 0;
+        const failedIds = new Set();
+        results.forEach((res, idx) => {
+          const job = toUpdate[idx];
+          if (res.status === "fulfilled") {
+            updatedCount++;
+            job.status = targetStatus;
+            if (sel && !sel.isNew && sel.id === job.id) {
+              sel.status = targetStatus;
+              $("eStatus").value = targetStatus;
+            }
+          } else {
+            failedCount++;
+            failedIds.add(job.id);
+          }
+        });
+        selectedJobIds = failedIds;
+        updateStats();
+        renderAdminJobs();
+        message(
+          $("adminMsg"),
+          summarizeBulkResult(updatedCount, skippedCount, failedCount, targetStatus),
+          failedCount ? "error" : "success"
+        );
+      });
+    });
+
+    $("jobList").addEventListener("click", e => {
+      const b = e.target.closest("button[data-a]");
+      if (!b) return;
+      const j = allJobs.find(x => x.id === b.dataset.id);
+      if (!j) return;
+      if (b.dataset.a === "manage") openEditor(j);
+      if (b.dataset.a === "wa") openWA(j);
+      if (b.dataset.a === "receipt") openReceipt(j);
+    });
+
+    $("newJobBtn").addEventListener("click", () => openEditor({ isNew: true, status: "Pending", payments: [], totalAmount: 0 }));
+
+    function refreshEditCalc() {
+      const c = calc({ totalAmount: $("eTotal").value, payments: editPays });
+      $("eCalc").innerHTML = `भरलेले: <b>${money(c.paid)}</b><br>बाकी: <b>${money(c.bal)}</b><br>${paymentBadge(c.ps)}`;
+      $("ePayList").innerHTML = editPays.length
+        ? editPays.map((p, i) => `<div class="pay-row"><span>${fmtDate(p.date)} • ${esc(p.mode)} • <b>${money(p.amt)}</b></span><button class="btn-red btn-small" style="margin:0" data-del="${i}">हटवा</button></div>`).join("")
+        : payHtml([]);
+    }
+
+    function openEditor(j) {
+      sel = j;
+      $("editTitle").textContent = j.isNew ? "नवीन जॉब कार्ड" : "जॉब कार्ड";
+      $("eName").value = j.custName || "";
+      $("ePhone").value = j.custPhone || "";
+      $("eService").value = j.service || SERVICES[0][0];
+      $("eStatus").value = j.status || "Pending";
+      $("eDetails").value = j.details || "";
+      $("eRemarks").value = j.customerRemarks || "";
+      $("eNotes").value = j.adminNotes || "";
+      $("eTotal").value = num(j.totalAmount);
+      $("payAmt").value = "";
+      editPays = (j.payments || []).map(p => ({ ...p }));
+      const link = safeUrl(j.documentUrl);
+      $("eDoc").innerHTML = link ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:bold">📄 कागदपत्र उघडा</a>` : "";
+      message($("editorMsg"), "");
+      refreshEditCalc();
+      $("adminEditor").classList.remove("hidden");
+      $("adminEditor").scrollIntoView({ behavior: "smooth" });
+    }
+
+    $("eTotal").addEventListener("input", refreshEditCalc);
+
+    $("payAdd").addEventListener("click", () => {
+      const amt = r2($("payAmt").value);
+      if (amt <= 0) {
+        message($("editorMsg"), "पेमेंट रक्कम टाका.", "error");
+        return;
+      }
+      editPays.push({ amt, mode: $("payMode").value, date: new Date().toISOString() });
+      $("payAmt").value = "";
+      message($("editorMsg"), "पेमेंट जोडले. Save करायला विसरू नका.", "info");
+      refreshEditCalc();
+    });
+
+    $("ePayList").addEventListener("click", e => {
+      const b = e.target.closest("button[data-del]");
+      if (!b) return;
+      editPays.splice(+b.dataset.del, 1);
+      refreshEditCalc();
+    });
+
+    $("saveJob").addEventListener("click", () => {
+      if (!sel) return;
+      const name = $("eName").value.trim(), phone = $("ePhone").value.trim(), total = r2($("eTotal").value);
+      const c = calc({ totalAmount: total, payments: editPays });
+      if (!name) {
+        message($("editorMsg"), "ग्राहकाचे नाव टाका.", "error");
+        return;
+      }
+      if (phone && !/^[0-9]{10}$/.test(phone)) {
+        message($("editorMsg"), "मोबाईल नंबर १० अंकी असावा.", "error");
+        return;
+      }
+      if (total < 0) {
+        message($("editorMsg"), "एकूण रक्कम उणे असू शकत नाही.", "error");
+        return;
+      }
+      if (c.paid > c.total) {
+        message($("editorMsg"), "भरलेली रक्कम एकूण रकमेपेक्षा जास्त आहे.", "error");
+        return;
+      }
+      const data = {
+        custName: name,
+        custPhone: phone,
+        service: $("eService").value,
+        status: $("eStatus").value,
+        details: $("eDetails").value.trim(),
+        customerRemarks: $("eRemarks").value.trim(),
+        adminNotes: $("eNotes").value.trim(),
+        totalAmount: c.total,
+        payments: editPays,
+        paidAmount: c.paid,
+        paymentStatus: c.ps,
+        updatedAt: serverTimestamp()
+      };
+      const wasCompleted = sel.status === "Completed";
+
+      withLoading($("saveJob"), "सेव्ह होत आहे...", async () => {
+        try {
+          if (sel.isNew) {
+            const r = await addDoc(collection(db, "jobs"), {
+              ...data,
+              ownerUid: "",
+              custEmail: "",
+              documentUrl: "",
+              createdAt: serverTimestamp()
+            });
+            sel = { ...data, id: r.id, ownerUid: "" };
+            $("editTitle").textContent = "जॉब कार्ड";
+          } else {
+            await updateDoc(doc(db, "jobs", sel.id), data);
+            sel = { ...sel, ...data };
+          }
+          message($("editorMsg"), "यशस्वीरित्या Save झाले!", "success");
+          await loadJobs();
+          if (data.status === "Completed" && !wasCompleted && data.custPhone && confirm("काम पूर्ण झाले. ग्राहकाला WhatsApp संदेश पाठवायचा?")) {
+            openWA(sel || data);
+          }
+        } catch (e) {
+          message($("editorMsg"), "Save करताना त्रुटी: " + firebaseError(e.code), "error");
+        }
+      });
+    });
+
+    $("closeEditor").addEventListener("click", () => {
+      $("adminEditor").classList.add("hidden");
+      sel = null;
+    });
+
+    // ---------- WhatsApp ----------
+    function openWA(j) {
+      let phone = String(j.custPhone || "").replace(/\D/g, "");
+      if (!phone) {
+        const targetMsg = !$("adminEditor").classList.contains("hidden") ? $("editorMsg") : $("adminMsg");
+        message(targetMsg, "मोबाईल नंबर उपलब्ध नाही.", "error");
+        return;
+      }
+      if (phone.length === 10) phone = "91" + phone;
+      const c = calc(j), st = j.status || "Pending";
+      const line = {
+        Pending: "तुमचे काम नोंदवले आहे. लवकरच सुरू करू.",
+        Processing: "तुमचे काम सुरू आहे.",
+        Completed: "✅ तुमचे काम पूर्ण झाले आहे. कृपया केंद्रावर येऊन घेऊन जावे.",
+        Cancelled: "तुमचे काम रद्द करण्यात आले आहे."
+      }[st] || "";
+      const text = `*SK COMPUTER सेवा अपडेट*\n\nनमस्कार *${j.custName || "ग्राहक"}*,\n${line}\n\nसेवा: ${j.service || "-"}\nStatus: *${st}*\nएकूण: ${money(c.total)}\nभरलेले: ${money(c.paid)}\n*बाकी: ${money(c.bal)}*\n\nधन्यवाद!\nSK Computer, एकनाथवाडी (मो: 8888146077)`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    }
+
+    $("waBtn").addEventListener("click", () => {
+      if (sel) {
+        openWA({
+          ...sel,
+          custName: $("eName").value,
+          custPhone: $("ePhone").value,
+          status: $("eStatus").value,
+          service: $("eService").value,
+          totalAmount: $("eTotal").value,
+          payments: editPays
+        });
+      }
+    });
+
+    // ---------- Receipt ----------
+    function openReceipt(j) {
+      const c = calc(j), now = new Date(), z = n => String(n).padStart(2, "0");
+      const created = j.createdAt && typeof j.createdAt.toDate === "function" ? j.createdAt.toDate() : now;
+      $("rNo").textContent = `SK-${created.getFullYear()}${z(created.getMonth() + 1)}${z(created.getDate())}-${String(j.id || "NEW").slice(0, 4).toUpperCase()}`;
+      $("rDate").textContent = now.toLocaleDateString("en-IN");
+      $("rName").textContent = j.custName || "-";
+      $("rPhone").textContent = j.custPhone || "-";
+      $("rWork").textContent = `${j.service || ""}${j.details ? " - " + j.details : ""}`;
+      $("rPays").innerHTML = payHtml(c.pays);
+      $("rTotal").textContent = money(c.total);
+      $("rPaid").textContent = money(c.paid);
+      $("rBal").textContent = money(c.bal);
+      $("rQrBox").classList.toggle("hidden", c.bal <= 0);
+      if (c.bal > 0) renderQr("rQr", c.bal, "Receipt Balance", 140);
+      else $("rQr").innerHTML = "";
+      $("receiptBox").classList.remove("small");
+      $("receiptPrint").classList.remove("hidden");
+      $("receiptPrint").scrollIntoView({ behavior: "smooth" });
+    }
+
+    $("receiptBtn").addEventListener("click", () => {
+      if (sel && !sel.isNew) {
+        openReceipt({
+          ...sel,
+          custName: $("eName").value,
+          custPhone: $("ePhone").value,
+          service: $("eService").value,
+          details: $("eDetails").value,
+          totalAmount: $("eTotal").value,
+          payments: editPays
+        });
+      } else {
+        message($("editorMsg"), "प्रथम Save करा.", "error");
+      }
+    });
+
+    $("printA4").addEventListener("click", () => {
+      $("receiptBox").classList.remove("small");
+      window.print();
+    });
+    $("printSmall").addEventListener("click", () => {
+      $("receiptBox").classList.add("small");
+      window.print();
+    });
+    $("closeReceipt").addEventListener("click", () => $("receiptPrint").classList.add("hidden"));
+  </script>
+</body>
+</html>
