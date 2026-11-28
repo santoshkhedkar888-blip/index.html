@@ -857,17 +857,49 @@
       });
     });
 
+    // ---------- Login cooldown: ५ चुकीचे प्रयत्न → १५ मिनिटे लॉक (या ब्राउझरमध्ये) ----------
+    const LOGIN_MAX_FAILS = 5, LOGIN_LOCK_MS = 15 * 60 * 1000, LOGIN_KEY = "skLoginGuard";
+    const WRONG_CRED_CODES = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"];
+    function loginGuardRead() {
+      try { return JSON.parse(localStorage.getItem(LOGIN_KEY)) || { fails: 0, lockUntil: 0 }; }
+      catch (e) { return { fails: 0, lockUntil: 0 }; }
+    }
+    function loginGuardWrite(g) {
+      try { localStorage.setItem(LOGIN_KEY, JSON.stringify(g)); } catch (e) {}
+    }
+    function loginLockedMinutes() {
+      const g = loginGuardRead();
+      if (g.lockUntil > Date.now()) return Math.ceil((g.lockUntil - Date.now()) / 60000);
+      if (g.lockUntil) loginGuardWrite({ fails: 0, lockUntil: 0 });
+      return 0;
+    }
+
     $("loginBtn").addEventListener("click", () => {
       const email = $("email").value.trim(), pw = $("password").value;
       if (!email || !pw) {
         message($("authMsg"), "ईमेल आणि पासवर्ड भरा.", "error");
         return;
       }
+      const lockedMin = loginLockedMinutes();
+      if (lockedMin > 0) {
+        message($("authMsg"), `खूप चुकीचे प्रयत्न झाले. ${lockedMin} मिनिटांनी पुन्हा प्रयत्न करा.`, "error");
+        return;
+      }
       withLoading($("loginBtn"), "लॉगिन होत आहे...", async () => {
         try {
           await signInWithEmailAndPassword(auth, email, pw);
+          loginGuardWrite({ fails: 0, lockUntil: 0 });
         } catch (err) {
-          message($("authMsg"), firebaseError(err.code), "error");
+          if (WRONG_CRED_CODES.includes(err.code)) {
+            const g = loginGuardRead();
+            g.fails = (g.fails || 0) + 1;
+            if (g.fails >= LOGIN_MAX_FAILS) { g.lockUntil = Date.now() + LOGIN_LOCK_MS; g.fails = 0; }
+            loginGuardWrite(g);
+          }
+          const nowLocked = loginLockedMinutes();
+          message($("authMsg"), nowLocked > 0
+            ? `५ चुकीचे प्रयत्न झाले. खाते ${nowLocked} मिनिटांसाठी लॉक आहे.`
+            : firebaseError(err.code), "error");
         }
       });
     });
