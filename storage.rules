@@ -1,32 +1,68 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    function signedIn() { return request.auth != null; }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    // User is an Admin only if admins/{uid} exists and active != false
     function isAdmin() {
-      return signedIn() && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.get('active', true) != false;
     }
-    // फक्त JPG, PNG, WEBP आणि PDF (SVG/HTML सारखे प्रकार नकोत)
-    function isAllowedUpload() {
-      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
+    function isValidIndianPhone(phone) {
+      return phone.matches('^[6-9][0-9]{9}$');
     }
+
+    // Allow only JPG, PNG, WEBP, and PDF up to 5 MB (blocks SVG/HTML/JS and empty files)
+    function isAllowedUpload(fileName) {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in [
+          'image/jpeg',
+          'image/png',
+          'image/webp',
+          'application/pdf'
+        ]
+        && fileName.matches('(?i)^[A-Za-z0-9._-]{1,160}\\.(jpe?g|png|webp|pdf)$');
+    }
+
     function ownsPhone(phone) {
-      return signedIn() && request.auth.token.phone_number is string
+      return signedIn()
+        && isValidIndianPhone(phone)
+        && request.auth.token.phone_number is string
         && request.auth.token.phone_number == '+91' + phone;
     }
+
+    // 1. Admin / Phone-Auth job documents
     match /jobs/{customerPhone}/{fileName} {
-      // Admins and the Firebase-authenticated phone owner may read the private file.
       allow read: if isAdmin() || ownsPhone(customerPhone);
       allow create, update: if isAdmin()
-        && request.resource.size <= 5 * 1024 * 1024
-        && isAllowedUpload();
+        && isValidIndianPhone(customerPhone)
+        && isAllowedUpload(fileName);
       allow delete: if isAdmin();
     }
+
+    // 2. Customer portal document uploads (requires verified email)
     match /customer_docs/{uid}/{fileName} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.size <= 5 * 1024 * 1024
-        && isAllowedUpload();
-      allow update, delete: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if (isAdmin() || (verifiedEmail() && request.auth.uid == uid))
+        && isAllowedUpload(fileName);
+      allow update: if isAdmin() && isAllowedUpload(fileName);
+      allow delete: if isAdmin();
+    }
+
+    // Deny all other storage paths
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
