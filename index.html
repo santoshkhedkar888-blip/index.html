@@ -10,7 +10,7 @@
   <meta property="og:title" content="SK Computer - आपले सरकार सेवा केंद्र, एकनाथवाडी">
   <meta property="og:description" content="ऑनलाइन फॉर्म, पॅन, आधार, दाखले व इतर सेवा. WhatsApp: 8888146077">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231769e0'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESK%3C/text%3E%3C/svg%3E">
-  <!-- QRCode लायब्ररी: स्थानिक फाइल नसल्यास CDN वरून लोड होईल -->
+  <!-- स्थानिक QRCode लायब्ररी नसल्यास CDN वरून लोड होईल -->
   <script src="./vendor/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';"></script>
   <style>
     * { box-sizing: border-box; }
@@ -39,7 +39,7 @@
       border-radius: 18px;
       padding: 22px;
       margin-bottom: 18px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.09);
     }
     .logo { text-align: center; color: var(--primary); font-size: 30px; font-weight: 800; letter-spacing: 0.4px; }
     .subtitle { text-align: center; color: var(--gray); margin-bottom: 10px; line-height: 1.45; }
@@ -146,7 +146,7 @@
     }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 15px 0; }
     .stat { padding: 16px; border-radius: 12px; background: var(--light); text-align: center; }
-    .stat b { display: block; font-size: 25px; margin-top: 5px; }
+    .stat b { display: block; font-size: 25px; margin-top: 5px; color: var(--dark); }
     .status-badge {
       display: inline-block;
       padding: 5px 10px;
@@ -222,6 +222,7 @@
       border-radius: 12px;
       padding: 15px;
       margin-bottom: 12px;
+      background: #fff;
       transition: border-color 0.15s, background-color 0.15s;
       overflow-wrap: anywhere;
     }
@@ -312,7 +313,7 @@
       border-bottom: 1px dashed #aaa;
       overflow-wrap: anywhere;
     }
-    .amount-box { background: #f5f5f5; padding: 12px; margin-top: 15px; }
+    .amount-box { background: #f5f5f5; padding: 12px; margin-top: 15px; border-radius: 8px; }
     .qr-container {
       display: flex;
       flex-direction: column;
@@ -329,6 +330,13 @@
       font-size: 13px;
     }
     .helper-note { display: block; color: var(--gray); font-size: 12px; margin-top: 4px; }
+    .empty-state {
+      text-align: center;
+      color: var(--gray);
+      padding: 24px 12px;
+      background: var(--light);
+      border-radius: 12px;
+    }
     .doc-header-bar {
       display: flex;
       justify-content: space-between;
@@ -366,12 +374,31 @@
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .tabs button { margin-top: 0; background: #e4e9f2; color: var(--dark); }
     .tabs button.active { background: var(--primary); color: #fff; }
-    .footer-bar {
-      text-align: center;
-      color: var(--gray);
-      font-size: 13px;
-      padding: 10px 0 20px;
+    /* About & Dark Footer */
+    .contact-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 15px 18px;
+      margin-top: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.75;
     }
+    .site-footer {
+      text-align: center;
+      padding: 18px;
+      background-color: var(--dark);
+      color: #d1d5db;
+      border-radius: 14px;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    .site-footer a {
+      color: #60a5fa;
+      text-decoration: none;
+      margin: 0 8px;
+    }
+    .site-footer a:hover { text-decoration: underline; }
     @media (max-width: 700px) {
       body { padding: 10px; }
       .card { padding: 16px; border-radius: 14px; }
@@ -386,7 +413,6 @@
       .receipt { padding: 15px; }
     }
     @media (max-width: 480px) {
-      #authSection > button,
       #addJob,
       #saveProfile { width: 100%; }
       .actions button { flex: 1 1 auto; }
@@ -404,7 +430,8 @@
 <body>
   <noscript>हे पोर्टल वापरण्यासाठी JavaScript चालू असणे आवश्यक आहे.</noscript>
   <div class="container">
-    <div class="card">
+    <!-- HEADER -->
+    <div class="card no-print">
       <div class="logo">SK COMPUTER</div>
       <div class="subtitle">आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर)</div>
       <div class="center">
@@ -413,7 +440,7 @@
     </div>
 
     <!-- PUBLIC TRACKING (सुरक्षित सार्वजनिक स्टेटस तपासणी - वैयक्तिक माहितीशिवाय) -->
-    <section id="trackingSection" class="card">
+    <section id="trackingSection" class="card no-print">
       <h3>🔍 कामाची स्थिती तपासा (Public Tracking)</h3>
       <div class="track-bar">
         <input id="trackInput" placeholder="Tracking Code टाका (उदा. SK-A1B2-C3D4)" maxlength="40" autocomplete="off" aria-label="Tracking Code">
@@ -425,35 +452,37 @@
     </section>
 
     <!-- AUTH -->
-    <section id="authSection" class="card">
+    <section id="authSection" class="card no-print">
       <h2 id="authTitle" class="center">ग्राहक लॉगिन</h2>
       <div class="form-grid">
         <div class="full">
           <label for="email">ईमेल पत्ता</label>
           <input type="email" id="email" placeholder="example@gmail.com" autocomplete="email" maxlength="120">
         </div>
-        <div class="full">
+        <div class="full" id="passwordField">
           <label for="password">पासवर्ड</label>
           <input type="password" id="password" placeholder="तुमचा पासवर्ड (किमान ६ अक्षरे)" autocomplete="current-password" maxlength="128">
         </div>
       </div>
-      <button id="loginBtn">लॉगिन करा</button>
-      <button id="registerBtn" class="btn-green hidden">नवीन खाते तयार करा</button>
-      <button id="resetBtn" class="btn-gray hidden">पासवर्ड रीसेट ईमेल पाठवा</button>
+      <div class="actions">
+        <button id="loginBtn" style="flex:1">लॉगिन करा</button>
+        <button id="registerBtn" class="btn-green hidden" style="flex:1">नवीन खाते तयार करा</button>
+        <button id="resetBtn" class="btn-gray hidden" style="flex:1">पासवर्ड रीसेट ईमेल पाठवा</button>
+      </div>
       <div class="link"><span id="toggleText">खाते नाही का?</span> <button type="button" id="toggleAuth" class="link-btn">येथे नोंदणी करा</button></div>
       <div class="link" id="forgotBox"><button type="button" id="forgotPassword" class="link-btn">पासवर्ड विसरलात?</button></div>
       <p id="authMsg" class="msg"></p>
     </section>
 
     <!-- SERVICES -->
-    <section id="servicesCard" class="card">
+    <section id="servicesCard" class="card no-print">
       <h3>आमच्या सेवा व लागणारी कागदपत्रे</h3>
       <div id="serviceList"></div>
       <small style="color:var(--gray)">कागदपत्रे योजनेनुसार बदलू शकतात. खात्रीसाठी WhatsApp वर विचारा.</small>
     </section>
 
     <!-- CUSTOMER -->
-    <section id="customerSection" class="hidden">
+    <section id="customerSection" class="hidden no-print">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
@@ -465,7 +494,7 @@
 
         <div id="verifyBox" class="verify hidden">
           तुमचा ईमेल अजून व्हेरिफाय झालेला नाही. ईमेलमधील लिंकवर क्लिक करा (Spam फोल्डरही तपासा), मग खालील बटन दाबा.
-          <div class="actions">
+          <div class="actions" style="margin-top:8px">
             <button id="verifyCheck" class="btn-green btn-small">मी व्हेरिफाय केले</button>
             <button id="verifyResend" class="btn-gray btn-small">पुन्हा ईमेल पाठवा</button>
           </div>
@@ -531,7 +560,7 @@
     </section>
 
     <!-- ADMIN -->
-    <section id="adminSection" class="hidden">
+    <section id="adminSection" class="hidden no-print">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
@@ -620,7 +649,7 @@
     </section>
 
     <!-- ADMIN EDITOR -->
-    <section id="adminEditor" class="card hidden">
+    <section id="adminEditor" class="card hidden no-print">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <h2 id="editTitle" style="margin:0">जॉब कार्ड</h2>
         <span id="eTrackCode" class="track-chip hidden"></span>
@@ -628,7 +657,7 @@
       <div class="form-grid">
         <div>
           <label for="eName">ग्राहकाचे नाव *</label>
-          <input id="eName" maxlength="100">
+          <input id="eName" maxlength="100" placeholder="ग्राहकाचे पूर्ण नाव">
         </div>
         <div>
           <label for="ePhone">मोबाईल (१० अंकी)</label>
@@ -657,12 +686,12 @@
           <textarea id="eRemarks" rows="2" maxlength="500"></textarea>
         </div>
         <div class="full">
-          <label for="eNotes">Admin Notes (खाजगी)</label>
+          <label for="eNotes">Admin Notes (ग्राहकाला केंद्राचा निरोप)</label>
           <textarea id="eNotes" rows="2" maxlength="1000"></textarea>
         </div>
         <div>
           <label for="eTotal">एकूण रक्कम (₹)</label>
-          <input id="eTotal" type="number" min="0" max="1000000" step="0.01">
+          <input id="eTotal" type="number" min="0" max="1000000" step="0.01" placeholder="0.00">
         </div>
         <div>
           <label>हिशोब (अचूक गणना)</label>
@@ -696,10 +725,10 @@
     <section id="receiptPrint" class="card hidden">
       <div class="receipt" id="receiptBox">
         <div class="receipt-header">
-          <h2>SK COMPUTER</h2>
+          <h2 style="margin-bottom:4px">SK COMPUTER</h2>
           <div>आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी)</div>
           <div>संचालक: संतोष खेडकर | मो: 8888146077</div>
-          <div><b>पेमेंट पावती</b></div>
+          <div style="margin-top:6px"><b>पेमेंट पावती</b></div>
         </div>
         <div class="receipt-row"><b>पावती क्र.</b><span id="rNo"></span></div>
         <div class="receipt-row"><b>Tracking Code</b><span id="rTrack"></span></div>
@@ -723,15 +752,35 @@
         <div class="sign"><span>ग्राहकाची सही</span><span>SK Computer (सही / शिक्का)</span></div>
         <div class="center" style="margin-top:12px">धन्यवाद!</div>
       </div>
-      <div class="actions no-print" style="margin-top:15px">
+      <div class="actions no-print" style="margin-top:15px;justify-content:center">
         <button id="printA4" class="btn-dark">A4 प्रिंट</button>
         <button id="printSmall" class="btn-dark">छोटी पावती प्रिंट</button>
         <button id="closeReceipt" class="btn-gray">Close</button>
       </div>
     </section>
 
-    <footer class="footer-bar no-print">
-      © SK Computer, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) • संपर्क: 8888146077
+    <!-- ABOUT & CONTACT INFO -->
+    <section id="aboutCard" class="card no-print">
+      <h3>SK Computer बद्दल माहिती</h3>
+      <p style="margin-top:0;line-height:1.65;color:#374151">
+        <strong>SK Computer</strong> हे एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) येथील अधिकृत आपले सरकार सेवा केंद्र, कॉमन सर्व्हिस सेंटर (CSC) व डिजिटल नागरिक पोर्टल आहे. नागरिकांना सर्व शासकीय दाखले, पॅन कार्ड, ७/१२ उतारे आणि ऑनलाइन अर्जांची सुविधा पारदर्शकपणे देणे हे आमचे ध्येय आहे.
+      </p>
+      <div class="contact-box">
+        <strong>केंद्राचे नाव:</strong> SK Computer (SK Centre)<br>
+        <strong>संचालक:</strong> संतोष काकासाहेब खेडकर<br>
+        <strong>पत्ता:</strong> मु. पो. एकनाथवाडी, ता. पाथर्डी, जि. अहिल्यानगर, महाराष्ट्र<br>
+        <strong>मोबाईल:</strong> <a class="phone-link" href="tel:+918888146077">+91 8888146077</a><br>
+        <strong>ईमेल:</strong> <a class="phone-link" href="mailto:santoshkhedkar888@gmail.com">santoshkhedkar888@gmail.com</a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer no-print">
+      <div>&copy; 2026 SK Computer. सर्व हक्क राखीव.</div>
+      <div style="margin-top:6px">
+        <a href="index.html">Home</a> |
+        <a href="privacy-policy.html">Privacy Policy</a>
+      </div>
     </footer>
   </div>
 
@@ -851,7 +900,7 @@
     if (!isLocalOrPreviewHost) {
       try {
         initializeAppCheck(app, {
-          provider: new ReCaptchaEnterpriseProvider('6LfsBiwuAAAAAEAKdo4jE_z6GvxXSh-lJKmgsMjY'),
+          provider: new ReCaptchaEnterpriseProvider("6LfsBiwuAAAAAEAKdo4jE_z6GvxXSh-lJKmgsMjY"),
           isTokenAutoRefreshEnabled: true
         });
       } catch (err) {
@@ -863,7 +912,8 @@
     isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
 
     const $ = id => document.getElementById(id);
-    let registerMode = false, isAdmin = false, allJobs = [], allCustomers = [], sel = null, editPays = [], authRun = 0,
+    let registerMode = false, resetMode = false, isAdmin = false,
+        allJobs = [], allCustomers = [], sel = null, editPays = [], authRun = 0,
         selectedJobIds = new Set(), visibleAdminJobIds = [], adminTab = "jobs", extraSlotCounter = 0;
 
     // ---------- अचूक पैशांची गणना (Integer Paise) ----------
@@ -873,18 +923,22 @@
       return Math.round((n + Number.EPSILON) * 100);
     }
     const fromPaise = p => (Math.round(Number(p) || 0) / 100);
-    const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
-    const r2 = n => fromPaise(toPaise(n));
     const money = n => "₹" + fromPaise(toPaise(n)).toFixed(2);
+    function toMillis(ts) {
+      if (!ts) return 0;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (typeof ts.seconds === "number") return ts.seconds * 1000;
+      const d = new Date(ts);
+      return isNaN(d) ? 0 : d.getTime();
+    }
     const fmtDate = d => {
-      if (!d) return "-";
-      const x = typeof d.toDate === "function" ? d.toDate() : new Date(d);
-      return isNaN(x) ? "-" : x.toLocaleDateString("en-IN");
+      const ms = toMillis(d);
+      return ms ? new Date(ms).toLocaleDateString("en-IN") : "-";
     };
 
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
       })[m]);
     }
 
@@ -1003,6 +1057,18 @@
       return null;
     }
 
+    // storage.rules मधील regex शी १००% जुळणारे सुरक्षित फाइलनाव तयार करणे
+    function makeSafeStorageFileName(originalName, stamp, idx) {
+      const extMatch = String(originalName || "").match(/\.(jpe?g|png|webp|pdf)$/i);
+      const ext = extMatch ? extMatch[0].toLowerCase() : ".jpg";
+      const base = String(originalName || "doc")
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^A-Za-z0-9._-]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 60) || "doc";
+      return `${stamp}_${idx}_${base}${ext}`;
+    }
+
     function sanitizePaymentEntry(p) {
       const amtP = toPaise(p && p.amt);
       if (amtP <= 0 || amtP > MAX_AMOUNT_PAISE) return null;
@@ -1112,7 +1178,6 @@
       const c = calc(jobLike);
       const status = ALLOWED_STATUSES.includes(jobLike.status) ? jobLike.status : "Pending";
       try {
-        // फक्त सुरक्षित, गैर-वैयक्तिक माहिती (मोबाईल, ईमेल, पत्ता, कागदपत्रे येथे जतन होत नाहीत)
         await setDoc(doc(db, "public_tracking", code), {
           trackingCode: code,
           maskedName: maskCustomerName(jobLike.custName),
@@ -1122,7 +1187,6 @@
           updatedAt: serverTimestamp()
         }, { merge: true });
       } catch (e) {
-        // Firestore मध्ये public_tracking नियम अजून नसल्यास मुख्य काम अडकू नये
         console.warn("Public tracking sync skipped:", e.code || e.message);
       }
     }
@@ -1171,7 +1235,7 @@
       })[c] || "काहीतरी त्रुटी आली. पुन्हा प्रयत्न करा.";
     }
 
-    function renderQr(id, amount, note = "SK Computer Payment", size = 120) {
+    function renderQr(id, amount, note = "SK Computer Payment", size = 125) {
       const t = $(id);
       if (!t) return;
       t.innerHTML = "";
@@ -1193,7 +1257,7 @@
     function jobDocs(j) {
       const out = [];
       (Array.isArray(j.documents) ? j.documents : []).slice(0, MAX_DOCS_PER_JOB).forEach(d => {
-        const url = safeUrl(d && d.url);
+        const url = safeUrl(d && (d.url || d.documentUrl));
         if (url) out.push({ label: String((d && d.label) || "कागदपत्र").slice(0, 80), url });
       });
       const old = safeUrl(j.documentUrl);
@@ -1381,15 +1445,13 @@
       updateDocSlotCounter();
     });
 
-    // ---------- Auth ----------
-    $("password").addEventListener("keydown", e => {
-      if (e.key === "Enter") (registerMode ? $("registerBtn") : $("loginBtn")).click();
-    });
-
+    // ---------- Auth & Clean Password Reset Mode ----------
     function setAuthMode(reg, keepMsg = false) {
       registerMode = reg;
-      if (!keepMsg) $("authMsg").textContent = "";
+      resetMode = false;
+      if (!keepMsg) message($("authMsg"), "");
       $("authTitle").textContent = registerMode ? "नवीन ग्राहक नोंदणी" : "ग्राहक लॉगिन";
+      $("passwordField").classList.remove("hidden");
       $("loginBtn").classList.toggle("hidden", registerMode);
       $("registerBtn").classList.toggle("hidden", !registerMode);
       $("resetBtn").classList.add("hidden");
@@ -1399,7 +1461,32 @@
       $("password").autocomplete = registerMode ? "new-password" : "current-password";
     }
 
-    $("toggleAuth").addEventListener("click", () => setAuthMode(!registerMode));
+    function setResetMode() {
+      resetMode = true;
+      registerMode = false;
+      message($("authMsg"), "नोंदणीकृत ईमेल टाकून रीसेट बटनावर क्लिक करा.", "info");
+      $("authTitle").textContent = "पासवर्ड रीसेट करा";
+      $("passwordField").classList.add("hidden");
+      $("loginBtn").classList.add("hidden");
+      $("registerBtn").classList.add("hidden");
+      $("resetBtn").classList.remove("hidden");
+      $("forgotBox").classList.add("hidden");
+      $("toggleText").textContent = "लॉगिनवर परत जा:";
+      $("toggleAuth").textContent = "लॉगिन करा";
+    }
+
+    $("password").addEventListener("keydown", e => {
+      if (e.key === "Enter") (registerMode ? $("registerBtn") : $("loginBtn")).click();
+    });
+    $("email").addEventListener("keydown", e => {
+      if (e.key === "Enter" && resetMode) $("resetBtn").click();
+    });
+
+    $("toggleAuth").addEventListener("click", () => {
+      if (resetMode) setAuthMode(false);
+      else setAuthMode(!registerMode);
+    });
+    $("forgotPassword").addEventListener("click", setResetMode);
 
     $("registerBtn").addEventListener("click", () => {
       const email = $("email").value.trim(), pw = $("password").value;
@@ -1468,21 +1555,16 @@
       });
     });
 
-    $("forgotPassword").addEventListener("click", () => {
-      $("resetBtn").classList.remove("hidden");
-      message($("authMsg"), "ईमेल टाकून रीसेट बटनावर क्लिक करा.", "info");
-    });
-
     $("resetBtn").addEventListener("click", () => {
       const email = $("email").value.trim();
       if (!email) {
-        message($("authMsg"), "प्रथम ईमेल लिहा.", "error");
+        message($("authMsg"), "कृपया नोंदणीकृत ईमेल पत्ता टाका.", "error");
         return;
       }
       withLoading($("resetBtn"), "पाठवत आहे...", async () => {
         try {
           await sendPasswordResetEmail(auth, email);
-          message($("authMsg"), "रीसेट लिंक पाठवली आहे.", "success");
+          message($("authMsg"), "पासवर्ड रीसेट लिंक तुमच्या ईमेलवर पाठवली आहे (Spam फोल्डरही तपासा).", "success");
         } catch (err) {
           message($("authMsg"), firebaseError(err.code), "error");
         }
@@ -1527,6 +1609,7 @@
       resetState();
       $("servicesCard").classList.remove("hidden");
       $("trackingSection").classList.remove("hidden");
+      $("aboutCard").classList.remove("hidden");
 
       if (!user) {
         setAuthMode(false, true);
@@ -1541,6 +1624,7 @@
           isAdmin = true;
           $("servicesCard").classList.add("hidden");
           $("trackingSection").classList.add("hidden");
+          $("aboutCard").classList.add("hidden");
           $("adminSection").classList.remove("hidden");
           $("adminEmail").textContent = user.email || "";
           await loadJobs();
@@ -1636,7 +1720,7 @@
         address: p.address,
         email: u.email || "",
         updatedAt: serverTimestamp()
-      }, { merge: true });
+      });
     }
 
     $("saveProfile").addEventListener("click", () => {
@@ -1710,9 +1794,9 @@
           await saveProfileDoc(p);
           const stamp = Date.now();
           const documents = await Promise.all(picked.map(async ({ label, file }, i) => {
-            const safeName = (file.name.replace(/[^\w.\-]+/g, "_").slice(-80)) || "file";
+            const safeName = makeSafeStorageFileName(file.name, stamp, i);
             const r = await uploadBytes(
-              sRef(storage, `customer_docs/${u.uid}/${stamp}_${i}_${safeName}`),
+              sRef(storage, `customer_docs/${u.uid}/${safeName}`),
               file,
               { contentType: file.type }
             );
@@ -1770,7 +1854,7 @@
         const snap = await getDocs(q);
         if (run !== authRun) return;
         allJobs = snap.docs.map(d => ({ ...d.data(), id: d.id }));
-        allJobs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        allJobs.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
         selectedJobIds = pruneSelection(selectedJobIds, allJobs.map(j => j.id));
         if (sel && !sel.isNew) sel = allJobs.find(x => x.id === sel.id) || null;
         if (isAdmin) {
@@ -1787,7 +1871,7 @@
 
     function renderMyJobs() {
       if (!allJobs.length) {
-        $("myJobs").innerHTML = `<div class="center" style="padding:15px">अजून कोणतेही काम नोंदवलेले नाही.</div>`;
+        $("myJobs").innerHTML = `<div class="empty-state">अजून कोणतेही काम नोंदवलेले नाही.</div>`;
         return;
       }
       $("myJobs").innerHTML = allJobs.map(j => {
@@ -1796,15 +1880,20 @@
           <div class="customer-title">
             <div>
               <h3 style="margin-bottom:2px">${esc(j.service || "काम")}</h3>
+              <div style="font-size:12px;color:var(--gray)">दिनांक: ${fmtDate(j.createdAt)}</div>
               ${trackingChipHtml(j)}
             </div>
             <div>${statusBadge(j.status || "Pending")} ${paymentBadge(c.ps)}</div>
           </div>
-          <div style="margin-top:8px">${esc(j.details || "-")}</div>
-          ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना (Remarks):</b> ${esc(j.customerRemarks)}</div>` : ""}
+          <div style="margin-top:8px"><b>तपशील:</b> ${esc(j.details || "-")}</div>
+          ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना:</b> ${esc(j.customerRemarks)}</div>` : ""}
+          ${j.adminNotes ? `<div style="margin-top:4px;font-size:13px;color:var(--primary)"><b>केंद्राचा निरोप:</b> ${esc(j.adminNotes)}</div>` : ""}
           ${docLinksHtml(j)}
-          <div style="margin-top:6px">एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
+          <div class="user-box" style="margin:8px 0;font-size:13px">
+            एकूण: <b>${money(c.total)}</b> | भरलेले: <b>${money(c.paid)}</b> | <b>बाकी: ${money(c.bal)}</b>
+          </div>
           <div style="margin-top:6px">${payHtml(c.pays)}</div>
+          ${(c.total > 0 || c.pays.length > 0) ? `<div class="actions" style="margin-top:8px"><button type="button" class="btn-orange btn-small" data-cust-receipt="${esc(j.id)}">🧾 पावती पहा</button></div>` : ""}
           ${c.bal > 0 ? `<div class="qr-container"><b>ऑनलाइन पेमेंटसाठी QR स्कॅन करा</b><div id="qr_${esc(j.id)}" style="margin-top:8px"></div></div>` : ""}
         </div>`;
       }).join("");
@@ -1813,6 +1902,14 @@
         if (c.bal > 0) renderQr("qr_" + j.id, c.bal, "Payment " + (j.service || ""));
       });
     }
+
+    // ग्राहक स्वतःच्या कामाची पावती पाहू शकतो
+    $("myJobs").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-cust-receipt]");
+      if (!btn || !auth.currentUser || isAdmin) return;
+      const job = allJobs.find(x => x.id === btn.dataset.custReceipt && x.ownerUid === auth.currentUser.uid);
+      if (job) openReceipt(job, true);
+    });
 
     // ---------- Admin ----------
     function updateStats() {
@@ -1853,7 +1950,7 @@
       updateBulkToolbar(visibleAdminJobIds);
 
       if (!list.length) {
-        $("jobList").innerHTML = `<div class="center" style="padding:15px">कोणतेही काम सापडले नाही.</div>`;
+        $("jobList").innerHTML = `<div class="empty-state">कोणतेही काम सापडले नाही.</div>`;
         return;
       }
 
@@ -1868,8 +1965,9 @@
               <div>
                 <h3 style="margin-bottom:3px">${esc(j.custName || "नाव नाही")} — ${esc(j.service || "")}</h3>
                 <div>
-                  ${cleanPhone ? `<a class="phone-link" href="tel:${esc(cleanPhone)}">📞 ${esc(cleanPhone)}</a>` : "-"}
+                  ${cleanPhone ? `<a class="phone-link" href="tel:+91${esc(cleanPhone)}">📞 ${esc(cleanPhone)}</a>` : "-"}
                   ${j.custEmail ? " | " + esc(j.custEmail) : ""}
+                  <span style="color:var(--gray);font-size:12px"> • ${fmtDate(j.createdAt)}</span>
                 </div>
                 ${trackingChipHtml(j)}
               </div>
@@ -1877,13 +1975,14 @@
             <div>${statusBadge(j.status || "Pending")}</div>
           </div>
           <div style="margin-top:8px">${esc(j.details || "-")}</div>
-          ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना (Remarks):</b> ${esc(j.customerRemarks)}</div>` : ""}
+          ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना:</b> ${esc(j.customerRemarks)}</div>` : ""}
+          ${j.adminNotes ? `<div style="margin-top:4px;font-size:13px;color:var(--primary)"><b>Admin Notes:</b> ${esc(j.adminNotes)}</div>` : ""}
           ${docLinksHtml(j)}
           <div style="margin-top:6px">${paymentBadge(c.ps)} एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
           <div class="actions" style="margin-top:10px">
-            <button class="btn-dark btn-small" data-a="manage" data-id="${esc(j.id)}">Manage</button>
-            <button class="btn-green btn-small" data-a="wa" data-id="${esc(j.id)}">WhatsApp</button>
-            <button class="btn-orange btn-small" data-a="receipt" data-id="${esc(j.id)}">पावती</button>
+            <button class="btn-dark btn-small" data-a="manage" data-id="${esc(j.id)}">✏️ Manage</button>
+            <button class="btn-green btn-small" data-a="wa" data-id="${esc(j.id)}">💬 WhatsApp</button>
+            <button class="btn-orange btn-small" data-a="receipt" data-id="${esc(j.id)}">🧾 पावती</button>
           </div>
         </div>`;
       }).join("");
@@ -1922,7 +2021,7 @@
       renderAdminJobs();
     });
 
-    // सुरक्षित Bulk Status Update (रोल तपासणी + पुष्टीकरण + बॅच प्रक्रिया + Public Tracking sync)
+    // सुरक्षित Bulk Status Update
     $("bulkApplyBtn").addEventListener("click", () => {
       if (!requireAdmin()) return;
       if (!selectedJobIds.size) return;
@@ -1997,7 +2096,7 @@
       if (!j) return;
       if (b.dataset.a === "manage") openEditor(j);
       if (b.dataset.a === "wa") openWA(j);
-      if (b.dataset.a === "receipt") openReceipt(j);
+      if (b.dataset.a === "receipt") openReceipt(j, false);
     });
 
     $("newJobBtn").addEventListener("click", () => {
@@ -2036,7 +2135,7 @@
         `${c.name || ""} ${c.phone || ""} ${c.email || ""} ${c.address || ""}`.toLowerCase().includes(s)
       );
       if (!list.length) {
-        $("customerList").innerHTML = `<div class="center" style="padding:15px">कोणताही ग्राहक सापडला नाही.</div>`;
+        $("customerList").innerHTML = `<div class="empty-state">कोणताही ग्राहक सापडला नाही.</div>`;
         return;
       }
       $("customerList").innerHTML = list.map(c => {
@@ -2048,7 +2147,7 @@
           <div class="customer-title">
             <div>
               <h3>${esc(c.name || "नाव नाही")}</h3>
-              <div>${phone ? `<a class="phone-link" href="tel:${esc(phone)}">📞 ${esc(phone)}</a>` : "-"}${c.email ? " | " + esc(c.email) : ""}</div>
+              <div>${phone ? `<a class="phone-link" href="tel:+91${esc(phone)}">📞 ${esc(phone)}</a>` : "-"}${c.email ? " | " + esc(c.email) : ""}</div>
             </div>
             <div><span class="status-badge status-processing">${jobs.length} कामे</span> ${balanceP > 0 ? `<span class="status-badge status-pending">बाकी ${money(fromPaise(balanceP))}</span>` : ""}</div>
           </div>
@@ -2082,7 +2181,7 @@
     function openEditor(j) {
       if (!requireAdmin()) return;
       sel = j;
-      $("editTitle").textContent = j.isNew ? "नवीन जॉब कार्ड" : "जॉब कार्ड";
+      $("editTitle").textContent = j.isNew ? "नवीन जॉब कार्ड" : "जॉब कार्ड संपादित करा";
       const code = j.trackingCode || (j.isNew ? "" : j.id);
       if (code) {
         $("eTrackCode").textContent = `Tracking: ${code}`;
@@ -2229,7 +2328,7 @@
               createdAt: serverTimestamp()
             });
             sel = { ...data, id: r.id, ownerUid: "" };
-            $("editTitle").textContent = "जॉब कार्ड";
+            $("editTitle").textContent = "जॉब कार्ड संपादित करा";
             $("eTrackCode").textContent = `Tracking: ${trackingCode}`;
             $("eTrackCode").classList.remove("hidden");
           } else {
@@ -2287,13 +2386,18 @@
       });
     });
 
-    // ---------- Receipt ----------
-    function openReceipt(j) {
-      if (!requireAdmin()) return;
+    // ---------- Receipt (Admin व स्वतःच्या कामासाठी ग्राहक) ----------
+    function openReceipt(j, allowOwnCustomer = false) {
+      if (!isAdmin) {
+        if (!allowOwnCustomer || !auth.currentUser || !j || j.ownerUid !== auth.currentUser.uid) {
+          return;
+        }
+      }
       const payCheck = validatePaymentsForSave(j.totalAmount, j.payments || []);
       const c = payCheck.ok ? payCheck : calc(j);
       const now = new Date(), z = n => String(n).padStart(2, "0");
-      const created = j.createdAt && typeof j.createdAt.toDate === "function" ? j.createdAt.toDate() : now;
+      const createdMs = toMillis(j.createdAt);
+      const created = createdMs ? new Date(createdMs) : now;
       $("rNo").textContent = `SK-${created.getFullYear()}${z(created.getMonth() + 1)}${z(created.getDate())}-${String(j.id || "NEW").slice(0, 4).toUpperCase()}`;
       $("rTrack").textContent = j.trackingCode || j.id || "-";
       $("rDate").textContent = now.toLocaleDateString("en-IN");
@@ -2331,7 +2435,7 @@
         details: $("eDetails").value,
         totalAmount: payCheck.total,
         payments: payCheck.payments
-      });
+      }, false);
     });
 
     $("printA4").addEventListener("click", () => {
@@ -2345,4 +2449,4 @@
     $("closeReceipt").addEventListener("click", () => $("receiptPrint").classList.add("hidden"));
   </script>
 </body>
-</html>
+  </html>
