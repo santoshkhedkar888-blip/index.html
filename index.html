@@ -10,7 +10,7 @@
   <meta property="og:title" content="SK Computer - आपले सरकार सेवा केंद्र, एकनाथवाडी">
   <meta property="og:description" content="ऑनलाइन फॉर्म, पॅन, आधार, दाखले व इतर सेवा. WhatsApp: 8888146077">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231769e0'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESK%3C/text%3E%3C/svg%3E">
-  <!-- स्थानिक QRCode लायब्ररी नसल्यास CDN वरून लोड होईल -->
+  <!-- QRCode लायब्ररी: स्थानिक फाइल नसल्यास CDN वरून लोड होईल -->
   <script src="./vendor/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';"></script>
   <style>
     * { box-sizing: border-box; }
@@ -31,6 +31,7 @@
       font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, "Segoe UI", Tahoma, sans-serif;
       color: #1f2937;
       background: linear-gradient(135deg, #eaf2ff, #f8fbff);
+      -webkit-text-size-adjust: 100%;
     }
     .container { width: 100%; max-width: 1100px; margin: auto; }
     .card {
@@ -40,8 +41,8 @@
       margin-bottom: 18px;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
     }
-    .logo { text-align: center; color: var(--primary); font-size: 30px; font-weight: 800; }
-    .subtitle { text-align: center; color: var(--gray); margin-bottom: 10px; }
+    .logo { text-align: center; color: var(--primary); font-size: 30px; font-weight: 800; letter-spacing: 0.4px; }
+    .subtitle { text-align: center; color: var(--gray); margin-bottom: 10px; line-height: 1.45; }
     h2, h3 { margin-top: 0; }
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
     .filter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -50,20 +51,29 @@
     input, textarea, select {
       width: 100%;
       padding: 12px;
+      min-height: 44px;
       border: 1px solid var(--border);
       border-radius: 9px;
       font-size: 15px;
       font-family: inherit;
       outline: none;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     input:focus, textarea:focus, select:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.12);
     }
+    input.input-valid { border-color: var(--success); }
+    input.input-invalid { border-color: var(--danger); }
+    .field-hint { display: block; font-size: 12px; margin-top: 4px; color: var(--gray); }
+    .field-hint.ok { color: var(--success); font-weight: 600; }
+    .field-hint.bad { color: var(--danger); font-weight: 600; }
     button {
       border: 0;
       border-radius: 9px;
       padding: 12px 15px;
+      min-height: 44px;
       color: #fff;
       background: var(--primary);
       font-size: 14px;
@@ -71,20 +81,27 @@
       cursor: pointer;
       margin-top: 8px;
       font-family: inherit;
-      transition: opacity 0.2s;
+      transition: opacity 0.2s, transform 0.08s;
+      touch-action: manipulation;
     }
     button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.99); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-green { background: var(--success); }
     .btn-red { background: var(--danger); }
     .btn-gray { background: #667085; }
-    .btn-orange { background: var(--warning); }
+    .btn-orange { background: var(--warning); color: #1f2937; }
     .btn-dark { background: var(--dark); }
-    .btn-small { padding: 8px 10px; font-size: 12px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-small { padding: 8px 11px; min-height: 36px; font-size: 12px; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .center { text-align: center; }
     .hidden { display: none !important; }
-    .msg { min-height: 20px; margin-top: 12px; text-align: center; font-size: 14px; font-weight: 600; }
+    .msg { min-height: 20px; margin-top: 12px; text-align: center; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
     .success { color: var(--success); }
     .error { color: var(--danger); }
     .info { color: var(--primary); }
@@ -97,8 +114,9 @@
     .link .link-btn {
       background: transparent;
       border: 0;
-      padding: 2px 4px;
+      padding: 4px 6px;
       margin: 0;
+      min-height: auto;
       font-size: inherit;
       display: inline;
       text-decoration: underline;
@@ -135,14 +153,64 @@
       border-radius: 20px;
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
     }
     .status-pending { background: #fff3cd; color: #856404; }
     .status-processing { background: #cfe2ff; color: #084298; }
     .status-completed { background: #d1e7dd; color: #0f5132; }
     .status-cancelled { background: #f8d7da; color: #842029; }
+    .track-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef4ff;
+      color: var(--dark);
+      border: 1px solid #c9ddff;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .track-copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 3px 7px;
+      min-height: 24px;
+      margin: 0;
+      font-size: 11px;
+    }
+    .track-bar {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .track-bar input { flex: 1; text-transform: uppercase; }
+    .track-bar button { margin-top: 0; white-space: nowrap; }
+    .track-result-box {
+      margin-top: 14px;
+      background: var(--light);
+      border: 1px solid #d5e4ff;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .track-result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #cdd9f0;
+      font-size: 14px;
+    }
+    .track-result-row:last-child { border-bottom: 0; }
     input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
       padding: 0;
       margin: 0;
       accent-color: var(--primary);
@@ -155,6 +223,7 @@
       padding: 15px;
       margin-bottom: 12px;
       transition: border-color 0.15s, background-color 0.15s;
+      overflow-wrap: anywhere;
     }
     .customer-card.selected {
       border-color: var(--primary);
@@ -163,6 +232,7 @@
     .customer-title {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 10px;
       flex-wrap: wrap;
     }
@@ -171,9 +241,7 @@
       align-items: flex-start;
       gap: 10px;
     }
-    .job-select-cb {
-      margin-top: 4px;
-    }
+    .job-select-cb { margin-top: 4px; }
     .bulk-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -186,12 +254,7 @@
       padding: 10px 14px;
       margin-bottom: 14px;
     }
-    .bulk-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .bulk-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .bulk-select-all {
       display: inline-flex;
       align-items: center;
@@ -200,34 +263,25 @@
       cursor: pointer;
       user-select: none;
     }
-    .bulk-count {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    .bulk-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .bulk-count { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .bulk-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .bulk-controls select {
       width: auto;
       min-width: 135px;
+      min-height: 36px;
       padding: 7px 10px;
       font-size: 13px;
     }
-    .bulk-controls button {
-      margin-top: 0;
-    }
+    .bulk-controls button { margin-top: 0; }
     .pay-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 5px 0;
+      padding: 6px 0;
       border-bottom: 1px dashed #ccc;
       font-size: 13px;
+      flex-wrap: wrap;
     }
     details {
       border: 1px solid #e5e7eb;
@@ -256,6 +310,7 @@
       gap: 10px;
       padding: 7px 0;
       border-bottom: 1px dashed #aaa;
+      overflow-wrap: anywhere;
     }
     .amount-box { background: #f5f5f5; padding: 12px; margin-top: 15px; }
     .qr-container {
@@ -264,22 +319,78 @@
       align-items: center;
       margin-top: 15px;
       padding: 10px;
+      text-align: center;
     }
     .sign {
       display: flex;
       justify-content: space-between;
+      gap: 10px;
       margin-top: 40px;
       font-size: 13px;
     }
-    .helper-note {
-      display: block;
-      color: var(--gray);
+    .helper-note { display: block; color: var(--gray); font-size: 12px; margin-top: 4px; }
+    .doc-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .doc-count-badge {
       font-size: 12px;
-      margin-top: 4px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--light);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .doc-slot {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fcfdff;
+    }
+    .doc-slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .doc-slot label { font-size: 13px; margin-bottom: 0; }
+    .doc-slot input[type="file"] { padding: 8px; font-size: 13px; }
+    .doc-file-meta { display: block; font-size: 11px; color: var(--success); margin-top: 4px; font-weight: 600; }
+    .doc-links { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .doc-links a { color: var(--primary); font-weight: 600; text-decoration: none; font-size: 13px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tabs button { margin-top: 0; background: #e4e9f2; color: var(--dark); }
+    .tabs button.active { background: var(--primary); color: #fff; }
+    .footer-bar {
+      text-align: center;
+      color: var(--gray);
+      font-size: 13px;
+      padding: 10px 0 20px;
     }
     @media (max-width: 700px) {
+      body { padding: 10px; }
+      .card { padding: 16px; border-radius: 14px; }
+      .logo { font-size: 24px; }
       .form-grid, .filter-grid { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, 1fr); }
+      input, textarea, select { font-size: 16px; }
+      .track-bar { flex-direction: column; }
+      .bulk-toolbar { flex-direction: column; align-items: stretch; }
+      .bulk-controls { width: 100%; }
+      .bulk-controls select, .bulk-controls button { flex: 1; }
+      .receipt { padding: 15px; }
+    }
+    @media (max-width: 480px) {
+      #authSection > button,
+      #addJob,
+      #saveProfile { width: 100%; }
+      .actions button { flex: 1 1 auto; }
+      .tabs button { flex: 1; }
     }
     @media print {
       @page { margin: 10mm; }
@@ -301,17 +412,29 @@
       </div>
     </div>
 
+    <!-- PUBLIC TRACKING (सुरक्षित सार्वजनिक स्टेटस तपासणी - वैयक्तिक माहितीशिवाय) -->
+    <section id="trackingSection" class="card">
+      <h3>🔍 कामाची स्थिती तपासा (Public Tracking)</h3>
+      <div class="track-bar">
+        <input id="trackInput" placeholder="Tracking Code टाका (उदा. SK-A1B2-C3D4)" maxlength="40" autocomplete="off" aria-label="Tracking Code">
+        <button type="button" id="trackBtn" class="btn-dark">स्थिती तपासा</button>
+      </div>
+      <small class="helper-note">गोपनीयतेसाठी येथे फक्त सेवेचे नाव, कामाचा Status आणि पेमेंटची स्थिती दिसते; मोबाईल, ईमेल किंवा कागदपत्रे दाखवली जात नाहीत.</small>
+      <p id="trackMsg" class="msg"></p>
+      <div id="trackResult" class="track-result-box hidden"></div>
+    </section>
+
     <!-- AUTH -->
     <section id="authSection" class="card">
       <h2 id="authTitle" class="center">ग्राहक लॉगिन</h2>
       <div class="form-grid">
         <div class="full">
           <label for="email">ईमेल पत्ता</label>
-          <input type="email" id="email" placeholder="example@gmail.com" autocomplete="email">
+          <input type="email" id="email" placeholder="example@gmail.com" autocomplete="email" maxlength="120">
         </div>
         <div class="full">
           <label for="password">पासवर्ड</label>
-          <input type="password" id="password" placeholder="तुमचा पासवर्ड" autocomplete="current-password">
+          <input type="password" id="password" placeholder="तुमचा पासवर्ड (किमान ६ अक्षरे)" autocomplete="current-password" maxlength="128">
         </div>
       </div>
       <button id="loginBtn">लॉगिन करा</button>
@@ -352,16 +475,17 @@
           <h3>माझी माहिती</h3>
           <div class="form-grid">
             <div>
-              <label for="pName">पूर्ण नाव</label>
-              <input id="pName" placeholder="उदा. संतोष खेडकर">
+              <label for="pName">पूर्ण नाव *</label>
+              <input id="pName" placeholder="उदा. संतोष खेडकर" maxlength="100" autocomplete="name">
             </div>
             <div>
-              <label for="pPhone">मोबाईल नंबर</label>
-              <input id="pPhone" inputmode="numeric" placeholder="10 अंकी मोबाईल नंबर">
+              <label for="pPhone">मोबाईल नंबर *</label>
+              <input id="pPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकी मोबाईल नंबर (6-9 ने सुरू)" autocomplete="tel-national">
+              <small id="pPhoneHint" class="field-hint">फक्त १० अंकी भारतीय मोबाईल नंबर टाका.</small>
             </div>
             <div class="full">
               <label for="pAddress">पत्ता</label>
-              <textarea id="pAddress" rows="2" placeholder="गाव, तालुका, जिल्हा"></textarea>
+              <textarea id="pAddress" rows="2" maxlength="300" placeholder="गाव, तालुका, जिल्हा"></textarea>
             </div>
           </div>
           <button id="saveProfile" class="btn-green">माहिती Save करा</button>
@@ -371,21 +495,27 @@
           <h3>नवीन काम नोंदवा</h3>
           <div class="form-grid">
             <div class="full">
-              <label for="jService">सेवा</label>
+              <label for="jService">सेवा *</label>
               <select id="jService"></select>
             </div>
             <div class="full">
-              <label for="jDetails">कामाचे तपशील</label>
-              <textarea id="jDetails" rows="2" placeholder="कामाबद्दल आवश्यक माहिती लिहा"></textarea>
+              <label for="jDetails">कामाचे तपशील *</label>
+              <textarea id="jDetails" rows="2" maxlength="1000" placeholder="कामाबद्दल स्पष्ट माहिती लिहा (किमान ५ अक्षरे आवश्यक)"></textarea>
             </div>
             <div class="full">
               <label for="jRemarks">ग्राहक सूचना (Customer Remarks)</label>
-              <textarea id="jRemarks" rows="2" placeholder="कामाबाबत विशेष सूचना असल्यास लिहा (ऐच्छिक)"></textarea>
+              <textarea id="jRemarks" rows="2" maxlength="500" placeholder="कामाबाबत विशेष सूचना असल्यास लिहा (ऐच्छिक)"></textarea>
             </div>
             <div class="full">
-              <label for="jFile">कागदपत्र (JPG, PNG, WEBP किंवा PDF - कमाल ५ MB)</label>
-              <input type="file" id="jFile" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
-              <small class="helper-note">फक्त स्पष्ट फोटो किंवा PDF फाइल अपलोड करा.</small>
+              <div class="doc-header-bar">
+                <label style="margin:0">कागदपत्रे अपलोड करा (JPG, PNG, WEBP, PDF • कमाल ५ MB / फाइल)</label>
+                <span id="docCountInfo" class="doc-count-badge">0 / 10 कागदपत्रे</span>
+              </div>
+              <div id="jDocSlots" class="form-grid"></div>
+              <div class="actions" style="margin-top:8px">
+                <button type="button" id="addDocSlotBtn" class="btn-outline btn-small" style="margin-top:0">➕ अतिरिक्त कागदपत्र जोडा (कमाल १०)</button>
+              </div>
+              <small class="helper-note">सर्व कागदपत्रे ऐच्छिक आहेत. एका कामासाठी कमाल १० स्पष्ट फोटो किंवा PDF फाइल अपलोड करता येतील.</small>
             </div>
           </div>
           <button id="addJob" class="btn-green">काम नोंदवा</button>
@@ -411,6 +541,11 @@
           <button id="adminLogout" class="btn-red">Logout</button>
         </div>
 
+        <div class="tabs">
+          <button type="button" id="tabJobs" class="active">📋 कामे</button>
+          <button type="button" id="tabCustomers">👥 ग्राहक यादी</button>
+        </div>
+
         <div class="stats">
           <div class="stat">एकूण कामे<b id="statTotal">0</b></div>
           <div class="stat">Pending<b id="statPending">0</b></div>
@@ -418,26 +553,28 @@
           <div class="stat">Completed<b id="statCompleted">0</b></div>
         </div>
 
-        <div class="filter-grid">
-          <div>
-            <label for="adminSearch">शोधा</label>
-            <input id="adminSearch" placeholder="नाव / मोबाईल / तपशील">
-          </div>
-          <div>
-            <label for="serviceFilter">सेवेनुसार Filter</label>
-            <select id="serviceFilter">
-              <option value="all">सर्व सेवा</option>
-            </select>
-          </div>
-          <div>
-            <label for="statusFilter">Status Filter</label>
-            <select id="statusFilter">
-              <option value="all">सर्व Status</option>
-              <option>Pending</option>
-              <option>Processing</option>
-              <option>Completed</option>
-              <option>Cancelled</option>
-            </select>
+        <div id="jobFilters">
+          <div class="filter-grid">
+            <div>
+              <label for="adminSearch">शोधा</label>
+              <input id="adminSearch" placeholder="नाव / मोबाईल / Tracking Code / तपशील">
+            </div>
+            <div>
+              <label for="serviceFilter">सेवेनुसार Filter</label>
+              <select id="serviceFilter">
+                <option value="all">सर्व सेवा</option>
+              </select>
+            </div>
+            <div>
+              <label for="statusFilter">Status Filter</label>
+              <select id="statusFilter">
+                <option value="all">सर्व Status</option>
+                <option>Pending</option>
+                <option>Processing</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -448,7 +585,7 @@
         <p id="adminMsg" class="msg"></p>
       </div>
 
-      <div class="card">
+      <div class="card" id="jobsCard">
         <h3>कामांची यादी</h3>
         <div id="bulkToolbar" class="bulk-toolbar" role="region" aria-label="Bulk status actions">
           <div class="bulk-left">
@@ -471,22 +608,35 @@
         </div>
         <div id="jobList"></div>
       </div>
+
+      <div class="card hidden" id="customersCard">
+        <h3>ग्राहक यादी</h3>
+        <div style="margin-bottom:12px">
+          <label for="custSearch">शोधा</label>
+          <input id="custSearch" placeholder="नाव / मोबाईल / ईमेल / गाव">
+        </div>
+        <div id="customerList"></div>
+      </div>
     </section>
 
     <!-- ADMIN EDITOR -->
     <section id="adminEditor" class="card hidden">
-      <h2 id="editTitle">जॉब कार्ड</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <h2 id="editTitle" style="margin:0">जॉब कार्ड</h2>
+        <span id="eTrackCode" class="track-chip hidden"></span>
+      </div>
       <div class="form-grid">
         <div>
-          <label for="eName">ग्राहकाचे नाव</label>
-          <input id="eName">
+          <label for="eName">ग्राहकाचे नाव *</label>
+          <input id="eName" maxlength="100">
         </div>
         <div>
-          <label for="ePhone">मोबाईल</label>
-          <input id="ePhone" inputmode="numeric">
+          <label for="ePhone">मोबाईल (१० अंकी)</label>
+          <input id="ePhone" type="tel" inputmode="numeric" maxlength="10" placeholder="6-9 ने सुरू होणारा 10 अंकी नंबर">
+          <small id="ePhoneHint" class="field-hint"></small>
         </div>
         <div>
-          <label for="eService">सेवा</label>
+          <label for="eService">सेवा *</label>
           <select id="eService"></select>
         </div>
         <div>
@@ -500,22 +650,22 @@
         </div>
         <div class="full">
           <label for="eDetails">कामाचे तपशील</label>
-          <textarea id="eDetails" rows="2"></textarea>
+          <textarea id="eDetails" rows="2" maxlength="1000"></textarea>
         </div>
         <div class="full">
           <label for="eRemarks">ग्राहक सूचना (Customer Remarks)</label>
-          <textarea id="eRemarks" rows="2"></textarea>
+          <textarea id="eRemarks" rows="2" maxlength="500"></textarea>
         </div>
         <div class="full">
-          <label for="eNotes">Admin Notes</label>
-          <textarea id="eNotes" rows="2"></textarea>
+          <label for="eNotes">Admin Notes (खाजगी)</label>
+          <textarea id="eNotes" rows="2" maxlength="1000"></textarea>
         </div>
         <div>
           <label for="eTotal">एकूण रक्कम (₹)</label>
-          <input id="eTotal" type="number" min="0" step="0.01">
+          <input id="eTotal" type="number" min="0" max="1000000" step="0.01">
         </div>
         <div>
-          <label>हिशोब</label>
+          <label>हिशोब (अचूक गणना)</label>
           <div id="eCalc" class="user-box" style="margin:0"></div>
         </div>
         <div class="full" id="eDoc"></div>
@@ -523,14 +673,14 @@
           <label>पेमेंट इतिहास</label>
           <div id="ePayList"></div>
           <div class="form-grid" style="margin-top:8px">
-            <input id="payAmt" type="number" min="0" step="0.01" placeholder="नवीन पेमेंट ₹">
+            <input id="payAmt" type="number" min="0.01" max="1000000" step="0.01" placeholder="नवीन पेमेंट ₹">
             <select id="payMode">
-              <option>रोख</option>
-              <option>UPI</option>
-              <option>इतर</option>
+              <option value="रोख">रोख</option>
+              <option value="UPI">UPI</option>
+              <option value="इतर">इतर</option>
             </select>
           </div>
-          <button id="payAdd" class="btn-orange btn-small">➕ पेमेंट जोडा</button>
+          <button type="button" id="payAdd" class="btn-orange btn-small">➕ पेमेंट जोडा</button>
         </div>
       </div>
       <div class="actions" style="margin-top:15px">
@@ -552,6 +702,7 @@
           <div><b>पेमेंट पावती</b></div>
         </div>
         <div class="receipt-row"><b>पावती क्र.</b><span id="rNo"></span></div>
+        <div class="receipt-row"><b>Tracking Code</b><span id="rTrack"></span></div>
         <div class="receipt-row"><b>दिनांक</b><span id="rDate"></span></div>
         <div class="receipt-row"><b>ग्राहक</b><span id="rName"></span></div>
         <div class="receipt-row"><b>मोबाईल</b><span id="rPhone"></span></div>
@@ -578,6 +729,10 @@
         <button id="closeReceipt" class="btn-gray">Close</button>
       </div>
     </section>
+
+    <footer class="footer-bar no-print">
+      © SK Computer, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) • संपर्क: 8888146077
+    </footer>
   </div>
 
   <script type="module">
@@ -612,34 +767,72 @@
       getDownloadURL
     } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js";
     import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-analytics.js";
-    import {
-      toggleJobSelection,
-      toggleSelectAllVisible,
-      pruneSelection,
-      computeSelectAllState,
-      buildBulkStatusTargets,
-      summarizeBulkResult
-    } from "./js/bulk-utils.js";
 
+    // ---------- Bulk selection helpers ----------
+    function toggleJobSelection(set, id, checked) {
+      const n = new Set(set);
+      if (checked) n.add(id); else n.delete(id);
+      return n;
+    }
+    function toggleSelectAllVisible(set, visibleIds, checked) {
+      const n = new Set(set);
+      visibleIds.forEach(id => checked ? n.add(id) : n.delete(id));
+      return n;
+    }
+    function pruneSelection(set, validIds) {
+      const valid = new Set(validIds);
+      return new Set([...set].filter(id => valid.has(id)));
+    }
+    function computeSelectAllState(set, visibleIds) {
+      const selVisible = visibleIds.filter(id => set.has(id)).length;
+      return {
+        allSelected: visibleIds.length > 0 && selVisible === visibleIds.length,
+        someSelected: selVisible > 0 && selVisible < visibleIds.length,
+        totalSelectedCount: set.size
+      };
+    }
+    function buildBulkStatusTargets(jobs, set, targetStatus) {
+      const picked = jobs.filter(j => set.has(j.id));
+      const toUpdate = picked.filter(j => (j.status || "Pending") !== targetStatus);
+      return { toUpdate, skippedCount: picked.length - toUpdate.length };
+    }
+    function summarizeBulkResult(updated, skipped, failed, targetStatus) {
+      const parts = [];
+      if (updated) parts.push(`${updated} कामे "${targetStatus}" केली`);
+      if (skipped) parts.push(`${skipped} आधीच "${targetStatus}" होती`);
+      if (failed) parts.push(`${failed} अपडेट झाली नाहीत`);
+      return parts.join(" • ") || "काहीही बदल झाला नाही.";
+    }
+
+    // ---------- Config & Security Constants ----------
     const SHOP_UPI_ID = "santoshkhedkar@ybl";
     const SHOP_NAME = "SK Computer";
+    const ALLOWED_STATUSES = ["Pending", "Processing", "Completed", "Cancelled"];
+    const ALLOWED_PAY_MODES = ["रोख", "UPI", "इतर"];
     const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
     const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp|pdf)$/i;
-    const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+    const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB प्रति फाइल
+    const MAX_DOCS_PER_JOB = 10;            // कमाल १० कागदपत्रे
+    const MAX_PAYMENTS_PER_JOB = 50;        // कमाल ५० पेमेंट नोंदी
+    const MAX_AMOUNT_PAISE = 1000000 * 100; // कमाल ₹10,00,000
+    const INDIAN_PHONE_RE = /^[6-9][0-9]{9}$/;
+    const TRACK_RATE_LIMIT = { max: 10, windowMs: 60 * 1000, hits: [] };
 
+    // [सेवा, लागणारी कागदपत्रे (माहितीसाठी), सुरुवातीचे अपलोड स्लॉट्स]
     const SERVICES = [
-      ["पॅन कार्ड", "आधार कार्ड, फोटो, सही"],
-      ["आधार दुरुस्ती / अपडेट", "आधार कार्ड, पुरावा कागदपत्र"],
-      ["मतदार कार्ड", "आधार कार्ड, फोटो, वयाचा/पत्त्याचा पुरावा"],
-      ["ड्रायव्हिंग लायसन्स", "आधार कार्ड, फोटो, पत्त्याचा पुरावा"],
-      ["उत्पन्न दाखला", "आधार कार्ड, रेशन कार्ड, उत्पन्नाचा पुरावा"],
-      ["जात प्रमाणपत्र", "आधार कार्ड, शाळा सोडल्याचा दाखला, वडिलांचे कागदपत्र"],
-      ["७/१२ / ८अ उतारा", "गट/सर्व्हे नंबर माहिती"],
-      ["रेशन कार्ड", "आधार कार्ड सर्व सदस्यांचे, फोटो"],
-      ["ऑनलाइन फॉर्म / अर्ज", "संबंधित कागदपत्रे, आधार, मोबाईल नंबर"],
-      ["झेरॉक्स / प्रिंट / स्कॅन", "मूळ कागदपत्र"],
-      ["इतर", "कामाची माहिती लिहा"]
+      ["पॅन कार्ड", "आधार कार्ड, फोटो, सही", ["आधार कार्ड", "फोटो", "सही"]],
+      ["आधार दुरुस्ती / अपडेट", "आधार कार्ड, पुरावा कागदपत्र", ["आधार कार्ड", "पुरावा कागदपत्र"]],
+      ["मतदार कार्ड", "आधार कार्ड, फोटो, वयाचा/पत्त्याचा पुरावा", ["आधार कार्ड", "फोटो", "वयाचा/पत्त्याचा पुरावा"]],
+      ["ड्रायव्हिंग लायसन्स", "आधार कार्ड, फोटो, पत्त्याचा पुरावा", ["आधार कार्ड", "फोटो", "पत्त्याचा पुरावा"]],
+      ["उत्पन्न दाखला", "आधार कार्ड, रेशन कार्ड, उत्पन्नाचा पुरावा", ["आधार कार्ड", "रेशन कार्ड", "उत्पन्नाचा पुरावा"]],
+      ["जात प्रमाणपत्र", "आधार कार्ड, शाळा सोडल्याचा दाखला, वडिलांचे कागदपत्र", ["आधार कार्ड", "शाळा सोडल्याचा दाखला", "वडिलांचे कागदपत्र"]],
+      ["७/१२ / ८अ उतारा", "गट/सर्व्हे नंबर माहिती", ["जुना ७/१२ किंवा संबंधित कागदपत्र"]],
+      ["रेशन कार्ड", "आधार कार्ड सर्व सदस्यांचे, फोटो", ["आधार कार्ड (सर्व सदस्य)", "फोटो"]],
+      ["ऑनलाइन फॉर्म / अर्ज", "संबंधित कागदपत्रे, आधार, मोबाईल नंबर", ["आधार कार्ड", "संबंधित कागदपत्र १", "संबंधित कागदपत्र २"]],
+      ["झेरॉक्स / प्रिंट / स्कॅन", "मूळ कागदपत्र", ["कागदपत्र"]],
+      ["इतर", "कामाची माहिती लिहा", ["कागदपत्र १", "कागदपत्र २"]]
     ];
+    const VALID_SERVICE_SET = new Set(SERVICES.map(s => s[0]));
 
     const app = initializeApp({
       apiKey: "AIzaSyCguRWlUD0XhbTT-t90qxmhVMKRe-j09b8",
@@ -670,13 +863,24 @@
     isSupported().then(ok => { if (ok) getAnalytics(app); }).catch(() => {});
 
     const $ = id => document.getElementById(id);
-    let registerMode = false, isAdmin = false, allJobs = [], sel = null, editPays = [], authRun = 0, selectedJobIds = new Set(), visibleAdminJobIds = [];
+    let registerMode = false, isAdmin = false, allJobs = [], allCustomers = [], sel = null, editPays = [], authRun = 0,
+        selectedJobIds = new Set(), visibleAdminJobIds = [], adminTab = "jobs", extraSlotCounter = 0;
 
-    // ---------- Helpers ----------
-    const num = v => parseFloat(v) || 0;
-    const r2 = n => Math.round((num(n) + Number.EPSILON) * 100) / 100;
-    const money = n => "₹" + r2(n).toFixed(2);
-    const fmtDate = d => { const x = new Date(d); return isNaN(x) ? "-" : x.toLocaleDateString("en-IN"); };
+    // ---------- अचूक पैशांची गणना (Integer Paise) ----------
+    function toPaise(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 0;
+      return Math.round((n + Number.EPSILON) * 100);
+    }
+    const fromPaise = p => (Math.round(Number(p) || 0) / 100);
+    const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+    const r2 = n => fromPaise(toPaise(n));
+    const money = n => "₹" + fromPaise(toPaise(n)).toFixed(2);
+    const fmtDate = d => {
+      if (!d) return "-";
+      const x = typeof d.toDate === "function" ? d.toDate() : new Date(d);
+      return isNaN(x) ? "-" : x.toLocaleDateString("en-IN");
+    };
 
     function esc(v) {
       return String(v ?? "").replace(/[&<>"']/g, m => ({
@@ -700,7 +904,6 @@
       }
     }
 
-    // डबल-क्लिक प्रतिबंध व लोडिंग स्टेटससाठी सुरक्षित हेल्पर
     async function withLoading(btn, loadingText, fn) {
       if (!btn || btn.disabled) return;
       const origText = btn.textContent;
@@ -714,8 +917,83 @@
       }
     }
 
+    // ---------- Role Guards (Admin आणि Customer अधिकार वेगळे ठेवणे) ----------
+    function requireAdmin(msgEl = $("adminMsg")) {
+      if (!auth.currentUser || !isAdmin) {
+        message(msgEl, "हा विभाग फक्त अधिकृत Admin साठी आहे.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function requireVerifiedCustomer(msgEl = $("customerMsg")) {
+      if (!auth.currentUser) {
+        message(msgEl, "कृपया पुन्हा लॉगिन करा.", "error");
+        return false;
+      }
+      if (isAdmin) {
+        message(msgEl, "Admin खात्यावरून ग्राहक फॉर्म वापरता येत नाही.", "error");
+        return false;
+      }
+      if (!auth.currentUser.emailVerified) {
+        message(msgEl, "प्रथम ईमेल व्हेरिफाय करा.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    // ---------- Phone Validation (10 अंकी भारतीय मोबाईल नंबर) ----------
+    function normalizePhone(raw) {
+      let v = String(raw || "").replace(/\D/g, "");
+      if (v.length === 12 && v.startsWith("91")) v = v.slice(2);
+      else if (v.length === 11 && v.startsWith("0")) v = v.slice(1);
+      return v.slice(0, 10);
+    }
+
+    function isValidIndianPhone(phone) {
+      return INDIAN_PHONE_RE.test(String(phone || ""));
+    }
+
+    function bindPhoneInput(inputEl, hintEl, required = true) {
+      if (!inputEl) return;
+      const updateHint = () => {
+        const clean = normalizePhone(inputEl.value);
+        if (inputEl.value !== clean) inputEl.value = clean;
+        inputEl.classList.remove("input-valid", "input-invalid");
+        if (!clean) {
+          if (hintEl) {
+            hintEl.textContent = required ? "फक्त १० अंकी भारतीय मोबाईल नंबर टाका." : "ऐच्छिक (टाकल्यास १० अंकी असावा).";
+            hintEl.className = "field-hint";
+          }
+          return;
+        }
+        if (isValidIndianPhone(clean)) {
+          inputEl.classList.add("input-valid");
+          if (hintEl) {
+            hintEl.textContent = "✅ वैध १० अंकी मोबाईल नंबर";
+            hintEl.className = "field-hint ok";
+          }
+        } else {
+          inputEl.classList.add("input-invalid");
+          if (hintEl) {
+            hintEl.textContent = clean.length < 10
+              ? `अजून ${10 - clean.length} अंक बाकी आहेत (6-9 ने सुरू होणारा नंबर).`
+              : "मोबाईल नंबर 6, 7, 8 किंवा 9 ने सुरू होणारा १० अंकी असावा.";
+            hintEl.className = "field-hint bad";
+          }
+        }
+      };
+      inputEl.addEventListener("input", updateHint);
+      inputEl.addEventListener("blur", updateHint);
+      return updateHint;
+    }
+
+    // ---------- Documents Validation (प्रकार, आकार व कमाल १० मर्यादा) ----------
     function validateUploadFile(file) {
       if (!file) return null;
+      if (file.size <= 0) {
+        return "निवडलेली फाइल रिकामी आहे.";
+      }
       if (file.size > MAX_FILE_BYTES) {
         return "फाइल ५ MB पेक्षा कमी असावी.";
       }
@@ -725,26 +1003,148 @@
       return null;
     }
 
-    function calc(j) {
-      const total = r2(j.totalAmount), pays = j.payments || [];
-      const paid = r2(pays.reduce((a, p) => a + num(p.amt), 0));
+    function sanitizePaymentEntry(p) {
+      const amtP = toPaise(p && p.amt);
+      if (amtP <= 0 || amtP > MAX_AMOUNT_PAISE) return null;
+      const mode = ALLOWED_PAY_MODES.includes(p && p.mode) ? p.mode : "इतर";
+      const d = p && p.date ? new Date(p.date) : new Date();
       return {
-        total,
-        paid,
-        pays,
-        bal: Math.max(r2(total - paid), 0),
-        ps: total > 0 && paid >= total ? "Paid" : paid > 0 ? "Partial" : "Unpaid"
+        amt: fromPaise(amtP),
+        mode,
+        date: isNaN(d) ? new Date().toISOString() : d.toISOString()
       };
     }
 
+    // ---------- Payments Calculation & Validation ----------
+    function calc(j) {
+      const totalP = Math.max(0, toPaise(j && j.totalAmount));
+      const rawPays = Array.isArray(j && j.payments) ? j.payments : [];
+      const pays = rawPays.map(sanitizePaymentEntry).filter(Boolean);
+      const paidP = pays.reduce((acc, p) => acc + toPaise(p.amt), 0);
+      const balP = Math.max(totalP - paidP, 0);
+      const overpaidP = Math.max(paidP - totalP, 0);
+      const ps = totalP > 0 && paidP >= totalP ? "Paid" : paidP > 0 ? "Partial" : "Unpaid";
+      return {
+        totalP,
+        paidP,
+        balP,
+        overpaidP,
+        total: fromPaise(totalP),
+        paid: fromPaise(paidP),
+        bal: fromPaise(balP),
+        pays,
+        ps
+      };
+    }
+
+    function validatePaymentsForSave(totalInput, paymentsList) {
+      const rawTotal = Number(totalInput);
+      if (!Number.isFinite(rawTotal) || rawTotal < 0) {
+        return { ok: false, error: "एकूण रक्कम ० किंवा त्यापेक्षा जास्त वैध संख्या असावी." };
+      }
+      const totalP = toPaise(rawTotal);
+      if (totalP > MAX_AMOUNT_PAISE) {
+        return { ok: false, error: "एकूण रक्कम ₹10,00,000 पेक्षा जास्त असू शकत नाही." };
+      }
+      if (!Array.isArray(paymentsList) || paymentsList.length > MAX_PAYMENTS_PER_JOB) {
+        return { ok: false, error: `एका कामासाठी कमाल ${MAX_PAYMENTS_PER_JOB} पेमेंट नोंदी चालतील.` };
+      }
+      const cleanPays = [];
+      let paidP = 0;
+      for (const p of paymentsList) {
+        const clean = sanitizePaymentEntry(p);
+        if (!clean || !ALLOWED_PAY_MODES.includes(p.mode)) {
+          return { ok: false, error: "पेमेंट यादीत चुकीची रक्कम किंवा पेमेंट प्रकार आहे." };
+        }
+        paidP += toPaise(clean.amt);
+        cleanPays.push(clean);
+      }
+      if (paidP > totalP) {
+        return {
+          ok: false,
+          error: `भरलेली रक्कम (${money(fromPaise(paidP))}) एकूण रकमेपेक्षा (${money(fromPaise(totalP))}) जास्त असू शकत नाही.`
+        };
+      }
+      return {
+        ok: true,
+        total: fromPaise(totalP),
+        paid: fromPaise(paidP),
+        bal: fromPaise(totalP - paidP),
+        ps: totalP > 0 && paidP >= totalP ? "Paid" : paidP > 0 ? "Partial" : "Unpaid",
+        payments: cleanPays
+      };
+    }
+
+    // ---------- Public Tracking Helpers (वैयक्तिक माहिती सुरक्षित ठेवणे) ----------
+    function generateTrackingCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bytes = new Uint8Array(8);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      let out = "";
+      for (let i = 0; i < 8; i++) out += chars[bytes[i] % chars.length];
+      return `SK-${out.slice(0, 4)}-${out.slice(4)}`;
+    }
+
+    function firstGrapheme(word) {
+      try {
+        if (typeof Intl !== "undefined" && Intl.Segmenter) {
+          const seg = new Intl.Segmenter("mr", { granularity: "grapheme" });
+          const first = seg.segment(word)[Symbol.iterator]().next().value;
+          if (first) return first.segment;
+        }
+      } catch (e) {}
+      return Array.from(word)[0] || "";
+    }
+
+    function maskCustomerName(name) {
+      const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return "ग्राहक";
+      return words.slice(0, 3).map(w => firstGrapheme(w) + "***").join(" ");
+    }
+
+    async function syncPublicTracking(trackingCode, jobLike) {
+      const code = String(trackingCode || "").trim().toUpperCase();
+      if (!code) return;
+      const c = calc(jobLike);
+      const status = ALLOWED_STATUSES.includes(jobLike.status) ? jobLike.status : "Pending";
+      try {
+        // फक्त सुरक्षित, गैर-वैयक्तिक माहिती (मोबाईल, ईमेल, पत्ता, कागदपत्रे येथे जतन होत नाहीत)
+        await setDoc(doc(db, "public_tracking", code), {
+          trackingCode: code,
+          maskedName: maskCustomerName(jobLike.custName),
+          service: VALID_SERVICE_SET.has(jobLike.service) ? jobLike.service : "सेवा",
+          status,
+          paymentStatus: c.ps,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (e) {
+        // Firestore मध्ये public_tracking नियम अजून नसल्यास मुख्य काम अडकू नये
+        console.warn("Public tracking sync skipped:", e.code || e.message);
+      }
+    }
+
+    function trackingChipHtml(j) {
+      const code = j.trackingCode || j.id || "";
+      if (!code) return "";
+      return `<div class="track-chip">
+        <span>Tracking: ${esc(code)}</span>
+        <button type="button" class="track-copy-btn" data-copy-track="${esc(code)}">📋 कॉपी</button>
+      </div>`;
+    }
+
     function statusBadge(s) {
+      const safeStatus = ALLOWED_STATUSES.includes(s) ? s : "Pending";
       const m = {
         Pending: "status-pending",
         Processing: "status-processing",
         Completed: "status-completed",
         Cancelled: "status-cancelled"
       };
-      return `<span class="status-badge ${m[s] || "status-pending"}">${esc(s)}</span>`;
+      return `<span class="status-badge ${m[safeStatus]}">${esc(safeStatus)}</span>`;
     }
 
     function paymentBadge(s) {
@@ -775,9 +1175,10 @@
       const t = $(id);
       if (!t) return;
       t.innerHTML = "";
-      if (amount <= 0 || typeof QRCode === "undefined") return;
+      const amtP = toPaise(amount);
+      if (amtP <= 0 || typeof QRCode === "undefined") return;
       const tn = String(note).replace(/[^\x20-\x7E]/g, "").trim() || "SK Computer Payment";
-      const url = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(tn)}`;
+      const url = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${fromPaise(amtP).toFixed(2)}&cu=INR&tn=${encodeURIComponent(tn)}`;
       try {
         new QRCode(t, { text: url, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
       } catch (e) {
@@ -789,14 +1190,95 @@
       (pays || []).map(p => `<div class="pay-row"><span>${fmtDate(p.date)} • ${esc(p.mode)}</span><b>${money(p.amt)}</b></div>`).join("") ||
       `<small style="color:var(--gray)">अजून पेमेंट नाही</small>`;
 
-    function digitsOnly(...els) {
-      // maxlength नको: "+91 98765 43210" पेस्ट केल्यावर तो आधीच कापला जात होता.
-      els.forEach(i => i.addEventListener("input", () => {
-        let v = i.value.replace(/\D/g, "");
-        if (v.length > 10 && v.startsWith("91")) v = v.slice(2);
-        i.value = v.slice(0, 10);
-      }));
+    function jobDocs(j) {
+      const out = [];
+      (Array.isArray(j.documents) ? j.documents : []).slice(0, MAX_DOCS_PER_JOB).forEach(d => {
+        const url = safeUrl(d && d.url);
+        if (url) out.push({ label: String((d && d.label) || "कागदपत्र").slice(0, 80), url });
+      });
+      const old = safeUrl(j.documentUrl);
+      if (old && !out.some(d => d.url === old) && out.length < MAX_DOCS_PER_JOB) {
+        out.push({ label: "कागदपत्र", url: old });
+      }
+      return out;
     }
+
+    function docLinksHtml(j) {
+      const docs = jobDocs(j);
+      if (!docs.length) return "";
+      return `<div class="doc-links">${docs.map(d =>
+        `<a href="${esc(d.url)}" target="_blank" rel="noopener">📄 ${esc(d.label)}</a>`
+      ).join("")}</div>`;
+    }
+
+    // ---------- Copy Tracking Code (Delegated) ----------
+    document.addEventListener("click", async e => {
+      const btn = e.target.closest("button[data-copy-track]");
+      if (!btn) return;
+      const code = btn.dataset.copyTrack;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = "✓ कॉपी झाले";
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+      } catch (err) {
+        prompt("Tracking Code कॉपी करा:", code);
+      }
+    });
+
+    // ---------- Public Tracking Lookup ----------
+    function canLookupTracking() {
+      const now = Date.now();
+      TRACK_RATE_LIMIT.hits = TRACK_RATE_LIMIT.hits.filter(t => now - t < TRACK_RATE_LIMIT.windowMs);
+      if (TRACK_RATE_LIMIT.hits.length >= TRACK_RATE_LIMIT.max) return false;
+      TRACK_RATE_LIMIT.hits.push(now);
+      return true;
+    }
+
+    $("trackInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") $("trackBtn").click();
+    });
+
+    $("trackBtn").addEventListener("click", () => {
+      const raw = $("trackInput").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+      $("trackResult").classList.add("hidden");
+      $("trackResult").innerHTML = "";
+
+      if (raw.length < 6 || raw.length > 40) {
+        message($("trackMsg"), "कृपया वैध Tracking Code टाका (उदा. SK-A1B2-C3D4).", "error");
+        return;
+      }
+      if (!canLookupTracking()) {
+        message($("trackMsg"), "खूप शोध झाले आहेत. कृपया १ मिनिटाने पुन्हा प्रयत्न करा.", "error");
+        return;
+      }
+
+      withLoading($("trackBtn"), "शोधत आहे...", async () => {
+        message($("trackMsg"), "स्थिती तपासत आहे...", "info");
+        try {
+          const snap = await getDoc(doc(db, "public_tracking", raw));
+          if (!snap.exists()) {
+            message($("trackMsg"), "या Tracking Code चे काम सापडले नाही. कोड पुन्हा तपासा.", "error");
+            return;
+          }
+          const d = snap.data();
+          const st = ALLOWED_STATUSES.includes(d.status) ? d.status : "Pending";
+          const ps = ["Unpaid", "Partial", "Paid"].includes(d.paymentStatus) ? d.paymentStatus : "Unpaid";
+          $("trackResult").innerHTML = `
+            <div class="track-result-row"><b>Tracking Code</b><span>${esc(d.trackingCode || raw)}</span></div>
+            <div class="track-result-row"><b>ग्राहक</b><span>${esc(d.maskedName || "ग्राहक")}</span></div>
+            <div class="track-result-row"><b>सेवा</b><span>${esc(d.service || "-")}</span></div>
+            <div class="track-result-row"><b>कामाचा Status</b><span>${statusBadge(st)}</span></div>
+            <div class="track-result-row"><b>पेमेंट स्थिती</b><span>${paymentBadge(ps)}</span></div>
+            <div class="track-result-row"><b>शेवटचे अपडेट</b><span>${esc(fmtDate(d.updatedAt))}</span></div>
+          `;
+          $("trackResult").classList.remove("hidden");
+          message($("trackMsg"), "कामाची स्थिती सापडली.", "success");
+        } catch (err) {
+          message($("trackMsg"), "स्थिती तपासताना अडचण आली. कृपया लॉगिन करून तपासा किंवा केंद्राशी संपर्क साधा.", "error");
+        }
+      });
+    });
 
     // ---------- Static UI ----------
     $("serviceList").innerHTML = SERVICES.map(([n, d]) =>
@@ -807,18 +1289,96 @@
     $("jService").innerHTML = svcOptions;
     $("eService").innerHTML = svcOptions;
     $("serviceFilter").innerHTML = `<option value="all">सर्व सेवा</option>` + svcOptions;
-    digitsOnly($("pPhone"), $("ePhone"));
 
-    // फाइल निवडताच त्वरित तपासणी
-    $("jFile").addEventListener("change", () => {
-      const file = $("jFile").files[0];
+    const refreshPPhoneHint = bindPhoneInput($("pPhone"), $("pPhoneHint"), true);
+    const refreshEPhoneHint = bindPhoneInput($("ePhone"), $("ePhoneHint"), false);
+
+    // ---------- सेवेनुसार व कमाल १० कागदपत्र अपलोड स्लॉट्स ----------
+    function updateDocSlotCounter() {
+      const inputs = [...$("jDocSlots").querySelectorAll("input[type=file]")];
+      const selectedCount = inputs.filter(i => i.files && i.files[0]).length;
+      const totalSlots = inputs.length;
+      $("docCountInfo").textContent = `${selectedCount} / ${MAX_DOCS_PER_JOB} कागदपत्रे निवडली`;
+      $("addDocSlotBtn").disabled = totalSlots >= MAX_DOCS_PER_JOB;
+      $("addDocSlotBtn").textContent = totalSlots >= MAX_DOCS_PER_JOB
+        ? `कमाल ${MAX_DOCS_PER_JOB} स्लॉट्स पूर्ण झाले`
+        : `➕ अतिरिक्त कागदपत्र जोडा (${totalSlots}/${MAX_DOCS_PER_JOB})`;
+    }
+
+    function createDocSlotHtml(id, label, removable = false) {
+      return `<div class="doc-slot" data-slot-wrap>
+        <div class="doc-slot-top">
+          <label for="${esc(id)}">${esc(label)}</label>
+          ${removable ? `<button type="button" class="btn-red btn-small" style="margin:0;padding:3px 8px;min-height:26px" data-remove-slot>✕</button>` : ""}
+        </div>
+        <input type="file" id="${esc(id)}" data-doc-label="${esc(label)}" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
+        <span class="doc-file-meta" data-file-meta></span>
+      </div>`;
+    }
+
+    function renderDocSlots() {
+      extraSlotCounter = 0;
+      const svc = SERVICES.find(s => s[0] === $("jService").value);
+      const slots = (svc ? svc[2] : ["कागदपत्र"]).slice(0, MAX_DOCS_PER_JOB);
+      $("jDocSlots").innerHTML = slots.map((label, i) => createDocSlotHtml(`jDoc_${i}`, label, false)).join("");
+      updateDocSlotCounter();
+    }
+    renderDocSlots();
+    $("jService").addEventListener("change", renderDocSlots);
+
+    $("addDocSlotBtn").addEventListener("click", () => {
+      const currentCount = $("jDocSlots").querySelectorAll("input[type=file]").length;
+      if (currentCount >= MAX_DOCS_PER_JOB) {
+        message($("customerMsg"), `कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच अपलोड करता येतात.`, "error");
+        return;
+      }
+      extraSlotCounter++;
+      const slotNum = currentCount + 1;
+      $("jDocSlots").insertAdjacentHTML(
+        "beforeend",
+        createDocSlotHtml(`jDoc_extra_${extraSlotCounter}`, `अतिरिक्त कागदपत्र ${slotNum}`, true)
+      );
+      updateDocSlotCounter();
+    });
+
+    $("jDocSlots").addEventListener("click", e => {
+      const rem = e.target.closest("button[data-remove-slot]");
+      if (!rem) return;
+      const wrap = rem.closest("[data-slot-wrap]");
+      if (wrap) wrap.remove();
+      updateDocSlotCounter();
+    });
+
+    $("jDocSlots").addEventListener("change", e => {
+      const input = e.target.closest("input[type=file]");
+      if (!input) return;
+      const metaEl = input.closest("[data-slot-wrap]")?.querySelector("[data-file-meta]");
+      const file = input.files[0];
+      if (!file) {
+        if (metaEl) metaEl.textContent = "";
+        updateDocSlotCounter();
+        return;
+      }
       const err = validateUploadFile(file);
       if (err) {
-        message($("customerMsg"), err, "error");
-        $("jFile").value = "";
-      } else {
-        message($("customerMsg"), "");
+        message($("customerMsg"), `${input.dataset.docLabel}: ${err}`, "error");
+        input.value = "";
+        if (metaEl) metaEl.textContent = "";
+        updateDocSlotCounter();
+        return;
       }
+      const selectedInputs = [...$("jDocSlots").querySelectorAll("input[type=file]")].filter(i => i.files && i.files[0]);
+      if (selectedInputs.length > MAX_DOCS_PER_JOB) {
+        message($("customerMsg"), `कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच निवडता येतील.`, "error");
+        input.value = "";
+        if (metaEl) metaEl.textContent = "";
+        updateDocSlotCounter();
+        return;
+      }
+      const sizeKb = (file.size / 1024).toFixed(0);
+      if (metaEl) metaEl.textContent = `✓ ${file.name} (${sizeKb} KB)`;
+      message($("customerMsg"), "");
+      updateDocSlotCounter();
     });
 
     // ---------- Auth ----------
@@ -843,8 +1403,12 @@
 
     $("registerBtn").addEventListener("click", () => {
       const email = $("email").value.trim(), pw = $("password").value;
-      if (!email || pw.length < 6) {
-        message($("authMsg"), "योग्य ईमेल आणि किमान ६ अक्षरांचा पासवर्ड टाका.", "error");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        message($("authMsg"), "कृपया योग्य ईमेल पत्ता टाका.", "error");
+        return;
+      }
+      if (pw.length < 6) {
+        message($("authMsg"), "पासवर्ड किमान ६ अक्षरांचा असावा.", "error");
         return;
       }
       withLoading($("registerBtn"), "खाते तयार होत आहे...", async () => {
@@ -857,7 +1421,7 @@
       });
     });
 
-    // ---------- Login cooldown: ५ चुकीचे प्रयत्न → १५ मिनिटे लॉक (या ब्राउझरमध्ये) ----------
+    // ---------- Login cooldown: ५ चुकीचे प्रयत्न → १५ मिनिटे लॉक ----------
     const LOGIN_MAX_FAILS = 5, LOGIN_LOCK_MS = 15 * 60 * 1000, LOGIN_KEY = "skLoginGuard";
     const WRONG_CRED_CODES = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"];
     function loginGuardRead() {
@@ -934,19 +1498,24 @@
 
     function resetState() {
       allJobs = [];
+      allCustomers = [];
       sel = null;
       editPays = [];
       isAdmin = false;
+      adminTab = "jobs";
       selectedJobIds = new Set();
       visibleAdminJobIds = [];
       updateBulkToolbar([]);
-      ["pName", "pPhone", "pAddress", "jDetails", "jRemarks", "password", "adminSearch"].forEach(i => {
+      applyAdminTab();
+      ["pName", "pPhone", "pAddress", "jDetails", "jRemarks", "password", "adminSearch", "custSearch"].forEach(i => {
         if ($(i)) $(i).value = "";
       });
       if ($("statusFilter")) $("statusFilter").value = "all";
       if ($("serviceFilter")) $("serviceFilter").value = "all";
-      try { if ($("jFile")) $("jFile").value = ""; } catch (e) {}
-      ["myJobs", "jobList", "rQr", "ePayList"].forEach(i => {
+      if (refreshPPhoneHint) refreshPPhoneHint();
+      if (refreshEPhoneHint) refreshEPhoneHint();
+      renderDocSlots();
+      ["myJobs", "jobList", "customerList", "rQr", "ePayList", "eDoc"].forEach(i => {
         if ($(i)) $(i).innerHTML = "";
       });
       ["customerMsg", "adminMsg", "editorMsg"].forEach(i => message($(i), ""));
@@ -957,17 +1526,21 @@
       hideAll();
       resetState();
       $("servicesCard").classList.remove("hidden");
+      $("trackingSection").classList.remove("hidden");
+
       if (!user) {
-        setAuthMode(false, true); // लॉगआउट नंतर नेहमी लॉगिन स्क्रीन दिसावी (त्रुटी संदेश तसाच राहतो)
+        setAuthMode(false, true);
         $("authSection").classList.remove("hidden");
         return;
       }
       try {
         const adminSnap = await getDoc(doc(db, "admins", user.uid));
         if (run !== authRun) return;
-        if (adminSnap.exists()) {
+        const adminActive = adminSnap.exists() && adminSnap.data()?.active !== false;
+        if (adminActive) {
           isAdmin = true;
           $("servicesCard").classList.add("hidden");
+          $("trackingSection").classList.add("hidden");
           $("adminSection").classList.remove("hidden");
           $("adminEmail").textContent = user.email || "";
           await loadJobs();
@@ -988,7 +1561,7 @@
 
     // ---------- Customer ----------
     $("verifyResend").addEventListener("click", () => {
-      if (!auth.currentUser) return;
+      if (!auth.currentUser || isAdmin) return;
       withLoading($("verifyResend"), "पाठवत आहे...", async () => {
         try {
           await sendEmailVerification(auth.currentUser);
@@ -1000,7 +1573,7 @@
     });
 
     $("verifyCheck").addEventListener("click", () => {
-      if (!auth.currentUser) return;
+      if (!auth.currentUser || isAdmin) return;
       withLoading($("verifyCheck"), "तपासत आहे...", async () => {
         try {
           await auth.currentUser.reload();
@@ -1024,28 +1597,32 @@
       if (!s.exists()) return;
       const d = s.data();
       $("pName").value = d.name || "";
-      $("pPhone").value = d.phone || "";
+      $("pPhone").value = normalizePhone(d.phone || "");
       $("pAddress").value = d.address || "";
+      if (refreshPPhoneHint) refreshPPhoneHint();
     }
 
     function profileData() {
+      if (!requireVerifiedCustomer()) return null;
       const name = $("pName").value.trim();
-      const phone = $("pPhone").value.trim();
+      const phone = normalizePhone($("pPhone").value);
+      $("pPhone").value = phone;
+      if (refreshPPhoneHint) refreshPPhoneHint();
       const address = $("pAddress").value.trim();
-      if (!auth.currentUser) {
-        message($("customerMsg"), "कृपया पुन्हा लॉगिन करा.", "error");
+
+      if (name.length < 2 || name.length > 100) {
+        message($("customerMsg"), "कृपया वैध पूर्ण नाव टाका (किमान २ अक्षरे).", "error");
+        $("pName").focus();
         return null;
       }
-      if (!auth.currentUser.emailVerified) {
-        message($("customerMsg"), "प्रथम ईमेल व्हेरिफाय करा.", "error");
+      if (!isValidIndianPhone(phone)) {
+        message($("customerMsg"), "कृपया 6, 7, 8 किंवा 9 ने सुरू होणारा अचूक १० अंकी मोबाईल नंबर टाका.", "error");
+        $("pPhone").focus();
         return null;
       }
-      if (!name) {
-        message($("customerMsg"), "कृपया पूर्ण नाव टाका.", "error");
-        return null;
-      }
-      if (!/^[0-9]{10}$/.test(phone)) {
-        message($("customerMsg"), "मोबाईल नंबर १० अंकी असावा.", "error");
+      if (address.length > 300) {
+        message($("customerMsg"), "पत्ता ३०० अक्षरांपेक्षा कमी असावा.", "error");
+        $("pAddress").focus();
         return null;
       }
       return { name, phone, address };
@@ -1054,10 +1631,12 @@
     async function saveProfileDoc(p) {
       const u = auth.currentUser;
       await setDoc(doc(db, "customers", u.uid), {
-        ...p,
+        name: p.name,
+        phone: p.phone,
+        address: p.address,
         email: u.email || "",
         updatedAt: serverTimestamp()
-      });
+      }, { merge: true });
     }
 
     $("saveProfile").addEventListener("click", () => {
@@ -1073,43 +1652,85 @@
       });
     });
 
+    // Customer Job Validation + Documents Validation (कमाल १०)
     $("addJob").addEventListener("click", () => {
       const p = profileData();
       if (!p) return;
+
       const u = auth.currentUser;
-      const file = $("jFile").files[0];
+      const service = $("jService").value;
       const details = $("jDetails").value.trim();
       const customerRemarks = $("jRemarks").value.trim();
 
-      const fileErr = validateUploadFile(file);
-      if (fileErr) {
-        message($("customerMsg"), fileErr, "error");
+      if (!VALID_SERVICE_SET.has(service)) {
+        message($("customerMsg"), "कृपया यादीतून योग्य सेवा निवडा.", "error");
+        return;
+      }
+      if (details.length < 5) {
+        message($("customerMsg"), "कृपया कामाचे स्पष्ट तपशील लिहा (किमान ५ अक्षरे आवश्यक).", "error");
+        $("jDetails").focus();
+        return;
+      }
+      if (details.length > 1000) {
+        message($("customerMsg"), "कामाचे तपशील १००० अक्षरांपेक्षा कमी असावेत.", "error");
+        return;
+      }
+      if (customerRemarks.length > 500) {
+        message($("customerMsg"), "ग्राहक सूचना ५०० अक्षरांपेक्षा कमी असाव्यात.", "error");
+        return;
+      }
+
+      const picked = [];
+      const seenFiles = new Set();
+      for (const input of $("jDocSlots").querySelectorAll("input[type=file]")) {
+        const f = input.files && input.files[0];
+        if (!f) continue;
+        const err = validateUploadFile(f);
+        if (err) {
+          message($("customerMsg"), `${input.dataset.docLabel}: ${err}`, "error");
+          return;
+        }
+        const sig = `${f.name}_${f.size}_${f.lastModified}`;
+        if (seenFiles.has(sig)) {
+          message($("customerMsg"), `"${f.name}" ही फाइल एकापेक्षा जास्त वेळा निवडली आहे.`, "error");
+          return;
+        }
+        seenFiles.add(sig);
+        picked.push({ label: String(input.dataset.docLabel || "कागदपत्र").slice(0, 80), file: f });
+      }
+
+      if (picked.length > MAX_DOCS_PER_JOB) {
+        message($("customerMsg"), `एका कामासाठी कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच अपलोड करता येतात.`, "error");
         return;
       }
 
       withLoading($("addJob"), "काम नोंदवत आहे...", async () => {
-        message($("customerMsg"), file ? "कागदपत्र अपलोड व काम नोंदणी सुरू आहे..." : "काम नोंदवत आहे...", "info");
+        message($("customerMsg"), picked.length ? `${picked.length} कागदपत्रे अपलोड व काम नोंदणी सुरू आहे...` : "काम नोंदवत आहे...", "info");
         try {
           await saveProfileDoc(p);
-          let documentUrl = "";
-          if (file) {
-            const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-80);
+          const stamp = Date.now();
+          const documents = await Promise.all(picked.map(async ({ label, file }, i) => {
+            const safeName = (file.name.replace(/[^\w.\-]+/g, "_").slice(-80)) || "file";
             const r = await uploadBytes(
-              sRef(storage, `customer_docs/${u.uid}/${Date.now()}_${safeName}`),
+              sRef(storage, `customer_docs/${u.uid}/${stamp}_${i}_${safeName}`),
               file,
               { contentType: file.type }
             );
-            documentUrl = await getDownloadURL(r.ref);
-          }
-          await addDoc(collection(db, "jobs"), {
+            return { label, url: await getDownloadURL(r.ref) };
+          }));
+
+          const trackingCode = generateTrackingCode();
+          const newJobPayload = {
             ownerUid: u.uid,
+            trackingCode,
             custName: p.name,
             custPhone: p.phone,
             custEmail: u.email || "",
-            service: $("jService").value,
+            service,
             details,
-            ...(customerRemarks ? { customerRemarks } : {}),
-            documentUrl,
+            customerRemarks,
+            documentUrl: documents[0]?.url || "",
+            documents,
             status: "Pending",
             totalAmount: 0,
             paidAmount: 0,
@@ -1118,12 +1739,16 @@
             adminNotes: "",
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()
-          });
+          };
+
+          await addDoc(collection(db, "jobs"), newJobPayload);
+          await syncPublicTracking(trackingCode, newJobPayload);
+
           $("jDetails").value = "";
           $("jRemarks").value = "";
-          try { $("jFile").value = ""; } catch (e) {}
+          renderDocSlots();
           await loadJobs();
-          message($("customerMsg"), "काम यशस्वीरित्या नोंदवले गेले!", "success");
+          message($("customerMsg"), `काम यशस्वीरित्या नोंदवले गेले! Tracking Code: ${trackingCode}`, "success");
         } catch (e) {
           message($("customerMsg"), "त्रुटी: " + firebaseError(e.code), "error");
         }
@@ -1131,6 +1756,7 @@
     });
 
     $("refreshMyJobs").addEventListener("click", () => {
+      if (!auth.currentUser || isAdmin) return;
       withLoading($("refreshMyJobs"), "लोड होत आहे...", loadJobs);
     });
 
@@ -1150,6 +1776,7 @@
         if (isAdmin) {
           updateStats();
           renderAdminJobs();
+          if (adminTab === "customers") renderCustomers();
         } else {
           renderMyJobs();
         }
@@ -1164,12 +1791,18 @@
         return;
       }
       $("myJobs").innerHTML = allJobs.map(j => {
-        const c = calc(j), link = safeUrl(j.documentUrl);
+        const c = calc(j);
         return `<div class="customer-card">
-          <div class="customer-title"><h3>${esc(j.service || "काम")}</h3><div>${statusBadge(j.status || "Pending")} ${paymentBadge(c.ps)}</div></div>
-          <div>${esc(j.details || "-")}</div>
+          <div class="customer-title">
+            <div>
+              <h3 style="margin-bottom:2px">${esc(j.service || "काम")}</h3>
+              ${trackingChipHtml(j)}
+            </div>
+            <div>${statusBadge(j.status || "Pending")} ${paymentBadge(c.ps)}</div>
+          </div>
+          <div style="margin-top:8px">${esc(j.details || "-")}</div>
           ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना (Remarks):</b> ${esc(j.customerRemarks)}</div>` : ""}
-          ${link ? `<div style="margin-top:5px"><a href="${esc(link)}" target="_blank" rel="noopener">📄 अपलोड केलेले कागदपत्र पाहा</a></div>` : ""}
+          ${docLinksHtml(j)}
           <div style="margin-top:6px">एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
           <div style="margin-top:6px">${payHtml(c.pays)}</div>
           ${c.bal > 0 ? `<div class="qr-container"><b>ऑनलाइन पेमेंटसाठी QR स्कॅन करा</b><div id="qr_${esc(j.id)}" style="margin-top:8px"></div></div>` : ""}
@@ -1205,12 +1838,13 @@
     }
 
     function renderAdminJobs() {
+      if (!isAdmin) return;
       const s = $("adminSearch").value.trim().toLowerCase();
       const f = $("statusFilter").value;
       const sf = $("serviceFilter").value;
 
       const list = allJobs.filter(j =>
-        `${j.custName || ""} ${j.custPhone || ""} ${j.service || ""} ${j.details || ""} ${j.customerRemarks || ""}`.toLowerCase().includes(s) &&
+        `${j.custName || ""} ${j.custPhone || ""} ${j.trackingCode || ""} ${j.id || ""} ${j.service || ""} ${j.details || ""} ${j.customerRemarks || ""}`.toLowerCase().includes(s) &&
         (f === "all" || (j.status || "Pending") === f) &&
         (sf === "all" || (j.service || "") === sf)
       );
@@ -1224,26 +1858,27 @@
       }
 
       $("jobList").innerHTML = list.map(j => {
-        const c = calc(j), link = safeUrl(j.documentUrl);
-        const cleanPhone = String(j.custPhone || "").replace(/\D/g, "");
+        const c = calc(j);
+        const cleanPhone = normalizePhone(j.custPhone || "");
         const isChecked = selectedJobIds.has(j.id);
         return `<div class="customer-card${isChecked ? " selected" : ""}" data-job-card="${esc(j.id)}">
           <div class="customer-title">
             <div class="job-select-wrap">
               <input type="checkbox" class="job-select-cb" data-select-id="${esc(j.id)}" aria-label="${esc(j.custName || "काम")} — ${esc(j.service || "")} निवडा"${isChecked ? " checked" : ""}>
               <div>
-                <h3>${esc(j.custName || "नाव नाही")} — ${esc(j.service || "")}</h3>
+                <h3 style="margin-bottom:3px">${esc(j.custName || "नाव नाही")} — ${esc(j.service || "")}</h3>
                 <div>
                   ${cleanPhone ? `<a class="phone-link" href="tel:${esc(cleanPhone)}">📞 ${esc(cleanPhone)}</a>` : "-"}
                   ${j.custEmail ? " | " + esc(j.custEmail) : ""}
                 </div>
+                ${trackingChipHtml(j)}
               </div>
             </div>
             <div>${statusBadge(j.status || "Pending")}</div>
           </div>
-          <div style="margin-top:6px">${esc(j.details || "-")}</div>
+          <div style="margin-top:8px">${esc(j.details || "-")}</div>
           ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना (Remarks):</b> ${esc(j.customerRemarks)}</div>` : ""}
-          ${link ? `<div style="margin-top:5px"><a href="${esc(link)}" target="_blank" rel="noopener">📄 कागदपत्र पाहा</a></div>` : ""}
+          ${docLinksHtml(j)}
           <div style="margin-top:6px">${paymentBadge(c.ps)} एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
           <div class="actions" style="margin-top:10px">
             <button class="btn-dark btn-small" data-a="manage" data-id="${esc(j.id)}">Manage</button>
@@ -1255,13 +1890,18 @@
     }
 
     $("refreshJobs").addEventListener("click", () => {
-      withLoading($("refreshJobs"), "लोड होत आहे...", loadJobs);
+      if (!requireAdmin()) return;
+      withLoading($("refreshJobs"), "लोड होत आहे...", async () => {
+        await loadJobs();
+        if (adminTab === "customers") await loadCustomers();
+      });
     });
     $("adminSearch").addEventListener("input", renderAdminJobs);
     $("statusFilter").addEventListener("change", renderAdminJobs);
     $("serviceFilter").addEventListener("change", renderAdminJobs);
 
     $("jobList").addEventListener("change", e => {
+      if (!isAdmin) return;
       const cb = e.target.closest("input.job-select-cb[data-select-id]");
       if (!cb) return;
       const jobId = cb.dataset.selectId;
@@ -1272,6 +1912,7 @@
     });
 
     $("selectAllJobs").addEventListener("change", e => {
+      if (!isAdmin) return;
       selectedJobIds = toggleSelectAllVisible(selectedJobIds, visibleAdminJobIds, e.target.checked);
       renderAdminJobs();
     });
@@ -1281,9 +1922,17 @@
       renderAdminJobs();
     });
 
+    // सुरक्षित Bulk Status Update (रोल तपासणी + पुष्टीकरण + बॅच प्रक्रिया + Public Tracking sync)
     $("bulkApplyBtn").addEventListener("click", () => {
+      if (!requireAdmin()) return;
       if (!selectedJobIds.size) return;
+
       const targetStatus = $("bulkStatusSelect").value;
+      if (!ALLOWED_STATUSES.includes(targetStatus)) {
+        message($("adminMsg"), "अवैध Status निवडला आहे.", "error");
+        return;
+      }
+
       const { toUpdate, skippedCount } = buildBulkStatusTargets(allJobs, selectedJobIds, targetStatus);
       if (!toUpdate.length) {
         selectedJobIds = new Set();
@@ -1292,27 +1941,43 @@
         return;
       }
 
+      const warnExtra = targetStatus === "Cancelled" ? "\n(सूचना: निवडलेली कामे Cancelled केली जातील.)" : "";
+      if (!confirm(`${toUpdate.length} कामांचा Status "${targetStatus}" करायचा आहे का?${warnExtra}`)) {
+        return;
+      }
+
       withLoading($("bulkApplyBtn"), "अपडेट होत आहे...", async () => {
         message($("adminMsg"), `${toUpdate.length} कामांचा Status "${targetStatus}" करत आहे...`, "info");
-        const results = await Promise.allSettled(
-          toUpdate.map(j => updateDoc(doc(db, "jobs", j.id), { status: targetStatus, updatedAt: serverTimestamp() }))
-        );
         let updatedCount = 0, failedCount = 0;
         const failedIds = new Set();
-        results.forEach((res, idx) => {
-          const job = toUpdate[idx];
-          if (res.status === "fulfilled") {
-            updatedCount++;
-            job.status = targetStatus;
-            if (sel && !sel.isNew && sel.id === job.id) {
-              sel.status = targetStatus;
-              $("eStatus").value = targetStatus;
+        const CHUNK_SIZE = 10;
+
+        for (let i = 0; i < toUpdate.length; i += CHUNK_SIZE) {
+          const chunk = toUpdate.slice(i, i + CHUNK_SIZE);
+          const results = await Promise.allSettled(
+            chunk.map(async j => {
+              await updateDoc(doc(db, "jobs", j.id), { status: targetStatus, updatedAt: serverTimestamp() });
+              if (j.trackingCode) {
+                await syncPublicTracking(j.trackingCode, { ...j, status: targetStatus });
+              }
+            })
+          );
+          results.forEach((res, idx) => {
+            const job = chunk[idx];
+            if (res.status === "fulfilled") {
+              updatedCount++;
+              job.status = targetStatus;
+              if (sel && !sel.isNew && sel.id === job.id) {
+                sel.status = targetStatus;
+                $("eStatus").value = targetStatus;
+              }
+            } else {
+              failedCount++;
+              failedIds.add(job.id);
             }
-          } else {
-            failedCount++;
-            failedIds.add(job.id);
-          }
-        });
+          });
+        }
+
         selectedJobIds = failedIds;
         updateStats();
         renderAdminJobs();
@@ -1321,10 +1986,11 @@
           summarizeBulkResult(updatedCount, skippedCount, failedCount, targetStatus),
           failedCount ? "error" : "success"
         );
-      });
+      }).then(() => updateBulkToolbar(visibleAdminJobIds));
     });
 
     $("jobList").addEventListener("click", e => {
+      if (!requireAdmin()) return;
       const b = e.target.closest("button[data-a]");
       if (!b) return;
       const j = allJobs.find(x => x.id === b.dataset.id);
@@ -1334,31 +2000,108 @@
       if (b.dataset.a === "receipt") openReceipt(j);
     });
 
-    $("newJobBtn").addEventListener("click", () => openEditor({ isNew: true, status: "Pending", payments: [], totalAmount: 0 }));
+    $("newJobBtn").addEventListener("click", () => {
+      if (!requireAdmin()) return;
+      openEditor({ isNew: true, status: "Pending", payments: [], totalAmount: 0 });
+    });
 
+    // ---------- Admin tabs + ग्राहक यादी ----------
+    function applyAdminTab() {
+      const jobsTab = adminTab === "jobs";
+      $("tabJobs").classList.toggle("active", jobsTab);
+      $("tabCustomers").classList.toggle("active", !jobsTab);
+      $("jobFilters").classList.toggle("hidden", !jobsTab);
+      $("jobsCard").classList.toggle("hidden", !jobsTab);
+      $("customersCard").classList.toggle("hidden", jobsTab);
+    }
+
+    async function loadCustomers() {
+      if (!requireAdmin()) return;
+      const run = authRun;
+      try {
+        const snap = await getDocs(collection(db, "customers"));
+        if (run !== authRun) return;
+        allCustomers = snap.docs.map(d => ({ ...d.data(), uid: d.id }));
+        allCustomers.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "mr"));
+        renderCustomers();
+      } catch (e) {
+        message($("adminMsg"), "ग्राहक यादी लोड झाली नाही. " + firebaseError(e.code), "error");
+      }
+    }
+
+    function renderCustomers() {
+      if (!isAdmin) return;
+      const s = $("custSearch").value.trim().toLowerCase();
+      const list = allCustomers.filter(c =>
+        `${c.name || ""} ${c.phone || ""} ${c.email || ""} ${c.address || ""}`.toLowerCase().includes(s)
+      );
+      if (!list.length) {
+        $("customerList").innerHTML = `<div class="center" style="padding:15px">कोणताही ग्राहक सापडला नाही.</div>`;
+        return;
+      }
+      $("customerList").innerHTML = list.map(c => {
+        const jobs = allJobs.filter(j => j.ownerUid === c.uid);
+        const balanceP = jobs.reduce((a, j) => a + calc(j).balP, 0);
+        const phone = normalizePhone(c.phone || "");
+        const waPhone = isValidIndianPhone(phone) ? "91" + phone : "";
+        return `<div class="customer-card">
+          <div class="customer-title">
+            <div>
+              <h3>${esc(c.name || "नाव नाही")}</h3>
+              <div>${phone ? `<a class="phone-link" href="tel:${esc(phone)}">📞 ${esc(phone)}</a>` : "-"}${c.email ? " | " + esc(c.email) : ""}</div>
+            </div>
+            <div><span class="status-badge status-processing">${jobs.length} कामे</span> ${balanceP > 0 ? `<span class="status-badge status-pending">बाकी ${money(fromPaise(balanceP))}</span>` : ""}</div>
+          </div>
+          ${c.address ? `<div style="margin-top:6px">📍 ${esc(c.address)}</div>` : ""}
+          ${waPhone ? `<div class="actions" style="margin-top:8px"><a class="wa-link" href="https://wa.me/${esc(waPhone)}" target="_blank" rel="noopener">💬 WhatsApp</a></div>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    $("tabJobs").addEventListener("click", () => { adminTab = "jobs"; applyAdminTab(); });
+    $("tabCustomers").addEventListener("click", async () => {
+      if (!requireAdmin()) return;
+      adminTab = "customers";
+      applyAdminTab();
+      await loadCustomers();
+    });
+    $("custSearch").addEventListener("input", renderCustomers);
+
+    // ---------- Job editor ----------
     function refreshEditCalc() {
       const c = calc({ totalAmount: $("eTotal").value, payments: editPays });
-      $("eCalc").innerHTML = `भरलेले: <b>${money(c.paid)}</b><br>बाकी: <b>${money(c.bal)}</b><br>${paymentBadge(c.ps)}`;
+      const warn = c.overpaidP > 0
+        ? `<br><span style="color:var(--danger);font-weight:700">⚠️ भरलेली रक्कम एकूण रकमेपेक्षा ${money(fromPaise(c.overpaidP))} जास्त आहे!</span>`
+        : "";
+      $("eCalc").innerHTML = `भरलेले: <b>${money(c.paid)}</b><br>बाकी: <b>${money(c.bal)}</b><br>${paymentBadge(c.ps)}${warn}`;
       $("ePayList").innerHTML = editPays.length
-        ? editPays.map((p, i) => `<div class="pay-row"><span>${fmtDate(p.date)} • ${esc(p.mode)} • <b>${money(p.amt)}</b></span><button class="btn-red btn-small" style="margin:0" data-del="${i}">हटवा</button></div>`).join("")
+        ? editPays.map((p, i) => `<div class="pay-row"><span>${fmtDate(p.date)} • ${esc(p.mode)} • <b>${money(p.amt)}</b></span><button type="button" class="btn-red btn-small" style="margin:0" data-del="${i}">हटवा</button></div>`).join("")
         : payHtml([]);
     }
 
     function openEditor(j) {
+      if (!requireAdmin()) return;
       sel = j;
       $("editTitle").textContent = j.isNew ? "नवीन जॉब कार्ड" : "जॉब कार्ड";
+      const code = j.trackingCode || (j.isNew ? "" : j.id);
+      if (code) {
+        $("eTrackCode").textContent = `Tracking: ${code}`;
+        $("eTrackCode").classList.remove("hidden");
+      } else {
+        $("eTrackCode").classList.add("hidden");
+      }
       $("eName").value = j.custName || "";
-      $("ePhone").value = j.custPhone || "";
-      $("eService").value = j.service || SERVICES[0][0];
-      $("eStatus").value = j.status || "Pending";
+      $("ePhone").value = normalizePhone(j.custPhone || "");
+      if (refreshEPhoneHint) refreshEPhoneHint();
+      $("eService").value = VALID_SERVICE_SET.has(j.service) ? j.service : SERVICES[0][0];
+      $("eStatus").value = ALLOWED_STATUSES.includes(j.status) ? j.status : "Pending";
       $("eDetails").value = j.details || "";
       $("eRemarks").value = j.customerRemarks || "";
       $("eNotes").value = j.adminNotes || "";
-      $("eTotal").value = num(j.totalAmount);
+      $("eTotal").value = fromPaise(toPaise(j.totalAmount));
       $("payAmt").value = "";
-      editPays = (j.payments || []).map(p => ({ ...p }));
-      const link = safeUrl(j.documentUrl);
-      $("eDoc").innerHTML = link ? `<a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--primary);font-weight:bold">📄 कागदपत्र उघडा</a>` : "";
+      editPays = (Array.isArray(j.payments) ? j.payments : []).map(sanitizePaymentEntry).filter(Boolean);
+      $("eDoc").innerHTML = docLinksHtml(j);
       message($("editorMsg"), "");
       refreshEditCalc();
       $("adminEditor").classList.remove("hidden");
@@ -1367,57 +2110,109 @@
 
     $("eTotal").addEventListener("input", refreshEditCalc);
 
+    // Payments Validation (जोडतानाच पडताळणी)
     $("payAdd").addEventListener("click", () => {
-      const amt = r2($("payAmt").value);
-      if (amt <= 0) {
-        message($("editorMsg"), "पेमेंट रक्कम टाका.", "error");
+      if (!requireAdmin($("editorMsg"))) return;
+      if (editPays.length >= MAX_PAYMENTS_PER_JOB) {
+        message($("editorMsg"), `एका कामासाठी कमाल ${MAX_PAYMENTS_PER_JOB} पेमेंट नोंदी चालतील.`, "error");
         return;
       }
-      editPays.push({ amt, mode: $("payMode").value, date: new Date().toISOString() });
+      const rawAmt = Number($("payAmt").value);
+      const amtP = toPaise(rawAmt);
+      const mode = $("payMode").value;
+      const totalP = toPaise($("eTotal").value);
+
+      if (!Number.isFinite(rawAmt) || amtP <= 0) {
+        message($("editorMsg"), "कृपया ० पेक्षा जास्त वैध पेमेंट रक्कम टाका.", "error");
+        return;
+      }
+      if (amtP > MAX_AMOUNT_PAISE) {
+        message($("editorMsg"), "पेमेंट रक्कम मर्यादेपेक्षा जास्त आहे.", "error");
+        return;
+      }
+      if (!ALLOWED_PAY_MODES.includes(mode)) {
+        message($("editorMsg"), "योग्य पेमेंट प्रकार निवडा.", "error");
+        return;
+      }
+      if (totalP <= 0) {
+        message($("editorMsg"), "पेमेंट जोडण्यापूर्वी एकूण रक्कम (₹) भरा.", "error");
+        $("eTotal").focus();
+        return;
+      }
+      const currentPaidP = editPays.reduce((a, p) => a + toPaise(p.amt), 0);
+      if (currentPaidP + amtP > totalP) {
+        const remaining = fromPaise(Math.max(totalP - currentPaidP, 0));
+        message($("editorMsg"), `ही रक्कम शिल्लक रकमेपेक्षा (${money(remaining)}) जास्त आहे.`, "error");
+        return;
+      }
+
+      editPays.push({ amt: fromPaise(amtP), mode, date: new Date().toISOString() });
       $("payAmt").value = "";
-      message($("editorMsg"), "पेमेंट जोडले. Save करायला विसरू नका.", "info");
+      message($("editorMsg"), "पेमेंट जोडले. Save बटनावर क्लिक करून जतन करा.", "info");
       refreshEditCalc();
     });
 
     $("ePayList").addEventListener("click", e => {
+      if (!requireAdmin($("editorMsg"))) return;
       const b = e.target.closest("button[data-del]");
       if (!b) return;
       editPays.splice(+b.dataset.del, 1);
+      message($("editorMsg"), "पेमेंट हटवले. Save करायला विसरू नका.", "info");
       refreshEditCalc();
     });
 
     $("saveJob").addEventListener("click", () => {
-      if (!sel) return;
-      const name = $("eName").value.trim(), phone = $("ePhone").value.trim(), total = r2($("eTotal").value);
-      const c = calc({ totalAmount: total, payments: editPays });
-      if (!name) {
-        message($("editorMsg"), "ग्राहकाचे नाव टाका.", "error");
+      if (!requireAdmin($("editorMsg")) || !sel) return;
+
+      const name = $("eName").value.trim();
+      const phone = normalizePhone($("ePhone").value);
+      $("ePhone").value = phone;
+      if (refreshEPhoneHint) refreshEPhoneHint();
+      const service = $("eService").value;
+      const status = $("eStatus").value;
+      const details = $("eDetails").value.trim();
+      const customerRemarks = $("eRemarks").value.trim();
+      const adminNotes = $("eNotes").value.trim();
+
+      if (name.length < 2 || name.length > 100) {
+        message($("editorMsg"), "ग्राहकाचे वैध नाव टाका (किमान २ अक्षरे).", "error");
+        $("eName").focus();
         return;
       }
-      if (phone && !/^[0-9]{10}$/.test(phone)) {
-        message($("editorMsg"), "मोबाईल नंबर १० अंकी असावा.", "error");
+      if (phone && !isValidIndianPhone(phone)) {
+        message($("editorMsg"), "मोबाईल नंबर 6-9 ने सुरू होणारा अचूक १० अंकी असावा.", "error");
+        $("ePhone").focus();
         return;
       }
-      if (total < 0) {
-        message($("editorMsg"), "एकूण रक्कम उणे असू शकत नाही.", "error");
+      if (!VALID_SERVICE_SET.has(service)) {
+        message($("editorMsg"), "योग्य सेवा निवडा.", "error");
         return;
       }
-      if (c.paid > c.total) {
-        message($("editorMsg"), "भरलेली रक्कम एकूण रकमेपेक्षा जास्त आहे.", "error");
+      if (!ALLOWED_STATUSES.includes(status)) {
+        message($("editorMsg"), "योग्य Status निवडा.", "error");
         return;
       }
+
+      const payCheck = validatePaymentsForSave($("eTotal").value, editPays);
+      if (!payCheck.ok) {
+        message($("editorMsg"), payCheck.error, "error");
+        return;
+      }
+
+      const trackingCode = sel.trackingCode || generateTrackingCode();
       const data = {
+        trackingCode,
         custName: name,
         custPhone: phone,
-        service: $("eService").value,
-        status: $("eStatus").value,
-        details: $("eDetails").value.trim(),
-        customerRemarks: $("eRemarks").value.trim(),
-        adminNotes: $("eNotes").value.trim(),
-        totalAmount: c.total,
-        payments: editPays,
-        paidAmount: c.paid,
-        paymentStatus: c.ps,
+        service,
+        status,
+        details: details.slice(0, 1000),
+        customerRemarks: customerRemarks.slice(0, 500),
+        adminNotes: adminNotes.slice(0, 1000),
+        totalAmount: payCheck.total,
+        payments: payCheck.payments,
+        paidAmount: payCheck.paid,
+        paymentStatus: payCheck.ps,
         updatedAt: serverTimestamp()
       };
       const wasCompleted = sel.status === "Completed";
@@ -1430,17 +2225,21 @@
               ownerUid: "",
               custEmail: "",
               documentUrl: "",
+              documents: [],
               createdAt: serverTimestamp()
             });
             sel = { ...data, id: r.id, ownerUid: "" };
             $("editTitle").textContent = "जॉब कार्ड";
+            $("eTrackCode").textContent = `Tracking: ${trackingCode}`;
+            $("eTrackCode").classList.remove("hidden");
           } else {
             await updateDoc(doc(db, "jobs", sel.id), data);
             sel = { ...sel, ...data };
           }
+          await syncPublicTracking(trackingCode, sel);
           message($("editorMsg"), "यशस्वीरित्या Save झाले!", "success");
           await loadJobs();
-          if (data.status === "Completed" && !wasCompleted && data.custPhone && confirm("काम पूर्ण झाले. ग्राहकाला WhatsApp संदेश पाठवायचा?")) {
+          if (data.status === "Completed" && !wasCompleted && isValidIndianPhone(data.custPhone) && confirm("काम पूर्ण झाले. ग्राहकाला WhatsApp संदेश पाठवायचा?")) {
             openWA(sel || data);
           }
         } catch (e) {
@@ -1456,48 +2255,52 @@
 
     // ---------- WhatsApp ----------
     function openWA(j) {
-      let phone = String(j.custPhone || "").replace(/\D/g, "");
-      if (!phone) {
+      if (!requireAdmin()) return;
+      const phone = normalizePhone(j.custPhone || "");
+      if (!isValidIndianPhone(phone)) {
         const targetMsg = !$("adminEditor").classList.contains("hidden") ? $("editorMsg") : $("adminMsg");
-        message(targetMsg, "मोबाईल नंबर उपलब्ध नाही.", "error");
+        message(targetMsg, "वैध १० अंकी मोबाईल नंबर उपलब्ध नाही.", "error");
         return;
       }
-      if (phone.length === 10) phone = "91" + phone;
-      const c = calc(j), st = j.status || "Pending";
+      const c = calc(j), st = ALLOWED_STATUSES.includes(j.status) ? j.status : "Pending";
       const line = {
         Pending: "तुमचे काम नोंदवले आहे. लवकरच सुरू करू.",
         Processing: "तुमचे काम सुरू आहे.",
         Completed: "✅ तुमचे काम पूर्ण झाले आहे. कृपया केंद्रावर येऊन घेऊन जावे.",
         Cancelled: "तुमचे काम रद्द करण्यात आले आहे."
       }[st] || "";
-      const text = `*SK COMPUTER सेवा अपडेट*\n\nनमस्कार *${j.custName || "ग्राहक"}*,\n${line}\n\nसेवा: ${j.service || "-"}\nStatus: *${st}*\nएकूण: ${money(c.total)}\nभरलेले: ${money(c.paid)}\n*बाकी: ${money(c.bal)}*\n\nधन्यवाद!\nSK Computer, एकनाथवाडी (मो: 8888146077)`;
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      const trackLine = j.trackingCode ? `\nTracking Code: *${j.trackingCode}*` : "";
+      const text = `*SK COMPUTER सेवा अपडेट*\n\nनमस्कार *${j.custName || "ग्राहक"}*,\n${line}${trackLine}\n\nसेवा: ${j.service || "-"}\nStatus: *${st}*\nएकूण: ${money(c.total)}\nभरलेले: ${money(c.paid)}\n*बाकी: ${money(c.bal)}*\n\nधन्यवाद!\nSK Computer, एकनाथवाडी (मो: 8888146077)`;
+      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     }
 
     $("waBtn").addEventListener("click", () => {
-      if (sel) {
-        openWA({
-          ...sel,
-          custName: $("eName").value,
-          custPhone: $("ePhone").value,
-          status: $("eStatus").value,
-          service: $("eService").value,
-          totalAmount: $("eTotal").value,
-          payments: editPays
-        });
-      }
+      if (!requireAdmin($("editorMsg")) || !sel) return;
+      openWA({
+        ...sel,
+        custName: $("eName").value,
+        custPhone: $("ePhone").value,
+        status: $("eStatus").value,
+        service: $("eService").value,
+        totalAmount: $("eTotal").value,
+        payments: editPays
+      });
     });
 
     // ---------- Receipt ----------
     function openReceipt(j) {
-      const c = calc(j), now = new Date(), z = n => String(n).padStart(2, "0");
+      if (!requireAdmin()) return;
+      const payCheck = validatePaymentsForSave(j.totalAmount, j.payments || []);
+      const c = payCheck.ok ? payCheck : calc(j);
+      const now = new Date(), z = n => String(n).padStart(2, "0");
       const created = j.createdAt && typeof j.createdAt.toDate === "function" ? j.createdAt.toDate() : now;
       $("rNo").textContent = `SK-${created.getFullYear()}${z(created.getMonth() + 1)}${z(created.getDate())}-${String(j.id || "NEW").slice(0, 4).toUpperCase()}`;
+      $("rTrack").textContent = j.trackingCode || j.id || "-";
       $("rDate").textContent = now.toLocaleDateString("en-IN");
       $("rName").textContent = j.custName || "-";
-      $("rPhone").textContent = j.custPhone || "-";
+      $("rPhone").textContent = normalizePhone(j.custPhone || "") || "-";
       $("rWork").textContent = `${j.service || ""}${j.details ? " - " + j.details : ""}`;
-      $("rPays").innerHTML = payHtml(c.pays);
+      $("rPays").innerHTML = payHtml(c.payments || c.pays);
       $("rTotal").textContent = money(c.total);
       $("rPaid").textContent = money(c.paid);
       $("rBal").textContent = money(c.bal);
@@ -1510,19 +2313,25 @@
     }
 
     $("receiptBtn").addEventListener("click", () => {
-      if (sel && !sel.isNew) {
-        openReceipt({
-          ...sel,
-          custName: $("eName").value,
-          custPhone: $("ePhone").value,
-          service: $("eService").value,
-          details: $("eDetails").value,
-          totalAmount: $("eTotal").value,
-          payments: editPays
-        });
-      } else {
-        message($("editorMsg"), "प्रथम Save करा.", "error");
+      if (!requireAdmin($("editorMsg"))) return;
+      if (!sel || sel.isNew) {
+        message($("editorMsg"), "पावती काढण्यापूर्वी प्रथम Save करा.", "error");
+        return;
       }
+      const payCheck = validatePaymentsForSave($("eTotal").value, editPays);
+      if (!payCheck.ok) {
+        message($("editorMsg"), payCheck.error, "error");
+        return;
+      }
+      openReceipt({
+        ...sel,
+        custName: $("eName").value,
+        custPhone: $("ePhone").value,
+        service: $("eService").value,
+        details: $("eDetails").value,
+        totalAmount: payCheck.total,
+        payments: payCheck.payments
+      });
     });
 
     $("printA4").addEventListener("click", () => {
