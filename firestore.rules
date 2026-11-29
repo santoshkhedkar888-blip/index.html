@@ -1,69 +1,153 @@
-=====================================================
-1) FIRESTORE RULES  (Firebase Console > Firestore > Rules)
-=====================================================
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
     function signedIn() { return request.auth != null; }
-    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+
     function isAdmin() {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
-    // admins: प्रत्येक user फक्त स्वतःचा doc वाचू शकतो (admin आहे का तपासण्यासाठी). लिहिणे फक्त Console मधून.
-    match /admins/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true;
     }
 
-    // customers: ग्राहक स्वतःची माहिती; admin सर्व ग्राहक वाचू शकतो (ग्राहक यादी)
+    function validAmounts(data) {
+      return data.totalAmount is number && data.paidAmount is number
+        && data.totalAmount >= 0 && data.paidAmount >= 0
+        && data.paidAmount <= data.totalAmount;
+    }
+
+    function validDocument(data) {
+      return (!('documentPath' in data) || data.documentPath == ''
+        || (data.documentPath is string
+          && data.documentPath.matches('jobs/[0-9]{10}/[A-Za-z0-9_.-]+')))
+        && (!('documentUrl' in data) || data.documentUrl == ''
+        || (data.documentUrl is string
+          && data.documentUrl.matches('https://firebasestorage.googleapis.com/.*')));
+    }
+
+    // Each documents[] entry must be a map with only these optional fields.
+    function validDocumentEntry(doc) {
+      return doc is map
+        && doc.keys().hasOnly(['documentPath', 'documentUrl'])
+        && (!('documentPath' in doc) || doc.documentPath == ''
+          || (doc.documentPath is string
+            && doc.documentPath.matches('jobs/[0-9]{10}/[A-Za-z0-9_.-]+')))
+        && (!('documentUrl' in doc) || doc.documentUrl == ''
+          || (doc.documentUrl is string
+            && doc.documentUrl.matches('https://firebasestorage.googleapis.com/.*')))
+        && (('documentPath' in doc) || ('documentUrl' in doc));
+    }
+
+    // Firestore Rules do not support iteration; validate each possible list index.
+    function validDocuments(data) {
+      return !('documents' in data)
+        || (data.documents is list && data.documents.size() <= 10
+          && (data.documents.size() < 1 || validDocumentEntry(data.documents[0]))
+          && (data.documents.size() < 2 || validDocumentEntry(data.documents[1]))
+          && (data.documents.size() < 3 || validDocumentEntry(data.documents[2]))
+          && (data.documents.size() < 4 || validDocumentEntry(data.documents[3]))
+          && (data.documents.size() < 5 || validDocumentEntry(data.documents[4]))
+          && (data.documents.size() < 6 || validDocumentEntry(data.documents[5]))
+          && (data.documents.size() < 7 || validDocumentEntry(data.documents[6]))
+          && (data.documents.size() < 8 || validDocumentEntry(data.documents[7]))
+          && (data.documents.size() < 9 || validDocumentEntry(data.documents[8]))
+          && (data.documents.size() < 10 || validDocumentEntry(data.documents[9])));
+    }
+
+    function validCustomerJob(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'custName', 'custPhone', 'custEmail', 'service', 'details',
+          'status', 'totalAmount', 'paidAmount', 'paymentStatus', 'payments',
+          'adminNotes'
+        ])
+        && data.ownerUid is string && data.ownerUid == request.auth.uid
+        && data.custName is string && data.custName.size() > 0 && data.custName.size() <= 100
+        && data.custPhone is string && data.custPhone.matches('[0-9]{10}')
+        && data.custEmail is string && data.custEmail == request.auth.token.email
+        && data.service is string && data.service.size() > 0 && data.service.size() <= 100
+        && data.details is string && data.details.size() <= 2000
+        && data.status == 'Pending'
+        && data.totalAmount == 0 && data.paidAmount == 0
+        && data.paymentStatus == 'Unpaid'
+        && data.payments is list && data.payments.size() == 0
+        && data.adminNotes is string && data.adminNotes == ''
+        && (!('customerRemarks' in data)
+          || (data.customerRemarks is string && data.customerRemarks.size() <= 2000))
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && validDocument(data)
+        && validDocuments(data);
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
     match /customers/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow create, update: if verified() && request.auth.uid == uid;
+      allow create, update: if verifiedEmail() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','phone','address','email','updatedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.address is string
+        && request.resource.data.email == request.auth.token.email
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
       allow delete: if isAdmin();
     }
 
-    // jobs
-    match /jobs/{jobId} {
-      allow read: if signedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    match /jobs/{id} {
+      // Phone sign-in may read only a job with the same verified Firebase phone claim.
+      allow get, list: if isAdmin() || (signedIn() && (
+        resource.data.ownerUid == request.auth.uid
+        || (request.auth.token.phone_number is string
+          && resource.data.custPhone is string
+          && request.auth.token.phone_number == '+91' + resource.data.custPhone)
+      ));
 
-      // ग्राहक नवीन काम फक्त Pending / रक्कम 0 सह नोंदवू शकतो
-      allow create: if isAdmin() || (
-        verified()
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.status == "Pending"
-        && request.resource.data.totalAmount == 0
-        && request.resource.data.paidAmount == 0
-        && request.resource.data.payments.size() == 0
-      );
+      allow create: if isAdmin()
+        && validAmounts(request.resource.data)
+        && validDocument(request.resource.data)
+        && validDocuments(request.resource.data);
 
-      // बदल (status, पैसे, notes) फक्त admin
-      allow update, delete: if isAdmin();
-    }
-  }
-}
+      // Customer portal creates only zero-fee pending jobs.
+      allow create: if verifiedEmail() && validCustomerJob(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'ownerUid','custName','custPhone','custEmail','service','details',
+          'customerRemarks','documentUrl','documentPath','documents','status',
+          'totalAmount','paidAmount','paymentStatus','payments','adminNotes',
+          'createdAt','updatedAt'
+        ]);
 
-
-=====================================================
-2) STORAGE RULES  (Firebase Console > Storage > Rules)
-=====================================================
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-
-    function signedIn() { return request.auth != null; }
-    function isAdmin() {
-      return signedIn() && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+      allow update: if isAdmin()
+        && validAmounts(request.resource.data)
+        && validDocument(request.resource.data)
+        && validDocuments(request.resource.data);
+      allow delete: if isAdmin();
     }
 
-    match /customer_docs/{uid}/{fileName} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if signedIn()
-                   && request.auth.uid == uid
-                   && request.auth.token.email_verified == true
-                   && request.resource.size < 5 * 1024 * 1024
-                   && request.resource.contentType.matches('image/(jpeg|png|webp)|application/pdf');
+    match /publicJobs/{trackId} {
+      // Public lookup is possible only with a 128-bit lowercase hexadecimal token.
+      // Keep PII out of these public documents; rules cannot make a readable document's fields secret.
+      allow get: if trackId.matches('[a-f0-9]{32}');
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'jobNumber','title','status','totalAmount','paidAmount','balance','createdAt','updatedAt'
+        ])
+        && request.resource.data.totalAmount is number
+        && request.resource.data.paidAmount is number
+        && request.resource.data.balance is number
+        && request.resource.data.totalAmount >= 0
+        && request.resource.data.paidAmount >= 0
+        && request.resource.data.paidAmount <= request.resource.data.totalAmount
+        && request.resource.data.balance == request.resource.data.totalAmount - request.resource.data.paidAmount;
+      allow delete: if isAdmin();
+    }
+
+    match /counters/{counterId} {
+      allow read, write: if isAdmin();
     }
   }
 }
