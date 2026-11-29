@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---------- Core Auth & Helper Functions ----------
+    // ---------- मूळ सुरक्षा व सहाय्यक फंक्शन्स ----------
     function signedIn() {
       return request.auth != null;
     }
@@ -33,7 +33,7 @@ service cloud.firestore {
       return code is string && code.matches('^[A-Z0-9_-]{6,40}$');
     }
 
-    // ---------- Payments Validation ----------
+    // ---------- पेमेंट पडताळणी (Payments Validation) ----------
     function validAmounts(data) {
       return data.totalAmount is number
         && data.paidAmount is number
@@ -47,7 +47,7 @@ service cloud.firestore {
         ));
     }
 
-    // ---------- Documents Validation (Max 10 Documents) ----------
+    // ---------- कागदपत्र पडताळणी (कमाल १० कागदपत्रे) ----------
     function isValidStoragePath(p) {
       return p is string && (
         p.matches('^jobs/[0-9]{10}/[A-Za-z0-9_.-]{1,160}$')
@@ -65,7 +65,7 @@ service cloud.firestore {
         && (!('documentUrl' in data) || data.documentUrl == '' || isValidStorageUrl(data.documentUrl));
     }
 
-    // Supports both index.html ({ label, url }) and Admin ({ documentPath, documentUrl }) formats
+    // index.html ({ label, url }) व Admin ({ documentPath, documentUrl }) दोन्ही फॉरमॅटला समर्थन
     function validDocumentEntry(entry) {
       return entry is map
         && entry.keys().hasOnly(['label', 'url', 'documentPath', 'documentUrl'])
@@ -76,7 +76,7 @@ service cloud.firestore {
         && (('url' in entry) || ('documentUrl' in entry) || ('documentPath' in entry));
     }
 
-    // Validate each possible index up to the 10-document limit
+    // कमाल १० कागदपत्रांची प्रत्येक इंडेक्सनुसार पडताळणी
     function validDocuments(data) {
       return !('documents' in data)
         || (data.documents is list && data.documents.size() <= 10
@@ -92,7 +92,7 @@ service cloud.firestore {
           && (data.documents.size() < 10 || validDocumentEntry(data.documents[9])));
     }
 
-    // ---------- Customer Job Validation ----------
+    // ---------- ग्राहक जॉब पडताळणी ----------
     function validCustomerJob(data) {
       return data.keys().hasAll([
           'ownerUid', 'custName', 'custPhone', 'custEmail', 'service', 'details',
@@ -124,7 +124,7 @@ service cloud.firestore {
         && validDocuments(data);
     }
 
-    // ---------- Admin Job & Bulk Status Update Validation ----------
+    // ---------- Admin जॉब व सुरक्षित Bulk Status Update ----------
     function validAdminJob(data) {
       return (!('custName' in data) || (data.custName is string && data.custName.size() >= 1 && data.custName.size() <= 100))
         && (!('custPhone' in data) || data.custPhone == '' || isValidIndianPhone(data.custPhone))
@@ -141,7 +141,7 @@ service cloud.firestore {
         && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
     }
 
-    // ---------- Public Tracking Validation (Strictly No PII) ----------
+    // ---------- सार्वजनिक ट्रॅकिंग पडताळणी (वैयक्तिक माहितीस सक्त बंदी) ----------
     function validPublicTracking(code, d) {
       return d.keys().hasOnly(['trackingCode', 'maskedName', 'service', 'status', 'paymentStatus', 'updatedAt'])
         && isValidTrackingCode(code)
@@ -155,13 +155,13 @@ service cloud.firestore {
 
     // ================= COLLECTIONS =================
 
-    // 1. Admins: Users can only read their own admin record; writes are blocked from client
+    // 1. Admins: वापरकर्ता फक्त स्वतःचे Admin स्टेटस पाहू शकतो; क्लायंटवरून बदल बंद
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, write: if false;
     }
 
-    // 2. Customers: Customers manage only their own valid profile; Admins have full access
+    // 2. Customers: ग्राहक फक्त स्वतःची वैध माहिती जतन करू शकतो; Admin ला पूर्ण अधिकार
     match /customers/{uid} {
       allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow list: if isAdmin();
@@ -177,7 +177,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 3. Jobs: Customers (by UID or verified Phone Auth) read only their own jobs; Admins manage updates/payments
+    // 3. Jobs: ग्राहक (UID किंवा Phone Auth) फक्त स्वतःची कामे पाहू शकतो; अपडेट/पेमेंट फक्त Admin साठी
     match /jobs/{id} {
       allow get, list: if isAdmin() || (signedIn() && (
         resource.data.ownerUid == request.auth.uid
@@ -196,7 +196,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 4. Public Jobs: Lookup by 128-bit lowercase hex token only (no list, no PII)
+    // 4. Public Jobs: फक्त 32-अक्षरी hex टोकनने एकच डॉक्युमेंट वाचता येईल (यादी बंद)
     match /publicJobs/{trackId} {
       allow get: if trackId.matches('^[a-f0-9]{32}$');
       allow list: if false;
@@ -214,7 +214,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 5. Public Tracking: Lookup by SK-XXXX-XXXX tracking code from index.html (no list, no PII)
+    // 5. Public Tracking: index.html मधील SK-XXXX-XXXX कोडसाठी सुरक्षित ट्रॅकिंग (यादी बंद, PII नाही)
     match /public_tracking/{code} {
       allow get: if isValidTrackingCode(code);
       allow list: if false;
@@ -226,12 +226,12 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 6. Counters (Admin only)
+    // 6. Counters (फक्त Admin साठी)
     match /counters/{counterId} {
       allow read, write: if isAdmin();
     }
 
-    // Deny all other collections
+    // इतर सर्व अनोळखी कलेक्शन्स बंद
     match /{document=**} {
       allow read, write: if false;
     }
