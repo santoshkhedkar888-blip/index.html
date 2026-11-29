@@ -3,109 +3,389 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SK Computer - ग्राहक व Admin पोर्टल</title>
-  <meta name="description" content="SK Computer - आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी). पॅन, आधार, उत्पन्न दाखला, ७/१२ व इतर ऑनलाइन सेवा.">
+  <title>SK Computer - आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी</title>
+  <meta name="description" content="SK Computer - आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर). पॅन, आधार, उत्पन्न दाखला, ७/१२ व इतर ऑनलाइन सेवा.">
   <meta name="theme-color" content="#1769e0">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SK Computer - आपले सरकार सेवा केंद्र, एकनाथवाडी">
   <meta property="og:description" content="ऑनलाइन फॉर्म, पॅन, आधार, दाखले व इतर सेवा. WhatsApp: 8888146077">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231769e0'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESK%3C/text%3E%3C/svg%3E">
-  <!-- स्थानिक QRCode लायब्ररी नसल्यास CDN वरून लोड होईल -->
-  <script src="./vendor/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231769e0'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-size='28' font-family='Arial' font-weight='800' text-anchor='middle' fill='white'%3ESK%3C/text%3E%3C/svg%3E">
+  <!-- जलद व आकर्षक मराठी + इंग्रजी फॉन्ट्स (display=swap मुळे पेज लगेच उघडते) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=Yatra+One&display=swap" rel="stylesheet">
+  <!-- QRCode लायब्ररी: मुख्य CDN + बॅकअप CDN (404 एररशिवाय) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';"></script>
   <style>
     * { box-sizing: border-box; }
+
     :root {
       --primary: #1769e0;
-      --success: #198754;
-      --danger: #dc3545;
+      --primary-2: #0ea5e9;
+      --primary-dark: #0f4db3;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
       --warning: #f59e0b;
-      --dark: #172033;
-      --gray: #667085;
-      --light: #f5f8ff;
-      --border: #d0d5dd;
+      --dark: #0f172a;
+      --text: #1e293b;
+      --gray: #64748b;
+      --surface: #ffffff;
+      --surface-soft: #f1f6ff;
+      --surface-muted: #f8fafc;
+      --border: #dbe3f0;
+      --bg-grad: radial-gradient(circle at 12% 10%, #dbeafe 0%, transparent 40%),
+                 radial-gradient(circle at 88% 12%, #e0f2fe 0%, transparent 38%),
+                 linear-gradient(160deg, #eff6ff 0%, #f8fbff 55%, #eef2ff 100%);
+      --hero-grad: linear-gradient(135deg, #0f3d91 0%, #1769e0 52%, #0284c7 100%);
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 14px 34px rgba(23, 105, 224, 0.14);
+      --radius: 20px;
     }
+
+    /* आकर्षक थीम पर्याय */
+    body[data-theme="saffron"] {
+      --primary: #ea580c;
+      --primary-2: #f59e0b;
+      --primary-dark: #c2410c;
+      --surface-soft: #fff7ed;
+      --border: #fed7aa;
+      --bg-grad: radial-gradient(circle at 12% 10%, #ffedd5 0%, transparent 42%),
+                 radial-gradient(circle at 88% 12%, #fef3c7 0%, transparent 38%),
+                 linear-gradient(160deg, #fff7ed 0%, #fffbeb 55%, #fef2f2 100%);
+      --hero-grad: linear-gradient(135deg, #9a3412 0%, #ea580c 52%, #f59e0b 100%);
+      --shadow-hover: 0 14px 34px rgba(234, 88, 12, 0.16);
+    }
+
+    body[data-theme="emerald"] {
+      --primary: #059669;
+      --primary-2: #14b8a6;
+      --primary-dark: #047857;
+      --surface-soft: #ecfdf5;
+      --border: #a7f3d0;
+      --bg-grad: radial-gradient(circle at 12% 10%, #d1fae5 0%, transparent 42%),
+                 radial-gradient(circle at 88% 12%, #ccfbf1 0%, transparent 38%),
+                 linear-gradient(160deg, #ecfdf5 0%, #f0fdfa 55%, #f0fdf4 100%);
+      --hero-grad: linear-gradient(135deg, #065f46 0%, #059669 52%, #0d9488 100%);
+      --shadow-hover: 0 14px 34px rgba(5, 150, 105, 0.16);
+    }
+
+    body[data-theme="dark"] {
+      --primary: #3b82f6;
+      --primary-2: #38bdf8;
+      --primary-dark: #2563eb;
+      --dark: #020617;
+      --text: #e2e8f0;
+      --gray: #94a3b8;
+      --surface: #0f172a;
+      --surface-soft: #1e293b;
+      --surface-muted: #172033;
+      --border: #334155;
+      --bg-grad: radial-gradient(circle at 15% 10%, #1e3a8a 0%, transparent 35%),
+                 radial-gradient(circle at 85% 15%, #0f172a 0%, transparent 45%),
+                 linear-gradient(160deg, #020617 0%, #0b1120 60%, #111827 100%);
+      --hero-grad: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-hover: 0 14px 36px rgba(59, 130, 246, 0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      padding: 15px;
+      padding: 14px 14px 76px;
       min-height: 100vh;
-      font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, "Segoe UI", Tahoma, sans-serif;
-      color: #1f2937;
-      background: linear-gradient(135deg, #eaf2ff, #f8fbff);
+      font-family: "Noto Sans Devanagari", "Poppins", "Nirmala UI", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg-grad);
+      background-attachment: fixed;
       -webkit-text-size-adjust: 100%;
+      transition: background 0.25s ease, color 0.2s ease;
     }
-    .container { width: 100%; max-width: 1100px; margin: auto; }
+
+    .container { width: 100%; max-width: 1120px; margin: auto; }
+
+    /* Hero Header */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--hero-grad);
+      color: #fff;
+      border-radius: 24px;
+      padding: 26px 24px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.18);
+    }
+    .hero-card::before,
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      pointer-events: none;
+    }
+    .hero-card::before { width: 220px; height: 220px; top: -85px; right: -60px; }
+    .hero-card::after { width: 160px; height: 160px; bottom: -75px; left: -40px; }
+
+    .hero-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.28);
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.25);
+      backdrop-filter: blur(8px);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .theme-switcher span {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-right: 2px;
+    }
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      padding: 0;
+      margin: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .theme-dot:hover { transform: scale(1.12); opacity: 1; }
+    .theme-dot.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+      transform: scale(1.1);
+    }
+
+    .hero-main {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .logo {
+      font-family: "Yatra One", "Poppins", "Noto Sans Devanagari", serif;
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 400;
+      letter-spacing: 1px;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    }
+    .logo-marathi {
+      font-family: "Yatra One", "Noto Sans Devanagari", serif;
+      font-size: clamp(16px, 2.6vw, 20px);
+      color: #fde68a;
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      color: rgba(255, 255, 255, 0.92);
+      margin: 8px auto 16px;
+      font-size: 14px;
+      max-width: 680px;
+      line-height: 1.5;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .hero-btn:hover { transform: translateY(-1px); }
+    .hero-btn-wa { background: #22c55e; color: #fff; box-shadow: 0 6px 16px rgba(34, 197, 94, 0.35); }
+    .hero-btn-call { background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.34); }
+    .hero-btn-light { background: #fff; color: var(--primary-dark); }
+
+    /* Cards & Typography */
     .card {
-      background: #fff;
-      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 22px;
       margin-bottom: 18px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.09);
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.28s ease both;
     }
-    .logo { text-align: center; color: var(--primary); font-size: 30px; font-weight: 800; letter-spacing: 0.4px; }
-    .subtitle { text-align: center; color: var(--gray); margin-bottom: 10px; line-height: 1.45; }
-    h2, h3 { margin-top: 0; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    h2, h3 {
+      margin-top: 0;
+      color: var(--text);
+      font-weight: 800;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2, .section-head h3 { margin: 0; }
+    .section-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+
     .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
     .filter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .full { grid-column: 1/-1; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
     input, textarea, select {
       width: 100%;
-      padding: 12px;
+      padding: 11px 13px;
       min-height: 44px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
       font-size: 15px;
       font-family: inherit;
       outline: none;
-      background: #fff;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
+    input::placeholder, textarea::placeholder { color: var(--gray); opacity: 0.85; }
     input:focus, textarea:focus, select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.12);
+      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.15);
     }
     input.input-valid { border-color: var(--success); }
     input.input-invalid { border-color: var(--danger); }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 46px; }
+    .pw-toggle {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      color: var(--gray);
+      min-height: 34px;
+      padding: 4px 8px;
+      margin: 0;
+      font-size: 16px;
+      border-radius: 8px;
+    }
+    .pw-toggle:hover { background: var(--surface-soft); opacity: 1; }
+
     .field-hint { display: block; font-size: 12px; margin-top: 4px; color: var(--gray); }
     .field-hint.ok { color: var(--success); font-weight: 600; }
     .field-hint.bad { color: var(--danger); font-weight: 600; }
+
     button {
       border: 0;
-      border-radius: 9px;
-      padding: 12px 15px;
+      border-radius: 11px;
+      padding: 11px 16px;
       min-height: 44px;
       color: #fff;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       margin-top: 8px;
       font-family: inherit;
-      transition: opacity 0.2s, transform 0.08s;
+      transition: transform 0.12s ease, opacity 0.18s ease, box-shadow 0.18s ease;
       touch-action: manipulation;
     }
-    button:hover { opacity: 0.92; }
-    button:active { transform: scale(0.99); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-green { background: var(--success); }
-    .btn-red { background: var(--danger); }
-    .btn-gray { background: #667085; }
-    .btn-orange { background: var(--warning); color: #1f2937; }
-    .btn-dark { background: var(--dark); }
-    .btn-small { padding: 8px 11px; min-height: 36px; font-size: 12px; }
+    button:hover { opacity: 0.94; transform: translateY(-1px); }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-gray { background: #64748b; }
+    .btn-orange { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1e293b; }
+    .btn-dark { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    .btn-teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .btn-small { padding: 8px 12px; min-height: 36px; font-size: 12.5px; }
     .btn-outline {
-      background: #fff;
+      background: var(--surface);
       color: var(--primary);
       border: 1.5px solid var(--primary);
     }
+
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .center { text-align: center; }
     .hidden { display: none !important; }
-    .msg { min-height: 20px; margin-top: 12px; text-align: center; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+    .msg { min-height: 20px; margin-top: 12px; text-align: center; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
     .success { color: var(--success); }
     .error { color: var(--danger); }
     .info { color: var(--primary); }
-    .link { text-align: center; margin-top: 15px; }
+
+    .link { text-align: center; margin-top: 14px; font-size: 14px; }
     .link a, .link .link-btn {
       color: var(--primary);
       font-weight: 700;
@@ -120,53 +400,188 @@
       font-size: inherit;
       display: inline;
       text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-    .link .link-btn:focus-visible {
-      outline: 2px solid var(--primary);
-      outline-offset: 2px;
-      border-radius: 4px;
+      text-underline-offset: 3px;
     }
     .wa-link { color: var(--success); font-weight: 700; text-decoration: none; }
-    .phone-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .phone-link { color: var(--primary); text-decoration: none; font-weight: 700; }
+
     .user-box {
-      background: var(--light);
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 15px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+      border-radius: 12px;
+      margin-bottom: 14px;
       overflow-wrap: anywhere;
+      font-size: 14px;
     }
     .verify {
-      background: #fff3cd;
-      color: #664d03;
-      padding: 12px;
-      border-radius: 10px;
+      background: #fef3c7;
+      color: #78350f;
+      padding: 13px;
+      border-radius: 12px;
       margin-bottom: 15px;
-      border: 1px solid #ffecb5;
+      border: 1px solid #fde68a;
+      font-size: 14px;
     }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 15px 0; }
-    .stat { padding: 16px; border-radius: 12px; background: var(--light); text-align: center; }
-    .stat b { display: block; font-size: 25px; margin-top: 5px; color: var(--dark); }
+
+    /* Quick Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 12px;
+    }
+    .svc-card {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .svc-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-hover);
+    }
+    .svc-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .svc-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex: 0 0 auto;
+    }
+    .svc-name {
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .svc-docs {
+      font-size: 12.5px;
+      color: var(--gray);
+      line-height: 1.45;
+    }
+    .svc-apply-btn {
+      margin-top: 2px;
+      width: 100%;
+      padding: 7px 10px;
+      min-height: 34px;
+      font-size: 12.5px;
+      border-radius: 9px;
+    }
+
+    /* Stats & Finance Bar */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
+    .stat {
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gray);
+    }
+    .stat b {
+      display: block;
+      font-family: "Poppins", "Noto Sans Devanagari", sans-serif;
+      font-size: 24px;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .finance-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .fin-box {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gray);
+    }
+    .fin-box b {
+      display: block;
+      font-family: "Poppins", sans-serif;
+      font-size: 18px;
+      margin-top: 3px;
+      color: var(--text);
+    }
+    .fin-box.paid b { color: var(--success); }
+    .fin-box.due b { color: var(--danger); }
+
+    /* Badges & Progress Stepper */
     .status-badge {
       display: inline-block;
-      padding: 5px 10px;
-      border-radius: 20px;
+      padding: 5px 11px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       white-space: nowrap;
     }
-    .status-pending { background: #fff3cd; color: #856404; }
-    .status-processing { background: #cfe2ff; color: #084298; }
-    .status-completed { background: #d1e7dd; color: #0f5132; }
-    .status-cancelled { background: #f8d7da; color: #842029; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-processing { background: #dbeafe; color: #1e40af; }
+    .status-completed { background: #dcfce7; color: #166534; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .step-item {
+      flex: 1;
+      text-align: center;
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      color: var(--gray);
+      border: 1px solid var(--border);
+    }
+    .step-item.done {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+    .step-item.active {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+    .step-item.cancelled {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
     .track-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #eef4ff;
-      color: var(--dark);
-      border: 1px solid #c9ddff;
-      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
       padding: 4px 8px;
       font-size: 12px;
       font-weight: 700;
@@ -179,34 +594,31 @@
       color: #fff;
       border: 0;
       border-radius: 6px;
-      padding: 3px 7px;
+      padding: 3px 8px;
       min-height: 24px;
       margin: 0;
       font-size: 11px;
     }
-    .track-bar {
-      display: flex;
-      gap: 10px;
-      align-items: stretch;
-    }
-    .track-bar input { flex: 1; text-transform: uppercase; }
+    .track-bar { display: flex; gap: 10px; align-items: stretch; }
+    .track-bar input { flex: 1; text-transform: uppercase; font-family: "Poppins", sans-serif; font-weight: 600; letter-spacing: 0.4px; }
     .track-bar button { margin-top: 0; white-space: nowrap; }
     .track-result-box {
       margin-top: 14px;
-      background: var(--light);
-      border: 1px solid #d5e4ff;
-      border-radius: 12px;
-      padding: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
     }
     .track-result-row {
       display: flex;
       justify-content: space-between;
       gap: 10px;
       padding: 6px 0;
-      border-bottom: 1px dashed #cdd9f0;
+      border-bottom: 1px dashed var(--border);
       font-size: 14px;
     }
     .track-result-row:last-child { border-bottom: 0; }
+
     input[type="checkbox"] {
       width: 20px;
       height: 20px;
@@ -217,18 +629,20 @@
       cursor: pointer;
       flex: 0 0 auto;
     }
+
     .customer-card {
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 12px;
-      background: #fff;
-      transition: border-color 0.15s, background-color 0.15s;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+      margin-bottom: 13px;
+      background: var(--surface);
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
       overflow-wrap: anywhere;
     }
+    .customer-card:hover { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05); }
     .customer-card.selected {
       border-color: var(--primary);
-      background: #f5f9ff;
+      background: var(--surface-soft);
     }
     .customer-title {
       display: flex;
@@ -237,106 +651,104 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .job-select-wrap {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
+    .job-select-wrap { display: flex; align-items: flex-start; gap: 10px; }
     .job-select-cb { margin-top: 4px; }
+
     .bulk-toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--light);
-      border: 1px solid #d5e4ff;
-      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
       padding: 10px 14px;
       margin-bottom: 14px;
     }
     .bulk-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .bulk-select-all {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      cursor: pointer;
-      user-select: none;
-    }
-    .bulk-count { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .bulk-select-all { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; user-select: none; }
+    .bulk-count { font-size: 13px; font-weight: 800; color: var(--primary); }
     .bulk-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .bulk-controls select {
-      width: auto;
-      min-width: 135px;
-      min-height: 36px;
-      padding: 7px 10px;
-      font-size: 13px;
-    }
+    .bulk-controls select { width: auto; min-width: 135px; min-height: 36px; padding: 7px 10px; font-size: 13px; }
     .bulk-controls button { margin-top: 0; }
+
     .pay-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       padding: 6px 0;
-      border-bottom: 1px dashed #ccc;
+      border-bottom: 1px dashed var(--border);
       font-size: 13px;
       flex-wrap: wrap;
     }
-    details {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    summary { cursor: pointer; font-weight: 700; }
+
+    /* Receipt (Print-safe light theme even in Dark Mode) */
     .receipt {
       max-width: 700px;
       margin: auto;
-      border: 2px solid #222;
+      border: 2px solid #1e293b;
       padding: 25px;
       background: #fff;
+      color: #111827;
+      border-radius: 10px;
     }
+    .receipt h2 { color: #0f172a; }
     .receipt.small { max-width: 300px; font-size: 12px; padding: 10px; }
     .receipt-header {
       text-align: center;
-      border-bottom: 1px solid #222;
-      padding-bottom: 15px;
-      margin-bottom: 15px;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
     }
     .receipt-row {
       display: flex;
       justify-content: space-between;
       gap: 10px;
       padding: 7px 0;
-      border-bottom: 1px dashed #aaa;
+      border-bottom: 1px dashed #94a3b8;
       overflow-wrap: anywhere;
     }
-    .amount-box { background: #f5f5f5; padding: 12px; margin-top: 15px; border-radius: 8px; }
+    .amount-box { background: #f1f5f9; padding: 12px; margin-top: 15px; border-radius: 8px; color: #0f172a; }
     .qr-container {
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-top: 15px;
-      padding: 10px;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border);
       text-align: center;
     }
-    .sign {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 40px;
+    .receipt .qr-container { background: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+    .upi-pay-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #16a34a, #059669);
+      color: #fff;
       font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
     }
+    .sign { display: flex; justify-content: space-between; gap: 10px; margin-top: 40px; font-size: 13px; }
+
     .helper-note { display: block; color: var(--gray); font-size: 12px; margin-top: 4px; }
     .empty-state {
       text-align: center;
       color: var(--gray);
-      padding: 24px 12px;
-      background: var(--light);
-      border-radius: 12px;
+      padding: 26px 12px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      font-weight: 600;
     }
+
     .doc-header-bar {
       display: flex;
       justify-content: space-between;
@@ -349,104 +761,169 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--primary);
-      background: var(--light);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
       padding: 4px 10px;
-      border-radius: 20px;
+      border-radius: 999px;
     }
     .doc-slot {
-      border: 1px dashed var(--border);
-      border-radius: 10px;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
       padding: 10px 12px;
-      background: #fcfdff;
+      background: var(--surface-muted);
     }
-    .doc-slot-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
+    .doc-slot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
     .doc-slot label { font-size: 13px; margin-bottom: 0; }
     .doc-slot input[type="file"] { padding: 8px; font-size: 13px; }
-    .doc-file-meta { display: block; font-size: 11px; color: var(--success); margin-top: 4px; font-weight: 600; }
+    .doc-file-meta { display: block; font-size: 11.5px; color: var(--success); margin-top: 4px; font-weight: 700; }
     .doc-links { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
-    .doc-links a { color: var(--primary); font-weight: 600; text-decoration: none; font-size: 13px; }
+    .doc-links a { color: var(--primary); font-weight: 700; text-decoration: none; font-size: 13px; }
+
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .tabs button { margin-top: 0; background: #e4e9f2; color: var(--dark); }
-    .tabs button.active { background: var(--primary); color: #fff; }
+    .tabs button { margin-top: 0; background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .tabs button.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; border-color: transparent; }
+
     /* About & Dark Footer */
     .contact-box {
-      background: #eff6ff;
+      background: var(--surface-soft);
       border-left: 4px solid var(--primary);
       padding: 15px 18px;
       margin-top: 14px;
-      border-radius: 8px;
+      border-radius: 12px;
       font-size: 14px;
-      line-height: 1.75;
+      line-height: 1.8;
     }
     .site-footer {
       text-align: center;
-      padding: 18px;
-      background-color: var(--dark);
-      color: #d1d5db;
-      border-radius: 14px;
-      font-size: 14px;
+      padding: 20px 16px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #cbd5e1;
+      border-radius: 18px;
+      font-size: 13.5px;
       margin-top: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .site-footer a {
-      color: #60a5fa;
-      text-decoration: none;
-      margin: 0 8px;
-    }
+    .site-footer a { color: #60a5fa; text-decoration: none; margin: 0 8px; font-weight: 600; }
     .site-footer a:hover { text-decoration: underline; }
-    @media (max-width: 700px) {
-      body { padding: 10px; }
-      .card { padding: 16px; border-radius: 14px; }
-      .logo { font-size: 24px; }
-      .form-grid, .filter-grid { grid-template-columns: 1fr; }
+
+    /* Floating WhatsApp + Toast */
+    .fab-wa {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      text-decoration: none;
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.38);
+      transition: transform 0.16s ease;
+    }
+    .fab-wa:hover { transform: translateY(-2px); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      max-width: min(92vw, 460px);
+      text-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+    .toast.info { background: #1d4ed8; }
+
+    @media (max-width: 720px) {
+      body { padding: 10px 10px 76px; }
+      .hero-card { padding: 18px 14px; border-radius: 18px; }
+      .card { padding: 16px; border-radius: 16px; }
+      .form-grid, .filter-grid, .finance-strip { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, 1fr); }
+      .services-grid { grid-template-columns: 1fr; }
       input, textarea, select { font-size: 16px; }
       .track-bar { flex-direction: column; }
       .bulk-toolbar { flex-direction: column; align-items: stretch; }
       .bulk-controls { width: 100%; }
       .bulk-controls select, .bulk-controls button { flex: 1; }
       .receipt { padding: 15px; }
+      .stepper { font-size: 10.5px; }
     }
     @media (max-width: 480px) {
-      #addJob,
-      #saveProfile { width: 100%; }
+      #addJob, #saveProfile { width: 100%; }
       .actions button { flex: 1 1 auto; }
       .tabs button { flex: 1; }
+      .hero-actions a { flex: 1 1 auto; }
     }
     @media print {
       @page { margin: 10mm; }
-      body { background: #fff; padding: 0; }
+      body { background: #fff !important; color: #000 !important; padding: 0; }
       .container > *:not(#receiptPrint) { display: none !important; }
-      #receiptPrint { box-shadow: none; padding: 0; margin: 0; }
-      .no-print { display: none !important; }
+      #receiptPrint { box-shadow: none; border: 0; padding: 0; margin: 0; background: #fff; }
+      .no-print, .fab-wa, .toast { display: none !important; }
     }
   </style>
 </head>
 <body>
   <noscript>हे पोर्टल वापरण्यासाठी JavaScript चालू असणे आवश्यक आहे.</noscript>
-  <div class="container">
-    <!-- HEADER -->
-    <div class="card no-print">
-      <div class="logo">SK COMPUTER</div>
-      <div class="subtitle">आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर)</div>
-      <div class="center">
-        <a class="wa-link" href="https://wa.me/918888146077" target="_blank" rel="noopener">💬 WhatsApp वर संपर्क करा (8888146077)</a>
-      </div>
-    </div>
 
-    <!-- PUBLIC TRACKING (सुरक्षित सार्वजनिक स्टेटस तपासणी - वैयक्तिक माहितीशिवाय) -->
+  <div class="container">
+    <!-- ATTRACTIVE HERO HEADER -->
+    <header class="hero-card no-print">
+      <div class="hero-top-row">
+        <div class="trust-pill">
+          <span class="pulse-dot"></span>
+          <span>अधिकृत आपले सरकार व CSC सेवा केंद्र</span>
+        </div>
+        <div class="theme-switcher" role="group" aria-label="रंग थीम निवडा">
+          <span>थीम:</span>
+          <button type="button" class="theme-dot active" data-theme-set="blue" style="background:#1769e0" title="निळा (Royal Blue)" aria-label="Royal Blue Theme"></button>
+          <button type="button" class="theme-dot" data-theme-set="saffron" style="background:#ea580c" title="भगवा (Festive Saffron)" aria-label="Festive Saffron Theme"></button>
+          <button type="button" class="theme-dot" data-theme-set="emerald" style="background:#059669" title="हिरवा (Fresh Emerald)" aria-label="Fresh Emerald Theme"></button>
+          <button type="button" class="theme-dot" data-theme-set="dark" style="background:#0f172a;color:#fde047" title="डार्क मोड (Dark Mode)" aria-label="Dark Mode">🌙</button>
+        </div>
+      </div>
+
+      <div class="hero-main">
+        <div class="logo">SK COMPUTER</div>
+        <div class="logo-marathi">एस. के. कॉम्प्युटर व डिजिटल सेवा केंद्र</div>
+        <div class="subtitle">आपले सरकार व कॉमन सर्व्हिस सेंटर, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) • जलद, सुरक्षित व पारदर्शक ऑनलाइन सेवा</div>
+        <div class="hero-actions">
+          <a class="hero-btn hero-btn-wa" href="https://wa.me/918888146077" target="_blank" rel="noopener">💬 WhatsApp (8888146077)</a>
+          <a class="hero-btn hero-btn-call" href="tel:+918888146077">📞 थेट कॉल करा</a>
+          <a class="hero-btn hero-btn-light" href="#trackingSection">🔍 काम ट्रॅक करा</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- PUBLIC TRACKING -->
     <section id="trackingSection" class="card no-print">
-      <h3>🔍 कामाची स्थिती तपासा (Public Tracking)</h3>
+      <div class="section-head">
+        <h3>🔍 कामाची स्थिती तपासा (Public Tracking)</h3>
+        <span class="section-pill">🔒 गोपनीयता सुरक्षित</span>
+      </div>
       <div class="track-bar">
         <input id="trackInput" placeholder="Tracking Code टाका (उदा. SK-A1B2-C3D4)" maxlength="40" autocomplete="off" aria-label="Tracking Code">
         <button type="button" id="trackBtn" class="btn-dark">स्थिती तपासा</button>
       </div>
-      <small class="helper-note">गोपनीयतेसाठी येथे फक्त सेवेचे नाव, कामाचा Status आणि पेमेंटची स्थिती दिसते; मोबाईल, ईमेल किंवा कागदपत्रे दाखवली जात नाहीत.</small>
+      <small class="helper-note">येथे फक्त सेवेचे नाव, कामाचा Status आणि पेमेंट स्थिती दिसते; मोबाईल, ईमेल किंवा कागदपत्रे कधीही दाखवली जात नाहीत.</small>
       <p id="trackMsg" class="msg"></p>
       <div id="trackResult" class="track-result-box hidden"></div>
     </section>
@@ -461,38 +938,44 @@
         </div>
         <div class="full" id="passwordField">
           <label for="password">पासवर्ड</label>
-          <input type="password" id="password" placeholder="तुमचा पासवर्ड (किमान ६ अक्षरे)" autocomplete="current-password" maxlength="128">
+          <div class="pw-wrap">
+            <input type="password" id="password" placeholder="तुमचा पासवर्ड (किमान ६ अक्षरे)" autocomplete="current-password" maxlength="128">
+            <button type="button" id="togglePwBtn" class="pw-toggle" aria-label="पासवर्ड पहा किंवा लपवा" title="पासवर्ड पहा">👁️</button>
+          </div>
         </div>
       </div>
       <div class="actions">
-        <button id="loginBtn" style="flex:1">लॉगिन करा</button>
-        <button id="registerBtn" class="btn-green hidden" style="flex:1">नवीन खाते तयार करा</button>
-        <button id="resetBtn" class="btn-gray hidden" style="flex:1">पासवर्ड रीसेट ईमेल पाठवा</button>
+        <button id="loginBtn" style="flex:1">🔐 लॉगिन करा</button>
+        <button id="registerBtn" class="btn-green hidden" style="flex:1">✨ नवीन खाते तयार करा</button>
+        <button id="resetBtn" class="btn-gray hidden" style="flex:1">📧 पासवर्ड रीसेट ईमेल पाठवा</button>
       </div>
       <div class="link"><span id="toggleText">खाते नाही का?</span> <button type="button" id="toggleAuth" class="link-btn">येथे नोंदणी करा</button></div>
       <div class="link" id="forgotBox"><button type="button" id="forgotPassword" class="link-btn">पासवर्ड विसरलात?</button></div>
       <p id="authMsg" class="msg"></p>
     </section>
 
-    <!-- SERVICES -->
+    <!-- INTERACTIVE SERVICES SHOWCASE -->
     <section id="servicesCard" class="card no-print">
-      <h3>आमच्या सेवा व लागणारी कागदपत्रे</h3>
-      <div id="serviceList"></div>
-      <small style="color:var(--gray)">कागदपत्रे योजनेनुसार बदलू शकतात. खात्रीसाठी WhatsApp वर विचारा.</small>
+      <div class="section-head">
+        <h3>✨ आमच्या प्रमुख डिजिटल सेवा व लागणारी कागदपत्रे</h3>
+        <span class="section-pill">११+ शासकीय व ऑनलाइन सेवा</span>
+      </div>
+      <div id="serviceList" class="services-grid"></div>
+      <small class="helper-note" style="margin-top:10px">टीप: कागदपत्रे शासकीय योजनेनुसार बदलू शकतात. खात्रीसाठी WhatsApp वर विचारा.</small>
     </section>
 
-    <!-- CUSTOMER -->
+    <!-- CUSTOMER DASHBOARD -->
     <section id="customerSection" class="hidden no-print">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
-            <h2>ग्राहक डॅशबोर्ड</h2>
-            <div class="user-box">ईमेल: <b id="customerEmail"></b></div>
+            <h2>👋 ग्राहक डॅशबोर्ड</h2>
+            <div class="user-box" style="margin-bottom:0">लॉगिन ईमेल: <b id="customerEmail"></b></div>
           </div>
           <button id="customerLogout" class="btn-red">Logout</button>
         </div>
 
-        <div id="verifyBox" class="verify hidden">
+        <div id="verifyBox" class="verify hidden" style="margin-top:14px">
           तुमचा ईमेल अजून व्हेरिफाय झालेला नाही. ईमेलमधील लिंकवर क्लिक करा (Spam फोल्डरही तपासा), मग खालील बटन दाबा.
           <div class="actions" style="margin-top:8px">
             <button id="verifyCheck" class="btn-green btn-small">मी व्हेरिफाय केले</button>
@@ -500,8 +983,8 @@
           </div>
         </div>
 
-        <div class="customer-card">
-          <h3>माझी माहिती</h3>
+        <div class="customer-card" style="margin-top:16px">
+          <h3>👤 माझी माहिती</h3>
           <div class="form-grid">
             <div>
               <label for="pName">पूर्ण नाव *</label>
@@ -517,11 +1000,11 @@
               <textarea id="pAddress" rows="2" maxlength="300" placeholder="गाव, तालुका, जिल्हा"></textarea>
             </div>
           </div>
-          <button id="saveProfile" class="btn-green">माहिती Save करा</button>
+          <button id="saveProfile" class="btn-green">💾 माहिती Save करा</button>
         </div>
 
-        <div class="customer-card">
-          <h3>नवीन काम नोंदवा</h3>
+        <div class="customer-card" id="newCustomerJobCard">
+          <h3>📝 नवीन काम नोंदवा</h3>
           <div class="form-grid">
             <div class="full">
               <label for="jService">सेवा *</label>
@@ -547,30 +1030,30 @@
               <small class="helper-note">सर्व कागदपत्रे ऐच्छिक आहेत. एका कामासाठी कमाल १० स्पष्ट फोटो किंवा PDF फाइल अपलोड करता येतील.</small>
             </div>
           </div>
-          <button id="addJob" class="btn-green">काम नोंदवा</button>
+          <button id="addJob" class="btn-green">🚀 काम नोंदवा</button>
           <p id="customerMsg" class="msg"></p>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <h3 style="margin:0">माझी कामे</h3>
+        <div class="section-head" style="margin-top:18px">
+          <h3>📂 माझी कामे</h3>
           <button id="refreshMyJobs" class="btn-dark btn-small" style="margin:0">🔄 Refresh</button>
         </div>
-        <div id="myJobs" style="margin-top:12px"></div>
+        <div id="myJobs"></div>
       </div>
     </section>
 
-    <!-- ADMIN -->
+    <!-- ADMIN PANEL -->
     <section id="adminSection" class="hidden no-print">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
-            <h2>SK Computer Admin Panel</h2>
-            <div class="user-box">Admin: <b id="adminEmail"></b></div>
+            <h2>🛡️ SK Computer Admin Panel</h2>
+            <div class="user-box" style="margin-bottom:0">Admin: <b id="adminEmail"></b></div>
           </div>
           <button id="adminLogout" class="btn-red">Logout</button>
         </div>
 
-        <div class="tabs">
+        <div class="tabs" style="margin-top:14px">
           <button type="button" id="tabJobs" class="active">📋 कामे</button>
           <button type="button" id="tabCustomers">👥 ग्राहक यादी</button>
         </div>
@@ -580,6 +1063,13 @@
           <div class="stat">Pending<b id="statPending">0</b></div>
           <div class="stat">Processing<b id="statProcessing">0</b></div>
           <div class="stat">Completed<b id="statCompleted">0</b></div>
+        </div>
+
+        <!-- अचूक आर्थिक हिशोब पट्टी -->
+        <div class="finance-strip">
+          <div class="fin-box">एकूण बिल<b id="finTotal">₹0.00</b></div>
+          <div class="fin-box paid">एकूण जमा रक्कम<b id="finPaid">₹0.00</b></div>
+          <div class="fin-box due">एकूण बाकी रक्कम<b id="finDue">₹0.00</b></div>
         </div>
 
         <div id="jobFilters">
@@ -607,15 +1097,19 @@
           </div>
         </div>
 
-        <div class="actions" style="margin-top:8px">
+        <div class="actions" style="margin-top:10px">
           <button id="newJobBtn" class="btn-green">➕ नवीन जॉब कार्ड</button>
+          <button id="exportCsvBtn" class="btn-teal">📊 Excel / CSV डाउनलोड</button>
           <button id="refreshJobs" class="btn-dark">🔄 Refresh</button>
         </div>
         <p id="adminMsg" class="msg"></p>
       </div>
 
       <div class="card" id="jobsCard">
-        <h3>कामांची यादी</h3>
+        <div class="section-head">
+          <h3>कामांची यादी</h3>
+          <span id="visibleJobsCount" class="section-pill">0 कामे</span>
+        </div>
         <div id="bulkToolbar" class="bulk-toolbar" role="region" aria-label="Bulk status actions">
           <div class="bulk-left">
             <label class="bulk-select-all">
@@ -639,7 +1133,7 @@
       </div>
 
       <div class="card hidden" id="customersCard">
-        <h3>ग्राहक यादी</h3>
+        <h3>👥 ग्राहक यादी</h3>
         <div style="margin-bottom:12px">
           <label for="custSearch">शोधा</label>
           <input id="custSearch" placeholder="नाव / मोबाईल / ईमेल / गाव">
@@ -650,7 +1144,7 @@
 
     <!-- ADMIN EDITOR -->
     <section id="adminEditor" class="card hidden no-print">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
         <h2 id="editTitle" style="margin:0">जॉब कार्ड</h2>
         <span id="eTrackCode" class="track-chip hidden"></span>
       </div>
@@ -712,10 +1206,11 @@
           <button type="button" id="payAdd" class="btn-orange btn-small">➕ पेमेंट जोडा</button>
         </div>
       </div>
-      <div class="actions" style="margin-top:15px">
-        <button id="saveJob" class="btn-green">Save</button>
-        <button id="waBtn" class="btn-green">WhatsApp पाठवा</button>
-        <button id="receiptBtn" class="btn-orange">पावती</button>
+      <div class="actions" style="margin-top:16px">
+        <button id="saveJob" class="btn-green">💾 Save</button>
+        <button id="waBtn" class="btn-green">💬 WhatsApp पाठवा</button>
+        <button id="receiptBtn" class="btn-orange">🧾 पावती</button>
+        <button id="deleteJobBtn" class="btn-red hidden">🗑️ काम हटवा</button>
         <button id="closeEditor" class="btn-gray">Close</button>
       </div>
       <p id="editorMsg" class="msg"></p>
@@ -725,7 +1220,7 @@
     <section id="receiptPrint" class="card hidden">
       <div class="receipt" id="receiptBox">
         <div class="receipt-header">
-          <h2 style="margin-bottom:4px">SK COMPUTER</h2>
+          <h2 style="margin-bottom:4px;font-family:'Yatra One','Noto Sans Devanagari',serif">SK COMPUTER</h2>
           <div>आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी)</div>
           <div>संचालक: संतोष खेडकर | मो: 8888146077</div>
           <div style="margin-top:6px"><b>पेमेंट पावती</b></div>
@@ -747,23 +1242,27 @@
         </div>
         <div id="rQrBox" class="qr-container hidden">
           <div id="rQr"></div>
-          <small style="margin-top:5px">शिल्लक रक्कम भरण्यासाठी कोड स्कॅन करा (UPI: santoshkhedkar@ybl)</small>
+          <small style="margin-top:6px">शिल्लक रक्कम भरण्यासाठी कोड स्कॅन करा (UPI: santoshkhedkar@ybl)</small>
+          <a id="rUpiBtn" class="upi-pay-link no-print hidden" href="#">📲 थेट UPI अ‍ॅपने पेमेंट करा</a>
         </div>
         <div class="sign"><span>ग्राहकाची सही</span><span>SK Computer (सही / शिक्का)</span></div>
         <div class="center" style="margin-top:12px">धन्यवाद!</div>
       </div>
       <div class="actions no-print" style="margin-top:15px;justify-content:center">
-        <button id="printA4" class="btn-dark">A4 प्रिंट</button>
-        <button id="printSmall" class="btn-dark">छोटी पावती प्रिंट</button>
+        <button id="printA4" class="btn-dark">🖨️ A4 प्रिंट</button>
+        <button id="printSmall" class="btn-dark">🧾 छोटी पावती प्रिंट</button>
         <button id="closeReceipt" class="btn-gray">Close</button>
       </div>
     </section>
 
     <!-- ABOUT & CONTACT INFO -->
     <section id="aboutCard" class="card no-print">
-      <h3>SK Computer बद्दल माहिती</h3>
-      <p style="margin-top:0;line-height:1.65;color:#374151">
-        <strong>SK Computer</strong> हे एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) येथील अधिकृत आपले सरकार सेवा केंद्र, कॉमन सर्व्हिस सेंटर (CSC) व डिजिटल नागरिक पोर्टल आहे. नागरिकांना सर्व शासकीय दाखले, पॅन कार्ड, ७/१२ उतारे आणि ऑनलाइन अर्जांची सुविधा पारदर्शकपणे देणे हे आमचे ध्येय आहे.
+      <div class="section-head">
+        <h3>🏢 SK Computer बद्दल माहिती</h3>
+        <span class="section-pill">⏰ सकाळी ९:३० ते संध्याकाळी ७:३०</span>
+      </div>
+      <p style="margin-top:0;line-height:1.7;color:var(--gray)">
+        <strong style="color:var(--text)">SK Computer</strong> हे एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) येथील अधिकृत आपले सरकार सेवा केंद्र, कॉमन सर्व्हिस सेंटर (CSC) व डिजिटल नागरिक पोर्टल आहे. नागरिकांना सर्व शासकीय दाखले, पॅन कार्ड, ७/१२ उतारे आणि ऑनलाइन अर्जांची सुविधा पारदर्शकपणे व वेळेवर देणे हे आमचे ध्येय आहे.
       </p>
       <div class="contact-box">
         <strong>केंद्राचे नाव:</strong> SK Computer (SK Centre)<br>
@@ -776,13 +1275,19 @@
 
     <!-- FOOTER -->
     <footer class="site-footer no-print">
+      <div style="font-family:'Yatra One','Noto Sans Devanagari',serif;font-size:18px;color:#fff;margin-bottom:4px">SK COMPUTER • एकनाथवाडी</div>
       <div>&copy; 2026 SK Computer. सर्व हक्क राखीव.</div>
-      <div style="margin-top:6px">
+      <div style="margin-top:8px">
         <a href="index.html">Home</a> |
-        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="privacy-policy.html">Privacy Policy</a> |
+        <a href="https://wa.me/918888146077" target="_blank" rel="noopener">WhatsApp मदत</a>
       </div>
     </footer>
   </div>
+
+  <!-- FLOATING WHATSAPP BUTTON & TOAST -->
+  <a class="fab-wa no-print" href="https://wa.me/918888146077" target="_blank" rel="noopener" aria-label="WhatsApp वर मदत मिळवा">💬 मदत हवी आहे?</a>
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
@@ -802,6 +1307,7 @@
       getDoc,
       setDoc,
       updateDoc,
+      deleteDoc,
       addDoc,
       collection,
       getDocs,
@@ -816,6 +1322,35 @@
       getDownloadURL
     } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js";
     import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-analytics.js";
+
+    // ---------- Theme Switcher (लगेच लागू होणारी रंग थीम) ----------
+    const THEME_KEY = "skPortalTheme";
+    const THEME_COLORS = { blue: "#1769e0", saffron: "#ea580c", emerald: "#059669", dark: "#0f172a" };
+    function applyTheme(theme) {
+      const valid = THEME_COLORS[theme] ? theme : "blue";
+      document.body.dataset.theme = valid;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", THEME_COLORS[valid]);
+      document.querySelectorAll(".theme-dot").forEach(b => {
+        b.classList.toggle("active", b.dataset.themeSet === valid);
+      });
+      try { localStorage.setItem(THEME_KEY, valid); } catch (e) {}
+    }
+    try { applyTheme(localStorage.getItem(THEME_KEY) || "blue"); } catch (e) { applyTheme("blue"); }
+    document.querySelectorAll(".theme-dot").forEach(btn => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.themeSet));
+    });
+
+    // ---------- Toast Helper ----------
+    let toastTimer = null;
+    function showToast(text, type = "info") {
+      const el = document.getElementById("toast");
+      if (!el || !text) return;
+      el.textContent = text;
+      el.className = `toast no-print ${type} show`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
 
     // ---------- Bulk selection helpers ----------
     function toggleJobSelection(set, id, checked) {
@@ -867,19 +1402,19 @@
     const INDIAN_PHONE_RE = /^[6-9][0-9]{9}$/;
     const TRACK_RATE_LIMIT = { max: 10, windowMs: 60 * 1000, hits: [] };
 
-    // [सेवा, लागणारी कागदपत्रे (माहितीसाठी), सुरुवातीचे अपलोड स्लॉट्स]
+    // [सेवा, लागणारी कागदपत्रे, सुरुवातीचे अपलोड स्लॉट्स, आयकॉन]
     const SERVICES = [
-      ["पॅन कार्ड", "आधार कार्ड, फोटो, सही", ["आधार कार्ड", "फोटो", "सही"]],
-      ["आधार दुरुस्ती / अपडेट", "आधार कार्ड, पुरावा कागदपत्र", ["आधार कार्ड", "पुरावा कागदपत्र"]],
-      ["मतदार कार्ड", "आधार कार्ड, फोटो, वयाचा/पत्त्याचा पुरावा", ["आधार कार्ड", "फोटो", "वयाचा/पत्त्याचा पुरावा"]],
-      ["ड्रायव्हिंग लायसन्स", "आधार कार्ड, फोटो, पत्त्याचा पुरावा", ["आधार कार्ड", "फोटो", "पत्त्याचा पुरावा"]],
-      ["उत्पन्न दाखला", "आधार कार्ड, रेशन कार्ड, उत्पन्नाचा पुरावा", ["आधार कार्ड", "रेशन कार्ड", "उत्पन्नाचा पुरावा"]],
-      ["जात प्रमाणपत्र", "आधार कार्ड, शाळा सोडल्याचा दाखला, वडिलांचे कागदपत्र", ["आधार कार्ड", "शाळा सोडल्याचा दाखला", "वडिलांचे कागदपत्र"]],
-      ["७/१२ / ८अ उतारा", "गट/सर्व्हे नंबर माहिती", ["जुना ७/१२ किंवा संबंधित कागदपत्र"]],
-      ["रेशन कार्ड", "आधार कार्ड सर्व सदस्यांचे, फोटो", ["आधार कार्ड (सर्व सदस्य)", "फोटो"]],
-      ["ऑनलाइन फॉर्म / अर्ज", "संबंधित कागदपत्रे, आधार, मोबाईल नंबर", ["आधार कार्ड", "संबंधित कागदपत्र १", "संबंधित कागदपत्र २"]],
-      ["झेरॉक्स / प्रिंट / स्कॅन", "मूळ कागदपत्र", ["कागदपत्र"]],
-      ["इतर", "कामाची माहिती लिहा", ["कागदपत्र १", "कागदपत्र २"]]
+      ["पॅन कार्ड", "आधार कार्ड, फोटो, सही", ["आधार कार्ड", "फोटो", "सही"], "💳"],
+      ["आधार दुरुस्ती / अपडेट", "आधार कार्ड, पुरावा कागदपत्र", ["आधार कार्ड", "पुरावा कागदपत्र"], "🆔"],
+      ["मतदार कार्ड", "आधार कार्ड, फोटो, वयाचा/पत्त्याचा पुरावा", ["आधार कार्ड", "फोटो", "वयाचा/पत्त्याचा पुरावा"], "🗳️"],
+      ["ड्रायव्हिंग लायसन्स", "आधार कार्ड, फोटो, पत्त्याचा पुरावा", ["आधार कार्ड", "फोटो", "पत्त्याचा पुरावा"], "🚗"],
+      ["उत्पन्न दाखला", "आधार कार्ड, रेशन कार्ड, उत्पन्नाचा पुरावा", ["आधार कार्ड", "रेशन कार्ड", "उत्पन्नाचा पुरावा"], "📜"],
+      ["जात प्रमाणपत्र", "आधार कार्ड, शाळा सोडल्याचा दाखला, वडिलांचे कागदपत्र", ["आधार कार्ड", "शाळा सोडल्याचा दाखला", "वडिलांचे कागदपत्र"], "🏛️"],
+      ["७/१२ / ८अ उतारा", "गट/सर्व्हे नंबर माहिती", ["जुना ७/१२ किंवा संबंधित कागदपत्र"], "🌾"],
+      ["रेशन कार्ड", "आधार कार्ड सर्व सदस्यांचे, फोटो", ["आधार कार्ड (सर्व सदस्य)", "फोटो"], "🍚"],
+      ["ऑनलाइन फॉर्म / अर्ज", "संबंधित कागदपत्रे, आधार, मोबाईल नंबर", ["आधार कार्ड", "संबंधित कागदपत्र १", "संबंधित कागदपत्र २"], "💻"],
+      ["झेरॉक्स / प्रिंट / स्कॅन", "मूळ कागदपत्र", ["कागदपत्र"], "🖨️"],
+      ["इतर", "कामाची माहिती लिहा", ["कागदपत्र १", "कागदपत्र २"], "📁"]
     ];
     const VALID_SERVICE_SET = new Set(SERVICES.map(s => s[0]));
 
@@ -914,7 +1449,8 @@
     const $ = id => document.getElementById(id);
     let registerMode = false, resetMode = false, isAdmin = false,
         allJobs = [], allCustomers = [], sel = null, editPays = [], authRun = 0,
-        selectedJobIds = new Set(), visibleAdminJobIds = [], adminTab = "jobs", extraSlotCounter = 0;
+        selectedJobIds = new Set(), visibleAdminJobIds = [], visibleAdminJobsList = [],
+        adminTab = "jobs", extraSlotCounter = 0;
 
     // ---------- अचूक पैशांची गणना (Integer Paise) ----------
     function toPaise(v) {
@@ -951,11 +1487,12 @@
       }
     }
 
-    function message(el, text, type = "info") {
+    function message(el, text, type = "info", toast = false) {
       if (el) {
         el.textContent = text;
         el.className = "msg " + type;
       }
+      if (toast && text) showToast(text, type);
     }
 
     async function withLoading(btn, loadingText, fn) {
@@ -971,10 +1508,10 @@
       }
     }
 
-    // ---------- Role Guards (Admin आणि Customer अधिकार वेगळे ठेवणे) ----------
+    // ---------- Role Guards ----------
     function requireAdmin(msgEl = $("adminMsg")) {
       if (!auth.currentUser || !isAdmin) {
-        message(msgEl, "हा विभाग फक्त अधिकृत Admin साठी आहे.", "error");
+        message(msgEl, "हा विभाग फक्त अधिकृत Admin साठी आहे.", "error", true);
         return false;
       }
       return true;
@@ -982,21 +1519,21 @@
 
     function requireVerifiedCustomer(msgEl = $("customerMsg")) {
       if (!auth.currentUser) {
-        message(msgEl, "कृपया पुन्हा लॉगिन करा.", "error");
+        message(msgEl, "कृपया पुन्हा लॉगिन करा.", "error", true);
         return false;
       }
       if (isAdmin) {
-        message(msgEl, "Admin खात्यावरून ग्राहक फॉर्म वापरता येत नाही.", "error");
+        message(msgEl, "Admin खात्यावरून ग्राहक फॉर्म वापरता येत नाही.", "error", true);
         return false;
       }
       if (!auth.currentUser.emailVerified) {
-        message(msgEl, "प्रथम ईमेल व्हेरिफाय करा.", "error");
+        message(msgEl, "प्रथम ईमेल व्हेरिफाय करा.", "error", true);
         return false;
       }
       return true;
     }
 
-    // ---------- Phone Validation (10 अंकी भारतीय मोबाईल नंबर) ----------
+    // ---------- Phone Validation ----------
     function normalizePhone(raw) {
       let v = String(raw || "").replace(/\D/g, "");
       if (v.length === 12 && v.startsWith("91")) v = v.slice(2);
@@ -1042,22 +1579,17 @@
       return updateHint;
     }
 
-    // ---------- Documents Validation (प्रकार, आकार व कमाल १० मर्यादा) ----------
+    // ---------- Documents Validation ----------
     function validateUploadFile(file) {
       if (!file) return null;
-      if (file.size <= 0) {
-        return "निवडलेली फाइल रिकामी आहे.";
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        return "फाइल ५ MB पेक्षा कमी असावी.";
-      }
+      if (file.size <= 0) return "निवडलेली फाइल रिकामी आहे.";
+      if (file.size > MAX_FILE_BYTES) return "फाइल ५ MB पेक्षा कमी असावी.";
       if (!ALLOWED_MIME_TYPES.includes(file.type) || !ALLOWED_EXTENSIONS.test(file.name)) {
         return "फक्त JPG, PNG, WEBP फोटो किंवा PDF फाइल चालेल.";
       }
       return null;
     }
 
-    // storage.rules मधील regex शी १००% जुळणारे सुरक्षित फाइलनाव तयार करणे
     function makeSafeStorageFileName(originalName, stamp, idx) {
       const extMatch = String(originalName || "").match(/\.(jpe?g|png|webp|pdf)$/i);
       const ext = extMatch ? extMatch[0].toLowerCase() : ".jpg";
@@ -1091,15 +1623,11 @@
       const overpaidP = Math.max(paidP - totalP, 0);
       const ps = totalP > 0 && paidP >= totalP ? "Paid" : paidP > 0 ? "Partial" : "Unpaid";
       return {
-        totalP,
-        paidP,
-        balP,
-        overpaidP,
+        totalP, paidP, balP, overpaidP,
         total: fromPaise(totalP),
         paid: fromPaise(paidP),
         bal: fromPaise(balP),
-        pays,
-        ps
+        pays, ps
       };
     }
 
@@ -1141,7 +1669,7 @@
       };
     }
 
-    // ---------- Public Tracking Helpers (वैयक्तिक माहिती सुरक्षित ठेवणे) ----------
+    // ---------- Public Tracking Helpers ----------
     function generateTrackingCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       const bytes = new Uint8Array(8);
@@ -1191,6 +1719,21 @@
       }
     }
 
+    function statusStepperHtml(status) {
+      const st = ALLOWED_STATUSES.includes(status) ? status : "Pending";
+      if (st === "Cancelled") {
+        return `<div class="stepper"><div class="step-item cancelled">✕ हे काम रद्द केले आहे (Cancelled)</div></div>`;
+      }
+      const s1 = st === "Pending" ? "active" : "done";
+      const s2 = st === "Processing" ? "active" : st === "Completed" ? "done" : "";
+      const s3 = st === "Completed" ? "done" : "";
+      return `<div class="stepper" aria-label="कामाची प्रगती">
+        <div class="step-item ${s1}">१. नोंदणीकृत</div>
+        <div class="step-item ${s2}">२. प्रक्रिया सुरू</div>
+        <div class="step-item ${s3}">३. पूर्ण</div>
+      </div>`;
+    }
+
     function trackingChipHtml(j) {
       const code = j.trackingCode || j.id || "";
       if (!code) return "";
@@ -1212,11 +1755,7 @@
     }
 
     function paymentBadge(s) {
-      const m = {
-        Unpaid: "status-cancelled",
-        Partial: "status-pending",
-        Paid: "status-completed"
-      };
+      const m = { Unpaid: "status-cancelled", Partial: "status-pending", Paid: "status-completed" };
       return `<span class="status-badge ${m[s] || "status-cancelled"}">${esc(s)}</span>`;
     }
 
@@ -1235,14 +1774,19 @@
       })[c] || "काहीतरी त्रुटी आली. पुन्हा प्रयत्न करा.";
     }
 
-    function renderQr(id, amount, note = "SK Computer Payment", size = 125) {
+    function buildUpiUrl(amount, note = "SK Computer Payment") {
+      const amtP = toPaise(amount);
+      if (amtP <= 0) return "";
+      const tn = String(note).replace(/[^\x20-\x7E]/g, "").trim() || "SK Computer Payment";
+      return `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${fromPaise(amtP).toFixed(2)}&cu=INR&tn=${encodeURIComponent(tn)}`;
+    }
+
+    function renderQr(id, amount, note = "SK Computer Payment", size = 128) {
       const t = $(id);
       if (!t) return;
       t.innerHTML = "";
-      const amtP = toPaise(amount);
-      if (amtP <= 0 || typeof QRCode === "undefined") return;
-      const tn = String(note).replace(/[^\x20-\x7E]/g, "").trim() || "SK Computer Payment";
-      const url = `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${fromPaise(amtP).toFixed(2)}&cu=INR&tn=${encodeURIComponent(tn)}`;
+      const url = buildUpiUrl(amount, note);
+      if (!url || typeof QRCode === "undefined") return;
       try {
         new QRCode(t, { text: url, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
       } catch (e) {
@@ -1275,7 +1819,7 @@
       ).join("")}</div>`;
     }
 
-    // ---------- Copy Tracking Code (Delegated) ----------
+    // ---------- Copy Tracking Code ----------
     document.addEventListener("click", async e => {
       const btn = e.target.closest("button[data-copy-track]");
       if (!btn) return;
@@ -1284,6 +1828,7 @@
         await navigator.clipboard.writeText(code);
         const orig = btn.textContent;
         btn.textContent = "✓ कॉपी झाले";
+        showToast(`Tracking Code (${code}) कॉपी झाले!`, "success");
         setTimeout(() => { btn.textContent = orig; }, 1400);
       } catch (err) {
         prompt("Tracking Code कॉपी करा:", code);
@@ -1329,7 +1874,8 @@
           const st = ALLOWED_STATUSES.includes(d.status) ? d.status : "Pending";
           const ps = ["Unpaid", "Partial", "Paid"].includes(d.paymentStatus) ? d.paymentStatus : "Unpaid";
           $("trackResult").innerHTML = `
-            <div class="track-result-row"><b>Tracking Code</b><span>${esc(d.trackingCode || raw)}</span></div>
+            ${statusStepperHtml(st)}
+            <div class="track-result-row" style="margin-top:8px"><b>Tracking Code</b><span>${esc(d.trackingCode || raw)}</span></div>
             <div class="track-result-row"><b>ग्राहक</b><span>${esc(d.maskedName || "ग्राहक")}</span></div>
             <div class="track-result-row"><b>सेवा</b><span>${esc(d.service || "-")}</span></div>
             <div class="track-result-row"><b>कामाचा Status</b><span>${statusBadge(st)}</span></div>
@@ -1344,10 +1890,38 @@
       });
     });
 
-    // ---------- Static UI ----------
-    $("serviceList").innerHTML = SERVICES.map(([n, d]) =>
-      `<details><summary>${esc(n)}</summary><div style="margin-top:6px">लागणारी कागदपत्रे: ${esc(d)}</div></details>`
+    // ---------- Interactive Services Cards ----------
+    $("serviceList").innerHTML = SERVICES.map(([n, d, , icon]) =>
+      `<div class="svc-card">
+        <div>
+          <div class="svc-top">
+            <div class="svc-icon">${icon}</div>
+            <div class="svc-name">${esc(n)}</div>
+          </div>
+          <div class="svc-docs" style="margin-top:8px"><b>कागदपत्रे:</b> ${esc(d)}</div>
+        </div>
+        <button type="button" class="btn-outline svc-apply-btn" data-quick-service="${esc(n)}">📝 यासाठी अर्ज करा</button>
+      </div>`
     ).join("");
+
+    $("serviceList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-quick-service]");
+      if (!btn) return;
+      const svcName = btn.dataset.quickService;
+      if (VALID_SERVICE_SET.has(svcName)) {
+        $("jService").value = svcName;
+        renderDocSlots();
+      }
+      if (auth.currentUser && !isAdmin) {
+        $("newCustomerJobCard").scrollIntoView({ behavior: "smooth" });
+        $("jDetails").focus();
+        showToast(`"${svcName}" सेवा निवडली आहे.`, "info");
+      } else {
+        $("authSection").scrollIntoView({ behavior: "smooth" });
+        $("email").focus();
+        showToast(`"${svcName}" अर्जासाठी प्रथम लॉगिन किंवा नोंदणी करा.`, "info");
+      }
+    });
 
     const svcOptions = SERVICES.map(([n]) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
     $("jService").innerHTML = svcOptions;
@@ -1357,7 +1931,15 @@
     const refreshPPhoneHint = bindPhoneInput($("pPhone"), $("pPhoneHint"), true);
     const refreshEPhoneHint = bindPhoneInput($("ePhone"), $("ePhoneHint"), false);
 
-    // ---------- सेवेनुसार व कमाल १० कागदपत्र अपलोड स्लॉट्स ----------
+    // ---------- Password Show/Hide ----------
+    $("togglePwBtn").addEventListener("click", () => {
+      const pw = $("password");
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      $("togglePwBtn").textContent = show ? "🙈" : "👁️";
+    });
+
+    // ---------- Document Upload Slots (Max 10) ----------
     function updateDocSlotCounter() {
       const inputs = [...$("jDocSlots").querySelectorAll("input[type=file]")];
       const selectedCount = inputs.filter(i => i.files && i.files[0]).length;
@@ -1393,7 +1975,7 @@
     $("addDocSlotBtn").addEventListener("click", () => {
       const currentCount = $("jDocSlots").querySelectorAll("input[type=file]").length;
       if (currentCount >= MAX_DOCS_PER_JOB) {
-        message($("customerMsg"), `कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच अपलोड करता येतात.`, "error");
+        message($("customerMsg"), `कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच अपलोड करता येतात.`, "error", true);
         return;
       }
       extraSlotCounter++;
@@ -1425,7 +2007,7 @@
       }
       const err = validateUploadFile(file);
       if (err) {
-        message($("customerMsg"), `${input.dataset.docLabel}: ${err}`, "error");
+        message($("customerMsg"), `${input.dataset.docLabel}: ${err}`, "error", true);
         input.value = "";
         if (metaEl) metaEl.textContent = "";
         updateDocSlotCounter();
@@ -1433,7 +2015,7 @@
       }
       const selectedInputs = [...$("jDocSlots").querySelectorAll("input[type=file]")].filter(i => i.files && i.files[0]);
       if (selectedInputs.length > MAX_DOCS_PER_JOB) {
-        message($("customerMsg"), `कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच निवडता येतील.`, "error");
+        message($("customerMsg"), `कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच निवडता येतील.`, "error", true);
         input.value = "";
         if (metaEl) metaEl.textContent = "";
         updateDocSlotCounter();
@@ -1450,7 +2032,7 @@
       registerMode = reg;
       resetMode = false;
       if (!keepMsg) message($("authMsg"), "");
-      $("authTitle").textContent = registerMode ? "नवीन ग्राहक नोंदणी" : "ग्राहक लॉगिन";
+      $("authTitle").textContent = registerMode ? "✨ नवीन ग्राहक नोंदणी" : "🔐 ग्राहक लॉगिन";
       $("passwordField").classList.remove("hidden");
       $("loginBtn").classList.toggle("hidden", registerMode);
       $("registerBtn").classList.toggle("hidden", !registerMode);
@@ -1465,7 +2047,7 @@
       resetMode = true;
       registerMode = false;
       message($("authMsg"), "नोंदणीकृत ईमेल टाकून रीसेट बटनावर क्लिक करा.", "info");
-      $("authTitle").textContent = "पासवर्ड रीसेट करा";
+      $("authTitle").textContent = "🔑 पासवर्ड रीसेट करा";
       $("passwordField").classList.add("hidden");
       $("loginBtn").classList.add("hidden");
       $("registerBtn").classList.add("hidden");
@@ -1502,13 +2084,14 @@
         try {
           const r = await createUserWithEmailAndPassword(auth, email, pw);
           try { await sendEmailVerification(r.user); } catch (e) { console.warn(e); }
+          showToast("खाते तयार झाले! कृपया ईमेल व्हेरिफाय करा.", "success");
         } catch (err) {
           message($("authMsg"), firebaseError(err.code), "error");
         }
       });
     });
 
-    // ---------- Login cooldown: ५ चुकीचे प्रयत्न → १५ मिनिटे लॉक ----------
+    // ---------- Login Cooldown ----------
     const LOGIN_MAX_FAILS = 5, LOGIN_LOCK_MS = 15 * 60 * 1000, LOGIN_KEY = "skLoginGuard";
     const WRONG_CRED_CODES = ["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"];
     function loginGuardRead() {
@@ -1540,6 +2123,7 @@
         try {
           await signInWithEmailAndPassword(auth, email, pw);
           loginGuardWrite({ fails: 0, lockUntil: 0 });
+          showToast("लॉगिन यशस्वी झाले!", "success");
         } catch (err) {
           if (WRONG_CRED_CODES.includes(err.code)) {
             const g = loginGuardRead();
@@ -1564,7 +2148,7 @@
       withLoading($("resetBtn"), "पाठवत आहे...", async () => {
         try {
           await sendPasswordResetEmail(auth, email);
-          message($("authMsg"), "पासवर्ड रीसेट लिंक तुमच्या ईमेलवर पाठवली आहे (Spam फोल्डरही तपासा).", "success");
+          message($("authMsg"), "पासवर्ड रीसेट लिंक तुमच्या ईमेलवर पाठवली आहे (Spam फोल्डरही तपासा).", "success", true);
         } catch (err) {
           message($("authMsg"), firebaseError(err.code), "error");
         }
@@ -1587,11 +2171,14 @@
       adminTab = "jobs";
       selectedJobIds = new Set();
       visibleAdminJobIds = [];
+      visibleAdminJobsList = [];
       updateBulkToolbar([]);
       applyAdminTab();
       ["pName", "pPhone", "pAddress", "jDetails", "jRemarks", "password", "adminSearch", "custSearch"].forEach(i => {
         if ($(i)) $(i).value = "";
       });
+      if ($("password")) $("password").type = "password";
+      if ($("togglePwBtn")) $("togglePwBtn").textContent = "👁️";
       if ($("statusFilter")) $("statusFilter").value = "all";
       if ($("serviceFilter")) $("serviceFilter").value = "all";
       if (refreshPPhoneHint) refreshPPhoneHint();
@@ -1643,13 +2230,13 @@
       }
     });
 
-    // ---------- Customer ----------
+    // ---------- Customer Actions ----------
     $("verifyResend").addEventListener("click", () => {
       if (!auth.currentUser || isAdmin) return;
       withLoading($("verifyResend"), "पाठवत आहे...", async () => {
         try {
           await sendEmailVerification(auth.currentUser);
-          message($("customerMsg"), "व्हेरिफिकेशन ईमेल पाठवला.", "success");
+          message($("customerMsg"), "व्हेरिफिकेशन ईमेल पाठवला.", "success", true);
         } catch (e) {
           message($("customerMsg"), firebaseError(e.code), "error");
         }
@@ -1668,7 +2255,7 @@
         }
         if (auth.currentUser.emailVerified) {
           $("verifyBox").classList.add("hidden");
-          message($("customerMsg"), "ईमेल व्हेरिफाय झाला!", "success");
+          message($("customerMsg"), "ईमेल व्हेरिफाय झाला!", "success", true);
           await loadJobs();
         } else {
           message($("customerMsg"), "अजून व्हेरिफाय झालेला नाही. ईमेलमधील लिंकवर क्लिक करा.", "error");
@@ -1695,17 +2282,17 @@
       const address = $("pAddress").value.trim();
 
       if (name.length < 2 || name.length > 100) {
-        message($("customerMsg"), "कृपया वैध पूर्ण नाव टाका (किमान २ अक्षरे).", "error");
+        message($("customerMsg"), "कृपया वैध पूर्ण नाव टाका (किमान २ अक्षरे).", "error", true);
         $("pName").focus();
         return null;
       }
       if (!isValidIndianPhone(phone)) {
-        message($("customerMsg"), "कृपया 6, 7, 8 किंवा 9 ने सुरू होणारा अचूक १० अंकी मोबाईल नंबर टाका.", "error");
+        message($("customerMsg"), "कृपया 6, 7, 8 किंवा 9 ने सुरू होणारा अचूक १० अंकी मोबाईल नंबर टाका.", "error", true);
         $("pPhone").focus();
         return null;
       }
       if (address.length > 300) {
-        message($("customerMsg"), "पत्ता ३०० अक्षरांपेक्षा कमी असावा.", "error");
+        message($("customerMsg"), "पत्ता ३०० अक्षरांपेक्षा कमी असावा.", "error", true);
         $("pAddress").focus();
         return null;
       }
@@ -1729,14 +2316,13 @@
       withLoading($("saveProfile"), "सेव्ह होत आहे...", async () => {
         try {
           await saveProfileDoc(p);
-          message($("customerMsg"), "माहिती सेव्ह झाली!", "success");
+          message($("customerMsg"), "माहिती यशस्वीरित्या सेव्ह झाली!", "success", true);
         } catch (e) {
-          message($("customerMsg"), firebaseError(e.code), "error");
+          message($("customerMsg"), firebaseError(e.code), "error", true);
         }
       });
     });
 
-    // Customer Job Validation + Documents Validation (कमाल १०)
     $("addJob").addEventListener("click", () => {
       const p = profileData();
       if (!p) return;
@@ -1747,20 +2333,20 @@
       const customerRemarks = $("jRemarks").value.trim();
 
       if (!VALID_SERVICE_SET.has(service)) {
-        message($("customerMsg"), "कृपया यादीतून योग्य सेवा निवडा.", "error");
+        message($("customerMsg"), "कृपया यादीतून योग्य सेवा निवडा.", "error", true);
         return;
       }
       if (details.length < 5) {
-        message($("customerMsg"), "कृपया कामाचे स्पष्ट तपशील लिहा (किमान ५ अक्षरे आवश्यक).", "error");
+        message($("customerMsg"), "कृपया कामाचे स्पष्ट तपशील लिहा (किमान ५ अक्षरे आवश्यक).", "error", true);
         $("jDetails").focus();
         return;
       }
       if (details.length > 1000) {
-        message($("customerMsg"), "कामाचे तपशील १००० अक्षरांपेक्षा कमी असावेत.", "error");
+        message($("customerMsg"), "कामाचे तपशील १००० अक्षरांपेक्षा कमी असावेत.", "error", true);
         return;
       }
       if (customerRemarks.length > 500) {
-        message($("customerMsg"), "ग्राहक सूचना ५०० अक्षरांपेक्षा कमी असाव्यात.", "error");
+        message($("customerMsg"), "ग्राहक सूचना ५०० अक्षरांपेक्षा कमी असाव्यात.", "error", true);
         return;
       }
 
@@ -1771,12 +2357,12 @@
         if (!f) continue;
         const err = validateUploadFile(f);
         if (err) {
-          message($("customerMsg"), `${input.dataset.docLabel}: ${err}`, "error");
+          message($("customerMsg"), `${input.dataset.docLabel}: ${err}`, "error", true);
           return;
         }
         const sig = `${f.name}_${f.size}_${f.lastModified}`;
         if (seenFiles.has(sig)) {
-          message($("customerMsg"), `"${f.name}" ही फाइल एकापेक्षा जास्त वेळा निवडली आहे.`, "error");
+          message($("customerMsg"), `"${f.name}" ही फाइल एकापेक्षा जास्त वेळा निवडली आहे.`, "error", true);
           return;
         }
         seenFiles.add(sig);
@@ -1784,7 +2370,7 @@
       }
 
       if (picked.length > MAX_DOCS_PER_JOB) {
-        message($("customerMsg"), `एका कामासाठी कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच अपलोड करता येतात.`, "error");
+        message($("customerMsg"), `एका कामासाठी कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच अपलोड करता येतात.`, "error", true);
         return;
       }
 
@@ -1832,9 +2418,9 @@
           $("jRemarks").value = "";
           renderDocSlots();
           await loadJobs();
-          message($("customerMsg"), `काम यशस्वीरित्या नोंदवले गेले! Tracking Code: ${trackingCode}`, "success");
+          message($("customerMsg"), `काम यशस्वीरित्या नोंदवले गेले! Tracking Code: ${trackingCode}`, "success", true);
         } catch (e) {
-          message($("customerMsg"), "त्रुटी: " + firebaseError(e.code), "error");
+          message($("customerMsg"), "त्रुटी: " + firebaseError(e.code), "error", true);
         }
       });
     });
@@ -1844,7 +2430,7 @@
       withLoading($("refreshMyJobs"), "लोड होत आहे...", loadJobs);
     });
 
-    // ---------- Jobs list ----------
+    // ---------- Load Jobs ----------
     async function loadJobs() {
       const u = auth.currentUser;
       if (!u) return;
@@ -1871,11 +2457,12 @@
 
     function renderMyJobs() {
       if (!allJobs.length) {
-        $("myJobs").innerHTML = `<div class="empty-state">अजून कोणतेही काम नोंदवलेले नाही.</div>`;
+        $("myJobs").innerHTML = `<div class="empty-state">अजून कोणतेही काम नोंदवलेले नाही. वरील फॉर्मवरून नवीन काम नोंदवा.</div>`;
         return;
       }
       $("myJobs").innerHTML = allJobs.map(j => {
         const c = calc(j);
+        const upiUrl = c.bal > 0 ? buildUpiUrl(c.bal, "Payment " + (j.service || "")) : "";
         return `<div class="customer-card">
           <div class="customer-title">
             <div>
@@ -1885,16 +2472,21 @@
             </div>
             <div>${statusBadge(j.status || "Pending")} ${paymentBadge(c.ps)}</div>
           </div>
+          ${statusStepperHtml(j.status)}
           <div style="margin-top:8px"><b>तपशील:</b> ${esc(j.details || "-")}</div>
           ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना:</b> ${esc(j.customerRemarks)}</div>` : ""}
           ${j.adminNotes ? `<div style="margin-top:4px;font-size:13px;color:var(--primary)"><b>केंद्राचा निरोप:</b> ${esc(j.adminNotes)}</div>` : ""}
           ${docLinksHtml(j)}
-          <div class="user-box" style="margin:8px 0;font-size:13px">
+          <div class="user-box" style="margin:10px 0 8px;font-size:13px">
             एकूण: <b>${money(c.total)}</b> | भरलेले: <b>${money(c.paid)}</b> | <b>बाकी: ${money(c.bal)}</b>
           </div>
           <div style="margin-top:6px">${payHtml(c.pays)}</div>
           ${(c.total > 0 || c.pays.length > 0) ? `<div class="actions" style="margin-top:8px"><button type="button" class="btn-orange btn-small" data-cust-receipt="${esc(j.id)}">🧾 पावती पहा</button></div>` : ""}
-          ${c.bal > 0 ? `<div class="qr-container"><b>ऑनलाइन पेमेंटसाठी QR स्कॅन करा</b><div id="qr_${esc(j.id)}" style="margin-top:8px"></div></div>` : ""}
+          ${c.bal > 0 ? `<div class="qr-container">
+            <b>ऑनलाइन पेमेंटसाठी QR स्कॅन करा किंवा खाली क्लिक करा</b>
+            <div id="qr_${esc(j.id)}" style="margin-top:8px"></div>
+            ${upiUrl ? `<a class="upi-pay-link" href="${esc(upiUrl)}">📲 थेट UPI अ‍ॅपने ${money(c.bal)} भरा</a>` : ""}
+          </div>` : ""}
         </div>`;
       }).join("");
       allJobs.forEach(j => {
@@ -1903,7 +2495,6 @@
       });
     }
 
-    // ग्राहक स्वतःच्या कामाची पावती पाहू शकतो
     $("myJobs").addEventListener("click", e => {
       const btn = e.target.closest("button[data-cust-receipt]");
       if (!btn || !auth.currentUser || isAdmin) return;
@@ -1911,12 +2502,23 @@
       if (job) openReceipt(job, true);
     });
 
-    // ---------- Admin ----------
+    // ---------- Admin Stats & Finance ----------
     function updateStats() {
       $("statTotal").textContent = allJobs.length;
       ["Pending", "Processing", "Completed"].forEach(s =>
         $("stat" + s).textContent = allJobs.filter(x => (x.status || "Pending") === s).length
       );
+      let totalP = 0, paidP = 0, dueP = 0;
+      allJobs.forEach(j => {
+        if (j.status === "Cancelled") return;
+        const c = calc(j);
+        totalP += c.totalP;
+        paidP += c.paidP;
+        dueP += c.balP;
+      });
+      $("finTotal").textContent = money(fromPaise(totalP));
+      $("finPaid").textContent = money(fromPaise(paidP));
+      $("finDue").textContent = money(fromPaise(dueP));
     }
 
     function updateBulkToolbar(visibleIds = visibleAdminJobIds) {
@@ -1927,9 +2529,7 @@
         selectAllEl.indeterminate = state.someSelected;
         selectAllEl.disabled = visibleIds.length === 0;
       }
-      if ($("selectedCount")) {
-        $("selectedCount").textContent = `${state.totalSelectedCount} निवडले`;
-      }
+      if ($("selectedCount")) $("selectedCount").textContent = `${state.totalSelectedCount} निवडले`;
       if ($("bulkApplyBtn")) $("bulkApplyBtn").disabled = state.totalSelectedCount === 0;
       if ($("bulkClearBtn")) $("bulkClearBtn").disabled = state.totalSelectedCount === 0;
     }
@@ -1946,7 +2546,9 @@
         (sf === "all" || (j.service || "") === sf)
       );
 
+      visibleAdminJobsList = list;
       visibleAdminJobIds = list.map(j => j.id);
+      if ($("visibleJobsCount")) $("visibleJobsCount").textContent = `${list.length} कामे`;
       updateBulkToolbar(visibleAdminJobIds);
 
       if (!list.length) {
@@ -1978,7 +2580,7 @@
           ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना:</b> ${esc(j.customerRemarks)}</div>` : ""}
           ${j.adminNotes ? `<div style="margin-top:4px;font-size:13px;color:var(--primary)"><b>Admin Notes:</b> ${esc(j.adminNotes)}</div>` : ""}
           ${docLinksHtml(j)}
-          <div style="margin-top:6px">${paymentBadge(c.ps)} एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
+          <div style="margin-top:8px">${paymentBadge(c.ps)} एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
           <div class="actions" style="margin-top:10px">
             <button class="btn-dark btn-small" data-a="manage" data-id="${esc(j.id)}">✏️ Manage</button>
             <button class="btn-green btn-small" data-a="wa" data-id="${esc(j.id)}">💬 WhatsApp</button>
@@ -1987,6 +2589,48 @@
         </div>`;
       }).join("");
     }
+
+    // ---------- Admin Excel/CSV Export (UTF-8 BOM सह मराठी अचूक दिसेल) ----------
+    $("exportCsvBtn").addEventListener("click", () => {
+      if (!requireAdmin()) return;
+      const rows = visibleAdminJobsList.length ? visibleAdminJobsList : allJobs;
+      if (!rows.length) {
+        showToast("डाउनलोड करण्यासाठी कोणतेही काम उपलब्ध नाही.", "error");
+        return;
+      }
+      const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const headers = ["Date", "Tracking Code", "Customer Name", "Mobile", "Email", "Service", "Status", "Payment Status", "Total (INR)", "Paid (INR)", "Balance (INR)", "Details", "Admin Notes"];
+      const lines = [headers.map(csvCell).join(",")];
+      rows.forEach(j => {
+        const c = calc(j);
+        lines.push([
+          fmtDate(j.createdAt),
+          j.trackingCode || j.id || "",
+          j.custName || "",
+          normalizePhone(j.custPhone || ""),
+          j.custEmail || "",
+          j.service || "",
+          j.status || "Pending",
+          c.ps,
+          c.total.toFixed(2),
+          c.paid.toFixed(2),
+          c.bal.toFixed(2),
+          j.details || "",
+          j.adminNotes || ""
+        ].map(csvCell).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `SK_Computer_Jobs_${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${rows.length} कामांची Excel (CSV) फाइल डाउनलोड झाली!`, "success");
+    });
 
     $("refreshJobs").addEventListener("click", () => {
       if (!requireAdmin()) return;
@@ -2021,14 +2665,13 @@
       renderAdminJobs();
     });
 
-    // सुरक्षित Bulk Status Update
     $("bulkApplyBtn").addEventListener("click", () => {
       if (!requireAdmin()) return;
       if (!selectedJobIds.size) return;
 
       const targetStatus = $("bulkStatusSelect").value;
       if (!ALLOWED_STATUSES.includes(targetStatus)) {
-        message($("adminMsg"), "अवैध Status निवडला आहे.", "error");
+        message($("adminMsg"), "अवैध Status निवडला आहे.", "error", true);
         return;
       }
 
@@ -2083,7 +2726,8 @@
         message(
           $("adminMsg"),
           summarizeBulkResult(updatedCount, skippedCount, failedCount, targetStatus),
-          failedCount ? "error" : "success"
+          failedCount ? "error" : "success",
+          true
         );
       }).then(() => updateBulkToolbar(visibleAdminJobIds));
     });
@@ -2104,7 +2748,7 @@
       openEditor({ isNew: true, status: "Pending", payments: [], totalAmount: 0 });
     });
 
-    // ---------- Admin tabs + ग्राहक यादी ----------
+    // ---------- Admin Tabs & Customers ----------
     function applyAdminTab() {
       const jobsTab = adminTab === "jobs";
       $("tabJobs").classList.toggle("active", jobsTab);
@@ -2166,7 +2810,7 @@
     });
     $("custSearch").addEventListener("input", renderCustomers);
 
-    // ---------- Job editor ----------
+    // ---------- Job Editor ----------
     function refreshEditCalc() {
       const c = calc({ totalAmount: $("eTotal").value, payments: editPays });
       const warn = c.overpaidP > 0
@@ -2181,7 +2825,8 @@
     function openEditor(j) {
       if (!requireAdmin()) return;
       sel = j;
-      $("editTitle").textContent = j.isNew ? "नवीन जॉब कार्ड" : "जॉब कार्ड संपादित करा";
+      $("editTitle").textContent = j.isNew ? "➕ नवीन जॉब कार्ड" : "✏️ जॉब कार्ड संपादित करा";
+      $("deleteJobBtn").classList.toggle("hidden", !!j.isNew);
       const code = j.trackingCode || (j.isNew ? "" : j.id);
       if (code) {
         $("eTrackCode").textContent = `Tracking: ${code}`;
@@ -2209,11 +2854,10 @@
 
     $("eTotal").addEventListener("input", refreshEditCalc);
 
-    // Payments Validation (जोडतानाच पडताळणी)
     $("payAdd").addEventListener("click", () => {
       if (!requireAdmin($("editorMsg"))) return;
       if (editPays.length >= MAX_PAYMENTS_PER_JOB) {
-        message($("editorMsg"), `एका कामासाठी कमाल ${MAX_PAYMENTS_PER_JOB} पेमेंट नोंदी चालतील.`, "error");
+        message($("editorMsg"), `एका कामासाठी कमाल ${MAX_PAYMENTS_PER_JOB} पेमेंट नोंदी चालतील.`, "error", true);
         return;
       }
       const rawAmt = Number($("payAmt").value);
@@ -2328,7 +2972,8 @@
               createdAt: serverTimestamp()
             });
             sel = { ...data, id: r.id, ownerUid: "" };
-            $("editTitle").textContent = "जॉब कार्ड संपादित करा";
+            $("editTitle").textContent = "✏️ जॉब कार्ड संपादित करा";
+            $("deleteJobBtn").classList.remove("hidden");
             $("eTrackCode").textContent = `Tracking: ${trackingCode}`;
             $("eTrackCode").classList.remove("hidden");
           } else {
@@ -2336,13 +2981,35 @@
             sel = { ...sel, ...data };
           }
           await syncPublicTracking(trackingCode, sel);
-          message($("editorMsg"), "यशस्वीरित्या Save झाले!", "success");
+          message($("editorMsg"), "यशस्वीरित्या Save झाले!", "success", true);
           await loadJobs();
           if (data.status === "Completed" && !wasCompleted && isValidIndianPhone(data.custPhone) && confirm("काम पूर्ण झाले. ग्राहकाला WhatsApp संदेश पाठवायचा?")) {
             openWA(sel || data);
           }
         } catch (e) {
-          message($("editorMsg"), "Save करताना त्रुटी: " + firebaseError(e.code), "error");
+          message($("editorMsg"), "Save करताना त्रुटी: " + firebaseError(e.code), "error", true);
+        }
+      });
+    });
+
+    // Admin Delete Job (सुरक्षित दुहेरी पुष्टीकरणासह)
+    $("deleteJobBtn").addEventListener("click", () => {
+      if (!requireAdmin($("editorMsg")) || !sel || sel.isNew) return;
+      if (!confirm(`"${sel.custName || "ग्राहक"} — ${sel.service || "काम"}" हे जॉब कार्ड कायमचे हटवायचे आहे का?`)) return;
+      const targetId = sel.id;
+      const targetTrack = sel.trackingCode;
+      withLoading($("deleteJobBtn"), "हटवत आहे...", async () => {
+        try {
+          await deleteDoc(doc(db, "jobs", targetId));
+          if (targetTrack) {
+            try { await deleteDoc(doc(db, "public_tracking", String(targetTrack).toUpperCase())); } catch (e) {}
+          }
+          $("adminEditor").classList.add("hidden");
+          sel = null;
+          await loadJobs();
+          message($("adminMsg"), "जॉब कार्ड यशस्वीरित्या हटवले गेले.", "success", true);
+        } catch (e) {
+          message($("editorMsg"), "हटवताना त्रुटी: " + firebaseError(e.code), "error", true);
         }
       });
     });
@@ -2358,7 +3025,7 @@
       const phone = normalizePhone(j.custPhone || "");
       if (!isValidIndianPhone(phone)) {
         const targetMsg = !$("adminEditor").classList.contains("hidden") ? $("editorMsg") : $("adminMsg");
-        message(targetMsg, "वैध १० अंकी मोबाईल नंबर उपलब्ध नाही.", "error");
+        message(targetMsg, "वैध १० अंकी मोबाईल नंबर उपलब्ध नाही.", "error", true);
         return;
       }
       const c = calc(j), st = ALLOWED_STATUSES.includes(j.status) ? j.status : "Pending";
@@ -2386,7 +3053,7 @@
       });
     });
 
-    // ---------- Receipt (Admin व स्वतःच्या कामासाठी ग्राहक) ----------
+    // ---------- Receipt ----------
     function openReceipt(j, allowOwnCustomer = false) {
       if (!isAdmin) {
         if (!allowOwnCustomer || !auth.currentUser || !j || j.ownerUid !== auth.currentUser.uid) {
@@ -2409,8 +3076,17 @@
       $("rPaid").textContent = money(c.paid);
       $("rBal").textContent = money(c.bal);
       $("rQrBox").classList.toggle("hidden", c.bal <= 0);
-      if (c.bal > 0) renderQr("rQr", c.bal, "Receipt Balance", 140);
-      else $("rQr").innerHTML = "";
+      const upiUrl = c.bal > 0 ? buildUpiUrl(c.bal, "Receipt Balance") : "";
+      if (c.bal > 0) {
+        renderQr("rQr", c.bal, "Receipt Balance", 140);
+        if (upiUrl) {
+          $("rUpiBtn").href = upiUrl;
+          $("rUpiBtn").classList.remove("hidden");
+        }
+      } else {
+        $("rQr").innerHTML = "";
+        $("rUpiBtn").classList.add("hidden");
+      }
       $("receiptBox").classList.remove("small");
       $("receiptPrint").classList.remove("hidden");
       $("receiptPrint").scrollIntoView({ behavior: "smooth" });
@@ -2449,4 +3125,4 @@
     $("closeReceipt").addEventListener("click", () => $("receiptPrint").classList.add("hidden"));
   </script>
 </body>
-  </html>
+</html>
