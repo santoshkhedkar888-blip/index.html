@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=Yatra+One&display=swap" rel="stylesheet">
   <!-- QRCode लायब्ररी: मुख्य CDN + बॅकअप CDN (404 एररशिवाय) -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';"></script>
+  <script id="qrScript" defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';"></script>
   <style>
     * { box-sizing: border-box; }
 
@@ -1781,14 +1781,32 @@
       return `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${fromPaise(amtP).toFixed(2)}&cu=INR&tn=${encodeURIComponent(tn)}`;
     }
 
-    function renderQr(id, amount, note = "SK Computer Payment", size = 128) {
+    // QRCode लायब्ररी लोड होईपर्यंत सुरक्षित प्रतीक्षा (बॅकअप CDN साठी)
+    function ensureQRCode(timeoutMs = 6000) {
+      if (typeof QRCode !== "undefined") return Promise.resolve(true);
+      return new Promise(resolve => {
+        const start = Date.now();
+        const check = () => {
+          if (typeof QRCode !== "undefined") return resolve(true);
+          if (Date.now() - start >= timeoutMs) return resolve(false);
+          setTimeout(check, 150);
+        };
+        check();
+      });
+    }
+
+    async function renderQr(id, amount, note = "SK Computer Payment", size = 128) {
       const t = $(id);
       if (!t) return;
       t.innerHTML = "";
       const url = buildUpiUrl(amount, note);
-      if (!url || typeof QRCode === "undefined") return;
+      if (!url) return;
+      const ready = await ensureQRCode();
+      const target = $(id);
+      if (!ready || !target) return;
+      target.innerHTML = "";
       try {
-        new QRCode(t, { text: url, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
+        new QRCode(target, { text: url, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
       } catch (e) {
         console.warn(e);
       }
@@ -2307,7 +2325,7 @@
         address: p.address,
         email: u.email || "",
         updatedAt: serverTimestamp()
-      });
+      }, { merge: true });
     }
 
     $("saveProfile").addEventListener("click", () => {
@@ -2590,7 +2608,7 @@
       }).join("");
     }
 
-    // ---------- Admin Excel/CSV Export (UTF-8 BOM सह मराठी अचूक दिसेल) ----------
+    // ---------- Admin Excel/CSV Export (UTF-8 BOM + Formula Injection सुरक्षा) ----------
     $("exportCsvBtn").addEventListener("click", () => {
       if (!requireAdmin()) return;
       const rows = visibleAdminJobsList.length ? visibleAdminJobsList : allJobs;
@@ -2598,7 +2616,11 @@
         showToast("डाउनलोड करण्यासाठी कोणतेही काम उपलब्ध नाही.", "error");
         return;
       }
-      const csvCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csvCell = v => {
+        let s = String(v ?? "");
+        if (/^[\t\r\n ]*[=+\-@]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const headers = ["Date", "Tracking Code", "Customer Name", "Mobile", "Email", "Service", "Status", "Payment Status", "Total (INR)", "Paid (INR)", "Balance (INR)", "Details", "Admin Notes"];
       const lines = [headers.map(csvCell).join(",")];
       rows.forEach(j => {
@@ -2783,9 +2805,13 @@
         return;
       }
       $("customerList").innerHTML = list.map(c => {
-        const jobs = allJobs.filter(j => j.ownerUid === c.uid);
-        const balanceP = jobs.reduce((a, j) => a + calc(j).balP, 0);
         const phone = normalizePhone(c.phone || "");
+        // ownerUid किंवा (ऑफलाइन/मॅन्युअल कामांसाठी) १० अंकी मोबाईल नंबरनुसार मॅचिंग
+        const jobs = allJobs.filter(j =>
+          (j.ownerUid && j.ownerUid === c.uid) ||
+          (!j.ownerUid && phone && normalizePhone(j.custPhone || "") === phone)
+        );
+        const balanceP = jobs.reduce((a, j) => j.status === "Cancelled" ? a : a + calc(j).balP, 0);
         const waPhone = isValidIndianPhone(phone) ? "91" + phone : "";
         return `<div class="customer-card">
           <div class="customer-title">
@@ -3125,4 +3151,4 @@
     $("closeReceipt").addEventListener("click", () => $("receiptPrint").classList.add("hidden"));
   </script>
 </body>
-</html>
+            </html>
