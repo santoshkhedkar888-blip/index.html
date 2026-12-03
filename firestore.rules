@@ -2,229 +2,76 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---------- Core Auth & Helper Functions ----------
-    function signedIn() {
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function isAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('active', true) != false;
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
     }
 
-    function verifiedEmail() {
-      return signedIn() && request.auth.token.email_verified == true;
+    // फक्त सक्रिय (active != false) Admin लाच पूर्ण परवानगी
+    function isActiveAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active != false;
     }
 
-    function isValidIndianPhone(phone) {
-      return phone is string && phone.matches('^[6-9][0-9]{9}$');
-    }
-
-    function isValidStatus(st) {
-      return st in ['Pending', 'Processing', 'In Progress', 'Completed', 'Delivered', 'Cancelled'];
-    }
-
-    function isValidPaymentStatus(ps) {
-      return ps in ['Unpaid', 'Partial', 'Paid'];
-    }
-
-    function isValidTrackingCode(code) {
-      return code is string && code.matches('^[A-Z0-9_-]{6,40}$');
-    }
-
-    // ---------- Payments Validation ----------
-    function validAmounts(data) {
-      return data.totalAmount is number
-        && data.paidAmount is number
-        && data.totalAmount >= 0 && data.totalAmount <= 1000000
-        && data.paidAmount >= 0 && data.paidAmount <= data.totalAmount
-        && (!('payments' in data) || (data.payments is list && data.payments.size() <= 50))
-        && (!('paymentStatus' in data) || (
-          (data.totalAmount > 0 && math.abs(data.totalAmount - data.paidAmount) < 0.005 && data.paymentStatus == 'Paid')
-          || (data.paidAmount > 0 && data.paidAmount < data.totalAmount && data.paymentStatus == 'Partial')
-          || (data.paidAmount == 0 && data.paymentStatus == 'Unpaid')
-        ));
-    }
-
-    // ---------- Documents Validation (Max 10 Documents) ----------
-    function isValidStoragePath(p) {
-      return p is string && (
-        p.matches('^jobs/[0-9]{10}/[A-Za-z0-9_.-]{1,160}$')
-        || p.matches('^customer_docs/[A-Za-z0-9_-]{1,128}/[A-Za-z0-9_.-]{1,160}$')
-      );
-    }
-
-    function isValidStorageUrl(u) {
-      return u is string && u.size() <= 1000
-        && u.matches('^https://firebasestorage\\.googleapis\\.com/.*');
-    }
-
-    function validDocument(data) {
-      return (!('documentPath' in data) || data.documentPath == '' || isValidStoragePath(data.documentPath))
-        && (!('documentUrl' in data) || data.documentUrl == '' || isValidStorageUrl(data.documentUrl));
-    }
-
-    // Supports both index.html ({ label, url }) and Admin ({ documentPath, documentUrl }) formats
-    function validDocumentEntry(entry) {
-      return entry is map
-        && entry.keys().hasOnly(['label', 'url', 'documentPath', 'documentUrl'])
-        && (!('label' in entry) || (entry.label is string && entry.label.size() <= 100))
-        && (!('url' in entry) || entry.url == '' || isValidStorageUrl(entry.url))
-        && (!('documentUrl' in entry) || entry.documentUrl == '' || isValidStorageUrl(entry.documentUrl))
-        && (!('documentPath' in entry) || entry.documentPath == '' || isValidStoragePath(entry.documentPath))
-        && (('url' in entry) || ('documentUrl' in entry) || ('documentPath' in entry));
-    }
-
-    // Validate each possible index up to the 10-document limit
-    function validDocuments(data) {
-      return !('documents' in data)
-        || (data.documents is list && data.documents.size() <= 10
-          && (data.documents.size() < 1 || validDocumentEntry(data.documents[0]))
-          && (data.documents.size() < 2 || validDocumentEntry(data.documents[1]))
-          && (data.documents.size() < 3 || validDocumentEntry(data.documents[2]))
-          && (data.documents.size() < 4 || validDocumentEntry(data.documents[3]))
-          && (data.documents.size() < 5 || validDocumentEntry(data.documents[4]))
-          && (data.documents.size() < 6 || validDocumentEntry(data.documents[5]))
-          && (data.documents.size() < 7 || validDocumentEntry(data.documents[6]))
-          && (data.documents.size() < 8 || validDocumentEntry(data.documents[7]))
-          && (data.documents.size() < 9 || validDocumentEntry(data.documents[8]))
-          && (data.documents.size() < 10 || validDocumentEntry(data.documents[9])));
-    }
-
-    // ---------- Customer Job Validation ----------
-    function validCustomerJob(data) {
-      return data.keys().hasAll([
-          'ownerUid', 'custName', 'custPhone', 'custEmail', 'service', 'details',
-          'status', 'totalAmount', 'paidAmount', 'paymentStatus', 'payments',
-          'adminNotes'
-        ])
-        && data.keys().hasOnly([
-          'ownerUid', 'trackingCode', 'custName', 'custPhone', 'custEmail',
-          'service', 'details', 'customerRemarks', 'documentUrl', 'documentPath',
-          'documents', 'status', 'totalAmount', 'paidAmount', 'paymentStatus',
-          'payments', 'adminNotes', 'createdAt', 'updatedAt'
-        ])
-        && data.ownerUid == request.auth.uid
-        && (!('trackingCode' in data) || isValidTrackingCode(data.trackingCode))
-        && data.custName is string && data.custName.size() >= 2 && data.custName.size() <= 100
-        && isValidIndianPhone(data.custPhone)
-        && data.custEmail is string && data.custEmail == request.auth.token.email
-        && data.service is string && data.service.size() > 0 && data.service.size() <= 100
-        && data.details is string && data.details.size() >= 5 && data.details.size() <= 2000
-        && data.status == 'Pending'
-        && data.totalAmount == 0 && data.paidAmount == 0
-        && data.paymentStatus == 'Unpaid'
-        && data.payments is list && data.payments.size() == 0
-        && data.adminNotes == ''
-        && (!('customerRemarks' in data) || (data.customerRemarks is string && data.customerRemarks.size() <= 2000))
-        && (!('createdAt' in data) || data.createdAt is timestamp)
-        && (!('updatedAt' in data) || data.updatedAt is timestamp)
-        && validDocument(data)
-        && validDocuments(data);
-    }
-
-    // ---------- Admin Job & Bulk Status Update Validation ----------
-    function validAdminJob(data) {
-      return (!('custName' in data) || (data.custName is string && data.custName.size() >= 1 && data.custName.size() <= 100))
-        && (!('custPhone' in data) || data.custPhone == '' || isValidIndianPhone(data.custPhone))
-        && (!('status' in data) || isValidStatus(data.status))
-        && (!('trackingCode' in data) || data.trackingCode == '' || isValidTrackingCode(data.trackingCode))
-        && validAmounts(data)
-        && validDocument(data)
-        && validDocuments(data);
-    }
-
-    function validBulkStatusUpdate() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-        && isValidStatus(request.resource.data.status)
-        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
-    }
-
-    // ---------- Public Tracking Validation (Strictly No PII) ----------
-    function validPublicTracking(code, d) {
-      return d.keys().hasOnly(['trackingCode', 'maskedName', 'service', 'status', 'paymentStatus', 'updatedAt'])
-        && isValidTrackingCode(code)
-        && d.trackingCode == code
-        && d.maskedName is string && d.maskedName.size() >= 1 && d.maskedName.size() <= 60
-        && d.service is string && d.service.size() >= 1 && d.service.size() <= 100
-        && isValidStatus(d.status)
-        && isValidPaymentStatus(d.paymentStatus)
-        && (!('updatedAt' in d) || d.updatedAt is timestamp);
-    }
-
-    // ================= COLLECTIONS =================
-
+    // 1. Admins Collection (फक्त स्वतःचे स्टेटस वाचता येईल, बदल फक्त Firebase Console मधून)
     match /admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow get: if isSignedIn() && request.auth.uid == uid;
       allow list, write: if false;
     }
 
+    // 2. Customers Collection (ग्राहक फक्त स्वतःची माहिती वाचू/बदलू शकतो; Admin सर्व पाहू शकतो)
     match /customers/{uid} {
-      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow list: if isAdmin();
-      allow create, update: if isAdmin()
-        || (verifiedEmail() && !isAdmin() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['name', 'phone', 'address', 'email', 'updatedAt'])
-          && request.resource.data.name is string
-          && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 100
-          && isValidIndianPhone(request.resource.data.phone)
-          && request.resource.data.address is string && request.resource.data.address.size() <= 300
-          && request.resource.data.email == request.auth.token.email
-          && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp));
-      allow delete: if isAdmin();
+      allow read: if isActiveAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update: if isVerified() && request.auth.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[6-9][0-9]{9}$');
+      allow delete: if isActiveAdmin();
     }
 
-    match /jobs/{id} {
-      allow get, list: if isAdmin() || (signedIn() && (
-        resource.data.ownerUid == request.auth.uid
-        || (request.auth.token.phone_number is string
-          && resource.data.custPhone is string
-          && isValidIndianPhone(resource.data.custPhone)
-          && request.auth.token.phone_number == '+91' + resource.data.custPhone)
-      ));
+    // 3. Jobs Collection
+    match /jobs/{jobId} {
+      // Admin सर्व कामे पाहू, अपडेट आणि हटवू शकतो
+      allow read, write: if isActiveAdmin();
 
-      allow create: if (isAdmin() && validAdminJob(request.resource.data))
-        || (verifiedEmail() && !isAdmin() && validCustomerJob(request.resource.data));
+      // ग्राहक फक्त स्वतःची कामे पाहू शकतो
+      allow read: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
 
-      allow update: if isAdmin()
-        && (validBulkStatusUpdate() || validAdminJob(request.resource.data));
-
-      allow delete: if isAdmin();
+      // व्हेरिफायड ग्राहक फक्त नवीन Pending काम नोंदवू शकतो (रक्कम व पेमेंट बदलता येणार नाही)
+      allow create: if isVerified()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.totalAmount == 0
+        && request.resource.data.paidAmount == 0
+        && request.resource.data.paymentStatus == 'Unpaid'
+        && request.resource.data.payments is list
+        && request.resource.data.payments.size() == 0
+        && request.resource.data.adminNotes == ''
+        && request.resource.data.documents is list
+        && request.resource.data.documents.size() <= 10;
     }
 
-    match /publicJobs/{trackId} {
-      allow get: if trackId.matches('^[a-f0-9]{32}$');
+    // 4. Public Tracking Collection (फक्त अचूक कोडने 'get' करता येईल, पूर्ण यादी 'list' बंद)
+    match /public_tracking/{trackingCode} {
+      allow get: if true;
       allow list: if false;
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly([
-          'jobNumber', 'title', 'status', 'totalAmount', 'paidAmount', 'balance', 'createdAt', 'updatedAt'
-        ])
-        && isValidStatus(request.resource.data.status)
-        && request.resource.data.totalAmount is number
-        && request.resource.data.paidAmount is number
-        && request.resource.data.balance is number
-        && request.resource.data.totalAmount >= 0 && request.resource.data.totalAmount <= 1000000
-        && request.resource.data.paidAmount >= 0 && request.resource.data.paidAmount <= request.resource.data.totalAmount
-        && math.abs((request.resource.data.totalAmount - request.resource.data.paidAmount) - request.resource.data.balance) < 0.01;
-      allow delete: if isAdmin();
+      allow write: if isActiveAdmin();
+
+      // नवीन काम नोंदवताना ग्राहकाला फक्त पहिल्यांदाच Pending ट्रॅकिंग डॉक्युमेंट तयार करता येईल
+      allow create: if isVerified()
+        && !exists(/databases/$(database)/documents/public_tracking/$(trackingCode))
+        && request.resource.data.trackingCode == trackingCode
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.paymentStatus == 'Unpaid';
     }
 
-    match /public_tracking/{code} {
-      allow get: if isValidTrackingCode(code);
-      allow list: if false;
-      allow create: if validPublicTracking(code, request.resource.data)
-        && (isAdmin() || (verifiedEmail() && !isAdmin()
-          && request.resource.data.status == 'Pending'
-          && request.resource.data.paymentStatus == 'Unpaid'));
-      allow update: if isAdmin() && validPublicTracking(code, request.resource.data);
-      allow delete: if isAdmin();
-    }
-
-    match /counters/{counterId} {
-      allow read, write: if isAdmin();
-    }
-
+    // इतर कोणत्याही कलेक्शनला परवानगी नाही
     match /{document=**} {
       allow read, write: if false;
     }
