@@ -28,8 +28,8 @@ service firebase.storage {
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp)|application/pdf');
 
-      // फाइल हटवण्याचा अधिकार फक्त Active Admin ला
-      allow delete: if isActiveAdmin();
+      // Active Admin, तसेच ग्राहक स्वतःची फाइल हटवू शकतो (काम नोंदवताना त्रुटी आल्यास अपलोड साफ करण्यासाठी)
+      allow delete: if isActiveAdmin() || (isSignedIn() && request.auth.uid == uid);
       allow update: if false;
     }
 

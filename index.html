@@ -1063,6 +1063,7 @@
           <div class="stat">Pending<b id="statPending">0</b></div>
           <div class="stat">Processing<b id="statProcessing">0</b></div>
           <div class="stat">Completed<b id="statCompleted">0</b></div>
+          <div class="stat">Cancelled<b id="statCancelled">0</b></div>
         </div>
 
         <!-- अचूक आर्थिक हिशोब पट्टी -->
@@ -1319,7 +1320,8 @@
       getStorage,
       ref as sRef,
       uploadBytes,
-      getDownloadURL
+      getDownloadURL,
+      deleteObject
     } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js";
     import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-analytics.js";
 
@@ -1816,11 +1818,19 @@
       (pays || []).map(p => `<div class="pay-row"><span>${fmtDate(p.date)} • ${esc(p.mode)}</span><b>${money(p.amt)}</b></div>`).join("") ||
       `<small style="color:var(--gray)">अजून पेमेंट नाही</small>`;
 
+    // नवीन कागदपत्रांचा फक्त Storage path साठवला जातो; लिंक उघडतानाच तयार होते
+    function safeDocPath(p) {
+      return typeof p === "string" && p.length <= 300 && /^customer_docs\/[^/]+\/[^/]+$/.test(p) ? p : "";
+    }
+
     function jobDocs(j) {
       const out = [];
       (Array.isArray(j.documents) ? j.documents : []).slice(0, MAX_DOCS_PER_JOB).forEach(d => {
+        const label = String((d && d.label) || "कागदपत्र").slice(0, 80);
+        const path = safeDocPath(d && d.path);
+        if (path) { out.push({ label, path }); return; }
         const url = safeUrl(d && (d.url || d.documentUrl));
-        if (url) out.push({ label: String((d && d.label) || "कागदपत्र").slice(0, 80), url });
+        if (url) out.push({ label, url });
       });
       const old = safeUrl(j.documentUrl);
       if (old && !out.some(d => d.url === old) && out.length < MAX_DOCS_PER_JOB) {
@@ -1832,10 +1842,25 @@
     function docLinksHtml(j) {
       const docs = jobDocs(j);
       if (!docs.length) return "";
-      return `<div class="doc-links">${docs.map(d =>
-        `<a href="${esc(d.url)}" target="_blank" rel="noopener">📄 ${esc(d.label)}</a>`
+      return `<div class="doc-links">${docs.map(d => d.path
+        ? `<a href="#" data-doc-path="${esc(d.path)}">📄 ${esc(d.label)}</a>`
+        : `<a href="${esc(d.url)}" target="_blank" rel="noopener">📄 ${esc(d.label)}</a>`
       ).join("")}</div>`;
     }
+
+    document.addEventListener("click", async e => {
+      const a = e.target.closest("a[data-doc-path]");
+      if (!a) return;
+      e.preventDefault();
+      const w = window.open("", "_blank");   // पॉपअप ब्लॉक होऊ नये म्हणून आधी उघडतो
+      try {
+        const url = await getDownloadURL(sRef(storage, a.dataset.docPath));
+        if (w) { w.opener = null; w.location.href = url; } else window.location.href = url;
+      } catch (err) {
+        if (w) w.close();
+        alert("कागदपत्र उघडता आले नाही.");
+      }
+    });
 
     // ---------- Copy Tracking Code ----------
     document.addEventListener("click", async e => {
@@ -2394,17 +2419,18 @@
 
       withLoading($("addJob"), "काम नोंदवत आहे...", async () => {
         message($("customerMsg"), picked.length ? `${picked.length} कागदपत्रे अपलोड व काम नोंदणी सुरू आहे...` : "काम नोंदवत आहे...", "info");
+        const uploadedRefs = [];
+        let jobSaved = false;
         try {
           await saveProfileDoc(p);
           const stamp = Date.now();
           const documents = await Promise.all(picked.map(async ({ label, file }, i) => {
             const safeName = makeSafeStorageFileName(file.name, stamp, i);
-            const r = await uploadBytes(
-              sRef(storage, `customer_docs/${u.uid}/${safeName}`),
-              file,
-              { contentType: file.type }
-            );
-            return { label, url: await getDownloadURL(r.ref) };
+            const path = `customer_docs/${u.uid}/${safeName}`;
+            const fileRef = sRef(storage, path);
+            await uploadBytes(fileRef, file, { contentType: file.type });
+            uploadedRefs.push(fileRef);
+            return { label, path };
           }));
 
           const trackingCode = generateTrackingCode();
@@ -2417,7 +2443,7 @@
             service,
             details,
             customerRemarks,
-            documentUrl: documents[0]?.url || "",
+            documentUrl: "",
             documents,
             status: "Pending",
             totalAmount: 0,
@@ -2430,6 +2456,7 @@
           };
 
           await addDoc(collection(db, "jobs"), newJobPayload);
+          jobSaved = true;
           await syncPublicTracking(trackingCode, newJobPayload);
 
           $("jDetails").value = "";
@@ -2438,6 +2465,8 @@
           await loadJobs();
           message($("customerMsg"), `काम यशस्वीरित्या नोंदवले गेले! Tracking Code: ${trackingCode}`, "success", true);
         } catch (e) {
+          // काम नोंदवले गेले नसेल तर अपलोड झालेल्या फाइल्स हटवतो
+          if (!jobSaved) uploadedRefs.forEach(r => deleteObject(r).catch(() => {}));
           message($("customerMsg"), "त्रुटी: " + firebaseError(e.code), "error", true);
         }
       });
@@ -2523,7 +2552,7 @@
     // ---------- Admin Stats & Finance ----------
     function updateStats() {
       $("statTotal").textContent = allJobs.length;
-      ["Pending", "Processing", "Completed"].forEach(s =>
+      ["Pending", "Processing", "Completed", "Cancelled"].forEach(s =>
         $("stat" + s).textContent = allJobs.filter(x => (x.status || "Pending") === s).length
       );
       let totalP = 0, paidP = 0, dueP = 0;

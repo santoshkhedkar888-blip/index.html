@@ -45,7 +45,29 @@ service cloud.firestore {
 
       // व्हेरिफायड ग्राहक फक्त नवीन Pending काम नोंदवू शकतो (रक्कम व पेमेंट बदलता येणार नाही)
       allow create: if isVerified()
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'trackingCode', 'custName', 'custPhone', 'custEmail', 'service',
+          'details', 'customerRemarks', 'documentUrl', 'documents', 'status', 'totalAmount',
+          'paidAmount', 'paymentStatus', 'payments', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
         && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.custEmail == request.auth.token.email
+        && request.resource.data.custName is string
+        && request.resource.data.custName.size() <= 100
+        && request.resource.data.custPhone is string
+        && request.resource.data.custPhone.matches('^[6-9][0-9]{9}$')
+        && request.resource.data.service is string
+        && request.resource.data.service.size() <= 100
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 1000
+        && request.resource.data.customerRemarks is string
+        && request.resource.data.customerRemarks.size() <= 500
+        && request.resource.data.trackingCode is string
+        && request.resource.data.trackingCode.size() <= 64
+        && request.resource.data.documentUrl is string
+        && request.resource.data.documentUrl.size() <= 2000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
         && request.resource.data.status == 'Pending'
         && request.resource.data.totalAmount == 0
         && request.resource.data.paidAmount == 0
