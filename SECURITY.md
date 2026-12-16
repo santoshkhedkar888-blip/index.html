@@ -1,21 +1,12 @@
 # Security Policy
 
-## Supported Versions
+हे पोर्टल ग्राहकांची कागदपत्रे हाताळते. सुरक्षेतील त्रुटी आढळल्यास कृपया सार्वजनिकपणे (GitHub Issue मध्ये) लिहू नका.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+## त्रुटी कळवण्यासाठी
+- ईमेल: santoshkhedkar888@gmail.com
+- WhatsApp: +91 8888146077
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+आम्ही शक्य तितक्या लवकर उत्तर देऊ आणि त्रुटी खरी असल्यास दुरुस्त करू.
 
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## समर्थित आवृत्ती
+फक्त `main` branch वरील सध्याची आवृत्ती.
