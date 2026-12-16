@@ -872,6 +872,15 @@
       .tabs button { flex: 1; }
       .hero-actions a { flex: 1 1 auto; }
     }
+    /* ---- सक्रिय साइट: केंद्र स्थिती, सूचना, शोध, FAQ ---- */
+    .open-status.closed .pulse-dot { background: #f87171; box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.28); }
+    .notice-card { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-left: 4px solid var(--primary); font-weight: 600; }
+    .notice-card span.notice-text { flex: 1; transition: opacity 0.3s ease; }
+    .svc-search { margin-bottom: 12px; }
+    .faq-item p { margin: 8px 0 2px; line-height: 1.7; color: var(--gray); font-size: 14px; }
+    .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .about-btn { flex: 1 1 160px; text-align: center; text-decoration: none; padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--primary); cursor: pointer; font-family: inherit; }
+    .about-btn:hover { border-color: var(--primary); }
     @media print {
       @page { margin: 10mm; }
       body { background: #fff !important; color: #000 !important; padding: 0; }
@@ -880,6 +889,9 @@
       .no-print, .fab-wa, .toast { display: none !important; }
     }
   </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"SK Computer","description":"आपले सरकार सेवा केंद्र व CSC, एकनाथवाडी","telephone":"+918888146077","email":"santoshkhedkar888@gmail.com","address":{"@type":"PostalAddress","addressLocality":"एकनाथवाडी, ता. पाथर्डी","addressRegion":"महाराष्ट्र","addressCountry":"IN"},"hasMap":"https://maps.app.goo.gl/nWsMyhABrDSXDbQVA"}
+  </script>
 </head>
 <body>
   <noscript>हे पोर्टल वापरण्यासाठी JavaScript चालू असणे आवश्यक आहे.</noscript>
@@ -891,6 +903,10 @@
         <div class="trust-pill">
           <span class="pulse-dot"></span>
           <span>अधिकृत आपले सरकार व CSC सेवा केंद्र</span>
+        </div>
+        <div class="trust-pill open-status" id="openStatus" role="status" aria-live="polite">
+          <span class="pulse-dot"></span>
+          <span id="openText">केंद्राची वेळ तपासत आहे...</span>
         </div>
         <div class="theme-switcher" role="group" aria-label="रंग थीम निवडा">
           <span>थीम:</span>
@@ -912,6 +928,11 @@
         </div>
       </div>
     </header>
+
+    <!-- NOTICE BOARD -->
+    <section id="noticeCard" class="card no-print notice-card hidden" aria-label="सूचना">
+      <span aria-hidden="true">📢</span><span class="notice-text" id="noticeText"></span>
+    </section>
 
     <!-- PUBLIC TRACKING -->
     <section id="trackingSection" class="card no-print">
@@ -960,7 +981,9 @@
         <h3>✨ आमच्या प्रमुख डिजिटल सेवा व लागणारी कागदपत्रे</h3>
         <span class="section-pill">११+ शासकीय व ऑनलाइन सेवा</span>
       </div>
+      <input id="svcSearch" class="svc-search" type="search" placeholder="🔎 सेवा शोधा (उदा. पॅन, आधार, दाखला)" aria-label="सेवा शोधा" autocomplete="off" maxlength="40">
       <div id="serviceList" class="services-grid"></div>
+      <p id="svcEmpty" class="helper-note hidden">ही सेवा यादीत दिसत नाही. <a href="https://wa.me/918888146077" target="_blank" rel="noopener">WhatsApp वर विचारा</a>.</p>
       <small class="helper-note" style="margin-top:10px">टीप: कागदपत्रे शासकीय योजनेनुसार बदलू शकतात. खात्रीसाठी WhatsApp वर विचारा.</small>
     </section>
 
@@ -1256,6 +1279,23 @@
       </div>
     </section>
 
+    <!-- FAQ -->
+    <section id="faqCard" class="card no-print">
+      <div class="section-head">
+        <h3>❓ नेहमी विचारले जाणारे प्रश्न</h3>
+      </div>
+      <details class="faq-item"><summary>काम कसे नोंदवावे?</summary>
+        <p>ईमेलने नोंदणी करा, ईमेल व्हेरिफाय करा, "नवीन काम नोंदवा" मध्ये सेवा निवडून कागदपत्रांचे फोटो किंवा PDF अपलोड करा. काम नोंदवल्यावर Tracking Code मिळतो.</p></details>
+      <details class="faq-item"><summary>कोणत्या फाइल्स अपलोड करता येतात?</summary>
+        <p>JPG, PNG, WEBP फोटो किंवा PDF. प्रत्येक फाइल ५ MB पेक्षा कमी असावी आणि एका कामासाठी कमाल १० कागदपत्रे चालतात.</p></details>
+      <details class="faq-item"><summary>माझ्या कामाची स्थिती कशी पाहू?</summary>
+        <p>वरील "कामाची स्थिती तपासा" मध्ये Tracking Code टाका, किंवा लॉगिन करून "माझी कामे" मध्ये पाहा. WhatsApp वरही अपडेट मिळू शकतात.</p></details>
+      <details class="faq-item"><summary>पेमेंट कसे करावे?</summary>
+        <p>केंद्रावर रोख किंवा UPI ने. बाकी रक्कम असल्यास कामाच्या कार्डवर दिसणारा UPI QR स्कॅन करता येतो.</p></details>
+      <details class="faq-item"><summary>ईमेल व्हेरिफाय का करावा लागतो?</summary>
+        <p>तुमची माहिती व कागदपत्रे सुरक्षित राहावीत आणि खोटी नोंदणी टाळावी म्हणून. व्हेरिफाय केल्यावरच काम नोंदवता येते.</p></details>
+    </section>
+
     <!-- ABOUT & CONTACT INFO -->
     <section id="aboutCard" class="card no-print">
       <div class="section-head">
@@ -1271,6 +1311,10 @@
         <strong>पत्ता:</strong> मु. पो. एकनाथवाडी, ता. पाथर्डी, जि. अहिल्यानगर, महाराष्ट्र<br>
         <strong>मोबाईल:</strong> <a class="phone-link" href="tel:+918888146077">+91 8888146077</a><br>
         <strong>ईमेल:</strong> <a class="phone-link" href="mailto:santoshkhedkar888@gmail.com">santoshkhedkar888@gmail.com</a>
+      </div>
+      <div class="about-actions">
+        <a class="about-btn" href="https://maps.app.goo.gl/nWsMyhABrDSXDbQVA" target="_blank" rel="noopener">📍 Google Maps वर दिशा पहा</a>
+        <button type="button" class="about-btn" id="shareSiteBtn">🔗 मित्रांना शेअर करा</button>
       </div>
     </section>
 
@@ -1935,7 +1979,7 @@
 
     // ---------- Interactive Services Cards ----------
     $("serviceList").innerHTML = SERVICES.map(([n, d, , icon]) =>
-      `<div class="svc-card">
+      `<div class="svc-card" data-search="${esc((n + " " + d).toLowerCase())}">
         <div>
           <div class="svc-top">
             <div class="svc-icon">${icon}</div>
@@ -3178,6 +3222,65 @@
       window.print();
     });
     $("closeReceipt").addEventListener("click", () => $("receiptPrint").classList.add("hidden"));
+
+    // ---------- साइट सक्रिय ठेवणारी फीचर्स: केंद्र सुरू/बंद, सूचना, सेवा शोध, शेअर ----------
+    const SHOP_HOURS = { open: 9.5, close: 19.5 };   // सकाळी ९:३० ते संध्याकाळी ७:३०
+    // येथे नवीन सूचना जोडा किंवा बदला (रिकामी ठेवल्यास सूचना पट्टी दिसणार नाही)
+    const NOTICES = [
+      "काम नोंदवल्यावर मिळालेला Tracking Code जपून ठेवा, त्याने कधीही कामाची स्थिती तपासता येते.",
+      "कागदपत्रांचे फोटो स्पष्ट आणि सर्व कडा दिसतील असे काढा, म्हणजे काम लवकर होते."
+    ];
+
+    function istHours() {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+      const get = t => Number((parts.find(p => p.type === t) || {}).value) || 0;
+      return (get("hour") % 24) + get("minute") / 60;
+    }
+    function updateOpenStatus() {
+      const el = $("openStatus"), txt = $("openText");
+      if (!el || !txt) return;
+      const h = istHours();
+      const isOpen = h >= SHOP_HOURS.open && h < SHOP_HOURS.close;
+      el.classList.toggle("closed", !isOpen);
+      txt.textContent = isOpen
+        ? "केंद्र आता सुरू आहे • संध्याकाळी ७:३० पर्यंत"
+        : h < SHOP_HOURS.open ? "केंद्र बंद आहे • सकाळी ९:३० ला सुरू" : "केंद्र बंद आहे • उद्या सकाळी ९:३० ला सुरू";
+    }
+    updateOpenStatus();
+    setInterval(updateOpenStatus, 60 * 1000);
+
+    (function startNotices() {
+      const card = $("noticeCard"), text = $("noticeText");
+      if (!card || !text || !NOTICES.length) return;
+      let i = 0;
+      text.textContent = NOTICES[0];
+      card.classList.remove("hidden");
+      if (NOTICES.length < 2) return;
+      setInterval(() => {
+        text.style.opacity = "0";
+        setTimeout(() => { i = (i + 1) % NOTICES.length; text.textContent = NOTICES[i]; text.style.opacity = "1"; }, 300);
+      }, 7000);
+    })();
+
+    $("svcSearch").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      let shown = 0;
+      $("serviceList").querySelectorAll(".svc-card").forEach(c => {
+        const hit = !q || (c.dataset.search || "").includes(q);
+        c.classList.toggle("hidden", !hit);
+        if (hit) shown++;
+      });
+      $("svcEmpty").classList.toggle("hidden", shown > 0);
+    });
+
+    $("shareSiteBtn").addEventListener("click", async () => {
+      const url = location.href.split("#")[0];
+      const text = "SK Computer - आपले सरकार सेवा केंद्र, एकनाथवाडी. पॅन, आधार, दाखले व ऑनलाइन फॉर्म्स.";
+      try {
+        if (navigator.share) { await navigator.share({ title: "SK Computer", text, url }); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank", "noopener");
+    });
   </script>
 </body>
             </html>
