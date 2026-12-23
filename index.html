@@ -881,6 +881,125 @@
     .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     .about-btn { flex: 1 1 160px; text-align: center; text-decoration: none; padding: 11px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--primary); cursor: pointer; font-family: inherit; }
     .about-btn:hover { border-color: var(--primary); }
+
+    /* ---- Gemini AI Features ---- */
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+    .ai-chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .ai-chat-msg {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 92%;
+    }
+    .ai-chat-msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .ai-chat-msg.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .ai-chat-msg.err {
+      align-self: flex-start;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    body[data-theme="dark"] .ai-chat-msg.err {
+      background: #450a0a;
+      color: #fca5a5;
+      border-color: #7f1d1d;
+    }
+    .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .ai-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+      cursor: pointer;
+      font-family: inherit;
+      margin: 0;
+      min-height: 30px;
+    }
+    .ai-chip:hover { border-color: var(--primary); }
+    .ai-input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ai-input-row input { flex: 1 1 200px; }
+    .ai-doc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .ai-doc-result {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .ai-doc-result.good { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .ai-doc-result.warn { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+    .ai-doc-result.bad { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+    body[data-theme="dark"] .ai-doc-result.good { background: #052e16; border-color: #166534; color: #bbf7d0; }
+    body[data-theme="dark"] .ai-doc-result.warn { background: #451a03; border-color: #92400e; color: #fde68a; }
+    body[data-theme="dark"] .ai-doc-result.bad { background: #450a0a; border-color: #991b1b; color: #fecaca; }
+    .ai-triage-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .ai-triage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .ai-triage-pill.urg-2 { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
+    .ai-triage-pill.urg-3 { background: #fef2f2; border-color: #ef4444; color: #b91c1c; }
+    .ai-triage-pill.followup { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+    body[data-theme="dark"] .ai-triage-pill.urg-2 { background: #451a03; color: #fde68a; }
+    body[data-theme="dark"] .ai-triage-pill.urg-3 { background: #450a0a; color: #fecaca; }
+    body[data-theme="dark"] .ai-triage-pill.followup { background: #172554; color: #bfdbfe; }
+    .ai-wa-panel, .ai-settings-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .ai-settings-box summary { cursor: pointer; font-weight: 700; color: var(--primary); font-size: 13.5px; }
     @media print {
       @page { margin: 10mm; }
       body { background: #fff !important; color: #000 !important; padding: 0; }
@@ -987,6 +1106,30 @@
       <small class="helper-note" style="margin-top:10px">टीप: कागदपत्रे शासकीय योजनेनुसार बदलू शकतात. खात्रीसाठी WhatsApp वर विचारा.</small>
     </section>
 
+    <!-- AI SERVICE ASSISTANT (FEATURE 1) -->
+    <section id="aiAssistantCard" class="card no-print">
+      <div class="section-head">
+        <h3>🤖 मराठी AI सेवा सहाय्यक</h3>
+        <span class="ai-badge">✨ Gemini AI</span>
+      </div>
+      <div class="ai-chips" aria-label="जलद प्रश्न">
+        <button type="button" class="ai-chip" data-ai-q="पॅन कार्डसाठी कोणती कागदपत्रे लागतात?">पॅन कार्ड कागदपत्रे?</button>
+        <button type="button" class="ai-chip" data-ai-q="जात प्रमाणपत्र काढण्यासाठी काय लागेल?">जात प्रमाणपत्र?</button>
+        <button type="button" class="ai-chip" data-ai-q="उत्पन्न दाखल्यासाठी कोणती कागदपत्रे लागतात?">उत्पन्न दाखला?</button>
+        <button type="button" class="ai-chip" data-ai-q="केंद्र कधी सुरू असते आणि संपर्क नंबर काय आहे?">केंद्राची वेळ?</button>
+      </div>
+      <div id="aiChatLog" class="ai-chat-log" aria-live="polite">
+        <div class="ai-chat-msg bot">नमस्कार! मी SK Computer चा मराठी AI सहाय्यक आहे. तुम्हाला कोणत्या सेवेबद्दल किंवा लागणाऱ्या कागदपत्रांबद्दल माहिती हवी आहे?</div>
+      </div>
+      <div class="ai-input-row">
+        <input id="aiQuestionInput" type="text" maxlength="600" placeholder="मराठी किंवा इंग्रजीमध्ये प्रश्न विचारा..." aria-label="AI ला प्रश्न विचारा" autocomplete="off">
+        <button type="button" id="aiSendBtn" class="btn-dark" style="margin:0">विचारा</button>
+        <button type="button" id="aiClearBtn" class="btn-gray" style="margin:0">साफ करा</button>
+      </div>
+      <small class="helper-note" style="margin-top:8px">सुरक्षा टीप: कृपया येथे तुमचा आधार नंबर, OTP, पासवर्ड किंवा इतर खाजगी माहिती कधीही लिहू नका.</small>
+      <p id="aiAssistantMsg" class="msg"></p>
+    </section>
+
     <!-- CUSTOMER DASHBOARD -->
     <section id="customerSection" class="hidden no-print">
       <div class="card">
@@ -1049,8 +1192,10 @@
               <div id="jDocSlots" class="form-grid"></div>
               <div class="actions" style="margin-top:8px">
                 <button type="button" id="addDocSlotBtn" class="btn-outline btn-small" style="margin-top:0">➕ अतिरिक्त कागदपत्र जोडा (कमाल १०)</button>
+                <button type="button" id="custAiClassifyBtn" class="btn-dark btn-small" style="margin-top:0">🤖 प्रकार व तातडी तपासा</button>
               </div>
-              <small class="helper-note">सर्व कागदपत्रे ऐच्छिक आहेत. एका कामासाठी कमाल १० स्पष्ट फोटो किंवा PDF फाइल अपलोड करता येतील.</small>
+              <div id="custAiTriagePreview" class="ai-doc-result hidden"></div>
+              <small class="helper-note">सर्व कागदपत्रे ऐच्छिक आहेत. एका कामासाठी कमाल १० स्पष्ट फोटो किंवा PDF फाइल अपलोड करता येतील. फोटो निवडल्यावर "🤖 तपासा" ने स्पष्टता तपासता येते.</small>
             </div>
           </div>
           <button id="addJob" class="btn-green">🚀 काम नोंदवा</button>
@@ -1123,9 +1268,21 @@
 
         <div class="actions" style="margin-top:10px">
           <button id="newJobBtn" class="btn-green">➕ नवीन जॉब कार्ड</button>
+          <button id="aiBulkClassifyBtn" type="button" class="btn-dark">🤖 AI वर्गीकरण (नवीन कामे)</button>
           <button id="exportCsvBtn" class="btn-teal">📊 Excel / CSV डाउनलोड</button>
           <button id="refreshJobs" class="btn-dark">🔄 Refresh</button>
         </div>
+        <details id="aiSettingsBox" class="ai-settings-box">
+          <summary>⚙️ Gemini AI सेटिंग्ज (Cloudflare Worker URL)</summary>
+          <small class="helper-note" style="display:block;margin:6px 0">सुरक्षेसाठी GEMINI_API_KEY कधीही index.html मध्ये ठेवू नका. तुमचा Cloudflare Worker URL फक्त येथे पेस्ट करा (<code>gemini-worker/README.md</code> पहा).</small>
+          <div class="ai-input-row">
+            <input id="aiProxyUrlInput" type="url" placeholder="https://sk-computer-gemini-proxy.your-subdomain.workers.dev" autocomplete="off">
+            <button type="button" id="aiProxySaveBtn" class="btn-green btn-small" style="margin:0">Save</button>
+            <button type="button" id="aiProxyTestBtn" class="btn-dark btn-small" style="margin:0">तपासा</button>
+            <button type="button" id="aiProxyClearBtn" class="btn-gray btn-small" style="margin:0">काढा</button>
+          </div>
+          <p id="aiSettingsMsg" class="msg"></p>
+        </details>
         <p id="adminMsg" class="msg"></p>
       </div>
 
@@ -1232,10 +1389,29 @@
       </div>
       <div class="actions" style="margin-top:16px">
         <button id="saveJob" class="btn-green">💾 Save</button>
+        <button id="aiClassifyJobBtn" type="button" class="btn-dark">🤖 AI वर्गीकरण</button>
+        <button id="aiWaGenBtn" type="button" class="btn-teal">✨ AI संदेश तयार करा</button>
         <button id="waBtn" class="btn-green">💬 WhatsApp पाठवा</button>
         <button id="receiptBtn" class="btn-orange">🧾 पावती</button>
         <button id="deleteJobBtn" class="btn-red hidden">🗑️ काम हटवा</button>
         <button id="closeEditor" class="btn-gray">Close</button>
+      </div>
+      <div id="eAiTriage" class="ai-triage-strip"></div>
+      <div id="aiWaBox" class="ai-wa-panel hidden">
+        <div class="section-head" style="margin-bottom:8px">
+          <b style="font-size:13.5px">✨ तयार मराठी WhatsApp संदेश (Gemini AI)</b>
+          <select id="aiWaTone" aria-label="संदेशाची शैली" style="max-width:170px">
+            <option value="friendly">आपुलकीची भाषा</option>
+            <option value="formal">अधिकृत भाषा</option>
+            <option value="short">थोडक्यात (Short)</option>
+          </select>
+        </div>
+        <textarea id="aiWaText" rows="6" maxlength="1500" placeholder="तयार संदेश येथे दिसेल; पाठवण्यापूर्वी तुम्ही बदल करू शकता."></textarea>
+        <div class="actions" style="margin-top:8px">
+          <button type="button" id="aiWaCopyBtn" class="btn-dark btn-small" style="margin:0">📋 कॉपी करा</button>
+          <button type="button" id="aiWaSendBtn" class="btn-green btn-small" style="margin:0">💬 हा संदेश WhatsApp वर पाठवा</button>
+          <button type="button" id="aiWaCloseBtn" class="btn-gray btn-small" style="margin:0">बंद करा</button>
+        </div>
       </div>
       <p id="editorMsg" class="msg"></p>
     </section>
@@ -1437,6 +1613,9 @@
     // ---------- Config & Security Constants ----------
     const SHOP_UPI_ID = "santoshkhedkar@ybl";
     const SHOP_NAME = "SK Computer";
+    // Gemini AI Proxy (Cloudflare Worker URL). येथे कधीही GEMINI_API_KEY ठेवू नका!
+    const AI_PROXY_URL = "";
+    const AI_PROXY_STORAGE_KEY = "sk_ai_proxy_url";
     const ALLOWED_STATUSES = ["Pending", "Processing", "Completed", "Cancelled"];
     const ALLOWED_PAY_MODES = ["रोख", "UPI", "इतर"];
     const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
@@ -2073,7 +2252,11 @@
           ${removable ? `<button type="button" class="btn-red btn-small" style="margin:0;padding:3px 8px;min-height:26px" data-remove-slot>✕</button>` : ""}
         </div>
         <input type="file" id="${esc(id)}" data-doc-label="${esc(label)}" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
-        <span class="doc-file-meta" data-file-meta></span>
+        <div class="ai-doc-row">
+          <span class="doc-file-meta" data-file-meta></span>
+          <button type="button" class="btn-dark btn-small hidden" style="margin:0;padding:4px 10px;min-height:28px" data-ai-check-doc>🤖 तपासा</button>
+        </div>
+        <div class="ai-doc-result hidden" data-ai-doc-result></div>
       </div>`;
     }
 
@@ -2113,10 +2296,15 @@
     $("jDocSlots").addEventListener("change", e => {
       const input = e.target.closest("input[type=file]");
       if (!input) return;
-      const metaEl = input.closest("[data-slot-wrap]")?.querySelector("[data-file-meta]");
+      const wrap = input.closest("[data-slot-wrap]");
+      const metaEl = wrap?.querySelector("[data-file-meta]");
+      const checkBtn = wrap?.querySelector("[data-ai-check-doc]");
+      const resultEl = wrap?.querySelector("[data-ai-doc-result]");
+      if (resultEl) { resultEl.className = "ai-doc-result hidden"; resultEl.textContent = ""; }
       const file = input.files[0];
       if (!file) {
         if (metaEl) metaEl.textContent = "";
+        if (checkBtn) checkBtn.classList.add("hidden");
         updateDocSlotCounter();
         return;
       }
@@ -2125,6 +2313,7 @@
         message($("customerMsg"), `${input.dataset.docLabel}: ${err}`, "error", true);
         input.value = "";
         if (metaEl) metaEl.textContent = "";
+        if (checkBtn) checkBtn.classList.add("hidden");
         updateDocSlotCounter();
         return;
       }
@@ -2133,11 +2322,13 @@
         message($("customerMsg"), `कमाल ${MAX_DOCS_PER_JOB} कागदपत्रेच निवडता येतील.`, "error", true);
         input.value = "";
         if (metaEl) metaEl.textContent = "";
+        if (checkBtn) checkBtn.classList.add("hidden");
         updateDocSlotCounter();
         return;
       }
       const sizeKb = (file.size / 1024).toFixed(0);
       if (metaEl) metaEl.textContent = `✓ ${file.name} (${sizeKb} KB)`;
+      if (checkBtn) checkBtn.classList.remove("hidden");
       message($("customerMsg"), "");
       updateDocSlotCounter();
     });
@@ -2299,10 +2490,13 @@
       if (refreshPPhoneHint) refreshPPhoneHint();
       if (refreshEPhoneHint) refreshEPhoneHint();
       renderDocSlots();
-      ["myJobs", "jobList", "customerList", "rQr", "ePayList", "eDoc"].forEach(i => {
+      ["myJobs", "jobList", "customerList", "rQr", "ePayList", "eDoc", "eAiTriage"].forEach(i => {
         if ($(i)) $(i).innerHTML = "";
       });
-      ["customerMsg", "adminMsg", "editorMsg"].forEach(i => message($(i), ""));
+      if ($("custAiTriagePreview")) { $("custAiTriagePreview").className = "ai-doc-result hidden"; $("custAiTriagePreview").textContent = ""; }
+      if ($("aiWaBox")) $("aiWaBox").classList.add("hidden");
+      if ($("aiWaText")) $("aiWaText").value = "";
+      ["customerMsg", "adminMsg", "editorMsg", "aiSettingsMsg"].forEach(i => message($(i), ""));
     }
 
     onAuthStateChanged(auth, async user => {
@@ -2696,12 +2890,14 @@
             <div>${statusBadge(j.status || "Pending")}</div>
           </div>
           <div style="margin-top:8px">${esc(j.details || "-")}</div>
+          ${aiTriageBadgeHtml(j)}
           ${j.customerRemarks ? `<div style="margin-top:4px;font-size:13px;color:var(--gray)"><b>ग्राहक सूचना:</b> ${esc(j.customerRemarks)}</div>` : ""}
           ${j.adminNotes ? `<div style="margin-top:4px;font-size:13px;color:var(--primary)"><b>Admin Notes:</b> ${esc(j.adminNotes)}</div>` : ""}
           ${docLinksHtml(j)}
           <div style="margin-top:8px">${paymentBadge(c.ps)} एकूण: ${money(c.total)} | भरलेले: ${money(c.paid)} | <b>बाकी: ${money(c.bal)}</b></div>
           <div class="actions" style="margin-top:10px">
             <button class="btn-dark btn-small" data-a="manage" data-id="${esc(j.id)}">✏️ Manage</button>
+            <button class="btn-teal btn-small" data-a="classify" data-id="${esc(j.id)}">🤖 वर्गीकरण</button>
             <button class="btn-green btn-small" data-a="wa" data-id="${esc(j.id)}">💬 WhatsApp</button>
             <button class="btn-orange btn-small" data-a="receipt" data-id="${esc(j.id)}">🧾 पावती</button>
           </div>
@@ -2862,6 +3058,7 @@
       const j = allJobs.find(x => x.id === b.dataset.id);
       if (!j) return;
       if (b.dataset.a === "manage") openEditor(j);
+      if (b.dataset.a === "classify") classifyAndSaveAdminJob(j, b);
       if (b.dataset.a === "wa") openWA(j);
       if (b.dataset.a === "receipt") openReceipt(j, false);
     });
@@ -2973,6 +3170,9 @@
       $("payAmt").value = "";
       editPays = (Array.isArray(j.payments) ? j.payments : []).map(sanitizePaymentEntry).filter(Boolean);
       $("eDoc").innerHTML = docLinksHtml(j);
+      if ($("eAiTriage")) $("eAiTriage").innerHTML = aiTriageBadgeHtml(j);
+      if ($("aiWaBox")) $("aiWaBox").classList.add("hidden");
+      if ($("aiWaText")) $("aiWaText").value = "";
       message($("editorMsg"), "");
       refreshEditCalc();
       $("adminEditor").classList.remove("hidden");
@@ -3311,6 +3511,427 @@
         if (navigator.share) { await navigator.share({ title: "SK Computer", text, url }); return; }
       } catch (e) { if (e && e.name === "AbortError") return; }
       window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + url), "_blank", "noopener");
+    });
+
+    // ---------- Gemini AI Features (1: सहाय्यक, 2: कागदपत्र तपासणी, 3: WhatsApp संदेश, 4: वर्गीकरण) ----------
+    function normalizeProxyUrl(raw) {
+      const v = String(raw || "").trim().replace(/\/+$/, "");
+      if (!v) return "";
+      try {
+        const u = new URL(v);
+        const isLocal = u.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
+        if (u.protocol === "https:" || isLocal) return u.origin + u.pathname.replace(/\/+$/, "");
+      } catch (e) {}
+      return "";
+    }
+
+    function getAiProxyUrl() {
+      let stored = "";
+      try { stored = localStorage.getItem(AI_PROXY_STORAGE_KEY) || ""; } catch (e) {}
+      return normalizeProxyUrl(stored) || normalizeProxyUrl(AI_PROXY_URL);
+    }
+
+    function syncAiSettingsInput() {
+      if ($("aiProxyUrlInput")) $("aiProxyUrlInput").value = getAiProxyUrl();
+    }
+    syncAiSettingsInput();
+
+    async function callAiProxy(endpoint, payload, { requireAuth = false } = {}) {
+      const base = getAiProxyUrl();
+      if (!base) {
+        throw new Error("Gemini AI Proxy (Cloudflare Worker URL) अजून सेट केलेला नाही. Admin Panel → AI सेटिंग्ज मध्ये URL टाका.");
+      }
+      const headers = { "Content-Type": "application/json" };
+      if (requireAuth) {
+        const user = auth.currentUser;
+        if (!user) throw new Error("हे feature वापरण्यासाठी कृपया लॉगिन करा.");
+        const idToken = await user.getIdToken();
+        headers.Authorization = `Bearer ${idToken}`;
+      }
+      const res = await fetch(`${base}${endpoint}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `AI सेवा त्रुटी (${res.status})`);
+      }
+      return data;
+    }
+
+    function aiTriageBadgeHtml(j) {
+      const t = j && j.aiTriage;
+      if (!t || typeof t !== "object") return "";
+      const urgLvl = Math.max(0, Math.min(3, Number(t.urgencyLevel) || 0));
+      const urgCls = urgLvl >= 3 ? "urg-3" : urgLvl === 2 ? "urg-2" : "";
+      const pct = Math.round((Number(t.requestTypeConfidence) || 0) * 100);
+      const fuPct = Math.round((Number(t.needsFollowupProb) || 0) * 100);
+      return `<div class="ai-triage-strip" aria-label="AI वर्गीकरण">
+        <span class="ai-triage-pill">🤖 ${esc(t.requestTypeLabelMr || "इतर")}${pct ? ` (${pct}%)` : ""}</span>
+        <span class="ai-triage-pill ${urgCls}">⚡ तातडी: ${esc(t.urgencyLabelMr || "सामान्य")}</span>
+        ${t.needsFollowup ? `<span class="ai-triage-pill followup">📞 फॉलोअप आवश्यक (${fuPct}%)</span>` : ""}
+      </div>`;
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || "");
+          const idx = res.indexOf(",");
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = () => reject(new Error("फाइल वाचताना त्रुटी आली."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function appendAiChatBubble(text, role = "bot") {
+      const log = $("aiChatLog");
+      if (!log) return null;
+      const div = document.createElement("div");
+      div.className = `ai-chat-msg ${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    // Feature 1: मराठी AI सेवा सहाय्यक
+    async function askAiAssistant(rawQuestion) {
+      const question = String(rawQuestion || "").trim();
+      if (question.length < 2) {
+        message($("aiAssistantMsg"), "कृपया किमान २ अक्षरांचा प्रश्न लिहा.", "error");
+        return;
+      }
+      if (question.length > 600) {
+        message($("aiAssistantMsg"), "प्रश्न ६०० अक्षरांपेक्षा लहान ठेवा.", "error");
+        return;
+      }
+      message($("aiAssistantMsg"), "");
+      appendAiChatBubble(question, "user");
+      $("aiQuestionInput").value = "";
+      const thinkingEl = appendAiChatBubble("उत्तर तयार करत आहे...", "bot");
+
+      await withLoading($("aiSendBtn"), "विचारत आहे...", async () => {
+        try {
+          const context = {
+            shopHours: "सकाळी ९:३० ते संध्याकाळी ७:३० (SK Computer, एकनाथवाडी)",
+            notices: NOTICES.slice(0, 8),
+            services: SERVICES.map(s => ({ name: s[0], docs: s[1] }))
+          };
+          const data = await callAiProxy("/api/assistant", { question, context });
+          if (thinkingEl) thinkingEl.textContent = data.answer || "उत्तर उपलब्ध नाही.";
+        } catch (err) {
+          if (thinkingEl) {
+            thinkingEl.className = "ai-chat-msg err";
+            thinkingEl.textContent = err.message || "उत्तर मिळाले नाही.";
+          }
+        }
+      });
+    }
+
+    $("aiSendBtn").addEventListener("click", () => askAiAssistant($("aiQuestionInput").value));
+    $("aiQuestionInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        askAiAssistant($("aiQuestionInput").value);
+      }
+    });
+    $("aiClearBtn").addEventListener("click", () => {
+      const log = $("aiChatLog");
+      log.textContent = "";
+      appendAiChatBubble("नमस्कार! मी SK Computer चा मराठी AI सहाय्यक आहे. तुम्हाला कोणत्या सेवेबद्दल किंवा लागणाऱ्या कागदपत्रांबद्दल माहिती हवी आहे?", "bot");
+      message($("aiAssistantMsg"), "");
+    });
+    $("aiAssistantCard").addEventListener("click", e => {
+      const chip = e.target.closest("button[data-ai-q]");
+      if (chip) askAiAssistant(chip.dataset.aiQ);
+    });
+
+    // Feature 2: अपलोड केलेल्या कागदपत्रांची तपासणी (multimodal)
+    $("jDocSlots").addEventListener("click", async e => {
+      const btn = e.target.closest("button[data-ai-check-doc]");
+      if (!btn) return;
+      const wrap = btn.closest("[data-slot-wrap]");
+      const input = wrap?.querySelector("input[type=file]");
+      const resultEl = wrap?.querySelector("[data-ai-doc-result]");
+      const file = input?.files && input.files[0];
+      if (!file || !resultEl) return;
+
+      const err = validateUploadFile(file);
+      if (err) {
+        message($("customerMsg"), err, "error", true);
+        return;
+      }
+
+      await withLoading(btn, "तपासत आहे...", async () => {
+        resultEl.className = "ai-doc-result";
+        resultEl.textContent = "AI कागदपत्र तपासत आहे...";
+        try {
+          const base64Data = await readFileAsBase64(file);
+          const data = await callAiProxy("/api/check-document", {
+            mimeType: file.type,
+            data: base64Data,
+            expectedLabel: input.dataset.docLabel || "कागदपत्र",
+            service: $("jService").value || "शासकीय सेवा"
+          }, { requireAuth: true });
+
+          const cls = data.readable && data.matchesExpected && data.clarity === "good"
+            ? "good"
+            : (!data.readable || data.clarity === "poor") ? "bad" : "warn";
+          const clarityLabel = { good: "स्पष्ट", average: "सरासरी", poor: "अस्पष्ट" }[data.clarity] || "तपासले";
+          const issuesHtml = Array.isArray(data.issues) && data.issues.length
+            ? `<ul style="margin:6px 0 0 18px;padding:0">${data.issues.map(it => `<li>${esc(it)}</li>`).join("")}</ul>`
+            : "";
+          resultEl.className = `ai-doc-result ${cls}`;
+          resultEl.innerHTML =
+            `<b>${data.readable ? "✅ वाचण्यायोग्य" : "⚠️ अस्पष्ट"} • गुणवत्ता: ${esc(clarityLabel)}</b>` +
+            `<br>ओळखलेले कागदपत्र: <b>${esc(data.detectedType || "-")}</b> ` +
+            `${data.matchesExpected ? "(अपेक्षित कागदपत्राशी जुळते)" : "(⚠️ वेगळे कागदपत्र असू शकते)"}` +
+            (data.summaryMr ? `<br>${esc(data.summaryMr)}` : "") +
+            issuesHtml;
+        } catch (err2) {
+          resultEl.className = "ai-doc-result bad";
+          resultEl.textContent = err2.message || "तपासणी पूर्ण झाली नाही.";
+        }
+      });
+    });
+
+    // Feature 3: Admin तयार मराठी WhatsApp संदेश जनरेटर
+    $("aiWaGenBtn").addEventListener("click", () => {
+      if (!requireAdmin($("editorMsg")) || !sel) return;
+      const c = calc({ totalAmount: $("eTotal").value, payments: editPays });
+      const payload = {
+        custName: $("eName").value.trim(),
+        service: $("eService").value,
+        status: $("eStatus").value,
+        trackingCode: sel.trackingCode || "",
+        details: $("eDetails").value.trim(),
+        adminNotes: $("eNotes").value.trim(),
+        total: c.total,
+        paid: c.paid,
+        bal: c.bal,
+        tone: $("aiWaTone").value
+      };
+      withLoading($("aiWaGenBtn"), "संदेश तयार होत आहे...", async () => {
+        try {
+          const data = await callAiProxy("/api/whatsapp-message", payload, { requireAuth: true });
+          $("aiWaText").value = data.message || "";
+          $("aiWaBox").classList.remove("hidden");
+          $("aiWaBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          message($("editorMsg"), "AI WhatsApp संदेश तयार झाला! पाठवण्यापूर्वी तपासून घ्या.", "success");
+        } catch (err) {
+          message($("editorMsg"), err.message || "संदेश तयार झाला नाही.", "error", true);
+        }
+      });
+    });
+
+    $("aiWaCopyBtn").addEventListener("click", async () => {
+      const text = $("aiWaText").value.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("संदेश कॉपी झाला!", "success");
+      } catch (e) {
+        $("aiWaText").select();
+        showToast("कृपया मजकूर मॅन्युअली कॉपी करा.", "info");
+      }
+    });
+
+    $("aiWaSendBtn").addEventListener("click", () => {
+      if (!requireAdmin($("editorMsg"))) return;
+      const phone = normalizePhone($("ePhone").value);
+      if (!isValidIndianPhone(phone)) {
+        message($("editorMsg"), "वैध १० अंकी मोबाईल नंबर उपलब्ध नाही.", "error", true);
+        return;
+      }
+      const text = $("aiWaText").value.trim();
+      if (!text) {
+        message($("editorMsg"), "आधी AI संदेश तयार करा किंवा मजकूर लिहा.", "error");
+        return;
+      }
+      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+
+    $("aiWaCloseBtn").addEventListener("click", () => $("aiWaBox").classList.add("hidden"));
+
+    // Feature 4: कामाचे/चौकशीचे आपोआप वर्गीकरण (gemini-decision-2)
+    function normalizeTriageResult(d) {
+      return {
+        requestType: String(d.requestType || "other"),
+        requestTypeLabelMr: String(d.requestTypeLabelMr || "इतर सेवा"),
+        requestTypeConfidence: Number(d.requestTypeConfidence) || 0,
+        urgencyScore: Number(d.urgencyScore) || 0,
+        urgencyLevel: Math.max(0, Math.min(3, Number(d.urgencyLevel) || 0)),
+        urgencyLabelMr: String(d.urgencyLabelMr || "सामान्य"),
+        urgencyConfidence: Number(d.urgencyConfidence) || 0,
+        urgencyTopProb: Number(d.urgencyTopProb) || 0,
+        needsFollowup: Boolean(d.needsFollowup),
+        needsFollowupProb: Number(d.needsFollowupProb) || 0,
+        model: String(d.model || "gemini-decision-2"),
+        classifiedAt: new Date().toISOString()
+      };
+    }
+
+    async function classifyAndSaveAdminJob(job, btn = null) {
+      if (!requireAdmin($("adminMsg")) || !job || job.isNew) return;
+      const run = async () => {
+        try {
+          const data = await callAiProxy("/api/classify-job", {
+            service: job.service || "",
+            details: job.details || "",
+            customerRemarks: job.customerRemarks || ""
+          }, { requireAuth: true });
+          const aiTriage = normalizeTriageResult(data);
+          await updateDoc(doc(db, "jobs", job.id), { aiTriage, updatedAt: serverTimestamp() });
+          job.aiTriage = aiTriage;
+          if (sel && sel.id === job.id) {
+            sel.aiTriage = aiTriage;
+            if ($("eAiTriage")) $("eAiTriage").innerHTML = aiTriageBadgeHtml(sel);
+          }
+          renderAdminJobs();
+          showToast(`वर्गीकरण पूर्ण: ${aiTriage.requestTypeLabelMr} • ${aiTriage.urgencyLabelMr}`, "success");
+        } catch (err) {
+          message($("adminMsg"), err.message || "वर्गीकरण झाले नाही.", "error", true);
+        }
+      };
+      if (btn) await withLoading(btn, "...", run);
+      else await run();
+    }
+
+    $("custAiClassifyBtn").addEventListener("click", () => {
+      const box = $("custAiTriagePreview");
+      const service = $("jService").value;
+      const details = $("jDetails").value.trim();
+      const customerRemarks = $("jRemarks").value.trim();
+      if (details.length < 3 && !customerRemarks) {
+        message($("customerMsg"), "तपासणीसाठी कृपया कामाचे थोडक्यात तपशील लिहा.", "error");
+        return;
+      }
+      withLoading($("custAiClassifyBtn"), "तपासत आहे...", async () => {
+        try {
+          const data = await callAiProxy("/api/classify-job", { service, details, customerRemarks }, { requireAuth: true });
+          const t = normalizeTriageResult(data);
+          box.className = "ai-doc-result";
+          box.innerHTML = aiTriageBadgeHtml({ aiTriage: t });
+        } catch (err) {
+          box.className = "ai-doc-result bad";
+          box.textContent = err.message || "वर्गीकरण पूर्ण झाले नाही.";
+        }
+      });
+    });
+
+    $("aiClassifyJobBtn").addEventListener("click", () => {
+      if (!requireAdmin($("editorMsg")) || !sel) return;
+      withLoading($("aiClassifyJobBtn"), "वर्गीकरण सुरू...", async () => {
+        try {
+          const data = await callAiProxy("/api/classify-job", {
+            service: $("eService").value,
+            details: $("eDetails").value.trim(),
+            customerRemarks: $("eRemarks").value.trim()
+          }, { requireAuth: true });
+          const aiTriage = normalizeTriageResult(data);
+          sel.aiTriage = aiTriage;
+          $("eAiTriage").innerHTML = aiTriageBadgeHtml(sel);
+          if (!sel.isNew) {
+            await updateDoc(doc(db, "jobs", sel.id), { aiTriage, updatedAt: serverTimestamp() });
+            const existing = allJobs.find(x => x.id === sel.id);
+            if (existing) existing.aiTriage = aiTriage;
+            renderAdminJobs();
+          }
+          message($("editorMsg"), `वर्गीकरण जतन झाले: ${aiTriage.requestTypeLabelMr} • ${aiTriage.urgencyLabelMr}`, "success", true);
+        } catch (err) {
+          message($("editorMsg"), err.message || "वर्गीकरण पूर्ण झाले नाही.", "error", true);
+        }
+      });
+    });
+
+    $("aiBulkClassifyBtn").addEventListener("click", () => {
+      if (!requireAdmin($("adminMsg"))) return;
+      const targets = (visibleAdminJobsList.length ? visibleAdminJobsList : allJobs).filter(j => !j.aiTriage);
+      if (!targets.length) {
+        message($("adminMsg"), "दिसणाऱ्या सर्व कामांचे AI वर्गीकरण आधीच झाले आहे.", "info", true);
+        return;
+      }
+      const batch = targets.slice(0, 10);
+      if (!confirm(`${batch.length} कामांचे AI वर्गीकरण (gemini-decision-2) करायचे आहे का?`)) return;
+      withLoading($("aiBulkClassifyBtn"), "वर्गीकरण सुरू...", async () => {
+        let done = 0, fail = 0;
+        for (const job of batch) {
+          try {
+            const data = await callAiProxy("/api/classify-job", {
+              service: job.service || "",
+              details: job.details || "",
+              customerRemarks: job.customerRemarks || ""
+            }, { requireAuth: true });
+            const aiTriage = normalizeTriageResult(data);
+            await updateDoc(doc(db, "jobs", job.id), { aiTriage, updatedAt: serverTimestamp() });
+            job.aiTriage = aiTriage;
+            done++;
+          } catch (e) {
+            fail++;
+            if (fail === 1 && !getAiProxyUrl()) {
+              message($("adminMsg"), e.message, "error", true);
+              return;
+            }
+          }
+        }
+        renderAdminJobs();
+        message(
+          $("adminMsg"),
+          `AI वर्गीकरण पूर्ण: ${done} यशस्वी${fail ? `, ${fail} अयशस्वी` : ""}${targets.length > batch.length ? ` (उर्वरित ${targets.length - batch.length} साठी पुन्हा दाबा)` : ""}.`,
+          fail ? "error" : "success",
+          true
+        );
+      });
+    });
+
+    // Admin AI Proxy URL Settings
+    $("aiProxySaveBtn").addEventListener("click", () => {
+      if (!requireAdmin($("aiSettingsMsg"))) return;
+      const raw = $("aiProxyUrlInput").value.trim();
+      const norm = normalizeProxyUrl(raw);
+      if (raw && !norm) {
+        message($("aiSettingsMsg"), "कृपया वैध https:// Worker URL टाका.", "error");
+        return;
+      }
+      try {
+        if (norm) localStorage.setItem(AI_PROXY_STORAGE_KEY, norm);
+        else localStorage.removeItem(AI_PROXY_STORAGE_KEY);
+      } catch (e) {}
+      $("aiProxyUrlInput").value = norm;
+      message($("aiSettingsMsg"), norm ? "AI Proxy URL सेव्ह झाला!" : "AI Proxy URL काढला गेला.", "success", true);
+    });
+
+    $("aiProxyClearBtn").addEventListener("click", () => {
+      if (!requireAdmin($("aiSettingsMsg"))) return;
+      try { localStorage.removeItem(AI_PROXY_STORAGE_KEY); } catch (e) {}
+      syncAiSettingsInput();
+      message($("aiSettingsMsg"), "सेव्ह केलेला URL काढला गेला.", "info");
+    });
+
+    $("aiProxyTestBtn").addEventListener("click", () => {
+      if (!requireAdmin($("aiSettingsMsg"))) return;
+      const norm = normalizeProxyUrl($("aiProxyUrlInput").value) || getAiProxyUrl();
+      if (!norm) {
+        message($("aiSettingsMsg"), "आधी Worker URL टाका.", "error");
+        return;
+      }
+      withLoading($("aiProxyTestBtn"), "तपासत आहे...", async () => {
+        try {
+          const res = await fetch(`${norm}/health`);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error("Health check अयशस्वी.");
+          const statusMsg = data.configured && data.authConfigured
+            ? "✅ Worker सुरू आहे आणि GEMINI_API_KEY + Firebase Auth सेट आहे!"
+            : "⚠️ Worker सुरू आहे, पण काही secrets सेट नाहीत.";
+          message($("aiSettingsMsg"), statusMsg, data.configured && data.authConfigured ? "success" : "info", true);
+        } catch (err) {
+          message($("aiSettingsMsg"), "कनेक्शन त्रुटी: Worker URL किंवा CORS तपासा.", "error", true);
+        }
+      });
     });
   </script>
 </body>

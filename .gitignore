@@ -1,13 +1,17 @@
 # Secrets - never commit these
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 *.pem
 *.key
 serviceAccount*.json
 *-service-account*.json
 firebase-adminsdk*.json
 
-# Firebase local files
+# Cloudflare / Firebase local files
+.wrangler/
 .firebase/
 firebase-debug.log*
 
