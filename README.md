@@ -19,3 +19,13 @@
 - `SHOP_HOURS`: केंद्राची सुरू/बंद होण्याची वेळ
 - `NOTICES`: वरच्या सूचना पट्टीतील संदेश
 - `SERVICES`: सेवा व लागणारी कागदपत्रे
+- `AI_PROXY_URL`: Gemini AI साठी तुमचा Cloudflare Worker URL (येथे कधीही `GEMINI_API_KEY` ठेवू नका!)
+
+## Gemini AI फीचर्स (`gemini-worker/`)
+1. **मराठी AI सेवा सहाय्यक** (`gemini-helium`) — सेवा, कागदपत्रे व वेळेविषयी मराठीत झटपट उत्तरे
+2. **कागदपत्र तपासणी** (`gemini-helium` multimodal) — अपलोड केलेल्या फोटो/PDF ची स्पष्टता व योग्यता तपासणी
+3. **Admin WhatsApp संदेश जनरेटर** (`gemini-helium`) — अर्जाच्या स्थितीनुसार तयार मराठी संदेश (फक्त Admin)
+4. **जॉब वर्गीकरण व तातडी** (`gemini-decision-2`) — कामाचा प्रकार, तातडी व फॉलोअप आपोआप ओळखणे
+
+### AI सुरू करण्यासाठी
+`gemini-worker/README.md` मधील पायऱ्या वापरून Worker Cloudflare वर deploy करा आणि मिळालेला URL Admin Panel मधील **AI सेटिंग्ज** मध्ये (किंवा `index.html` मधील `AI_PROXY_URL` मध्ये) टाका. `firestore.rules` मध्ये कोणताही बदल करण्याची गरज नाही.

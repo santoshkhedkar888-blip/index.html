@@ -1,0 +1,12 @@
+# Exclude non-site files from Cloudflare Workers Static Assets
+gemini-worker
+.github
+.gitignore
+.git
+.assetsignore
+wrangler.jsonc
+firestore.rules
+storage.rules
+README.md
+SECURITY.md
+qrcodejs.LICENSE
