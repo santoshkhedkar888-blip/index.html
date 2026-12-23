@@ -3,8 +3,8 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-# तुमची live GitHub Pages origin (comma-separated). Local चाचणीसाठी localhost जोडू शकता.
-ALLOWED_ORIGINS = "https://santoshkhedkar888-blip.github.io"
+# तुमची live GitHub Pages व Cloudflare Workers origins (comma-separated).
+ALLOWED_ORIGINS = "https://santoshkhedkar888-blip.github.io,https://sk-computer.santoshkhedkar888.workers.dev"
 FIREBASE_PROJECT_ID = "sk-computer-53668"
 
 # खालील दोन्ही secrets `wrangler secret put` ने सेट करा (या फाइलमध्ये कधीही लिहू नका!):

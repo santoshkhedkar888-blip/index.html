@@ -1614,7 +1614,7 @@
     const SHOP_UPI_ID = "santoshkhedkar@ybl";
     const SHOP_NAME = "SK Computer";
     // Gemini AI Proxy (Cloudflare Worker URL). येथे कधीही GEMINI_API_KEY ठेवू नका!
-    const AI_PROXY_URL = "";
+    const AI_PROXY_URL = "https://sk-computer-gemini-proxy.santoshkhedkar888.workers.dev";
     const AI_PROXY_STORAGE_KEY = "sk_ai_proxy_url";
     const ALLOWED_STATUSES = ["Pending", "Processing", "Completed", "Cancelled"];
     const ALLOWED_PAY_MODES = ["रोख", "UPI", "इतर"];
@@ -2727,6 +2727,10 @@
 
           $("jDetails").value = "";
           $("jRemarks").value = "";
+          if ($("custAiTriagePreview")) {
+            $("custAiTriagePreview").className = "ai-doc-result hidden";
+            $("custAiTriagePreview").textContent = "";
+          }
           renderDocSlots();
           await loadJobs();
           message($("customerMsg"), `काम यशस्वीरित्या नोंदवले गेले! Tracking Code: ${trackingCode}`, "success", true);
@@ -3283,6 +3287,7 @@
         payments: payCheck.payments,
         paidAmount: payCheck.paid,
         paymentStatus: payCheck.ps,
+        ...(sel.aiTriage ? { aiTriage: sel.aiTriage } : {}),
         updatedAt: serverTimestamp()
       };
       const wasCompleted = sel.status === "Completed";

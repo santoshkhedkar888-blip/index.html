@@ -26,9 +26,10 @@
    ```bash
    npx wrangler deploy
    ```
-4. मिळालेला Worker URL (उदा. `https://sk-computer-gemini-proxy.<account>.workers.dev`):
-   - **पर्याय A:** Admin Panel मधील **AI सेटिंग्ज** मध्ये पेस्ट करून **Save** करा (लगेच टेस्ट करण्यासाठी).
-   - **पर्याय B:** सर्व ग्राहकांसाठी कायमचा चालू करण्यासाठी `index.html` मधील `AI_PROXY_URL` मध्ये पेस्ट करून `main` वर commit करा.
+4. **सध्याचा deployed Worker URL:** `https://sk-computer-gemini-proxy.santoshkhedkar888.workers.dev`
+   - `index.html` मधील `AI_PROXY_URL` हा आधीच या URL वर सेट आहे.
+   - हवा असल्यास Admin Panel मधील **AI सेटिंग्ज** मध्ये दुसरा URL देऊन तपासू शकता.
+   - फक्त Cloudflare Dashboard → Workers → `sk-computer-gemini-proxy` → Settings → Variables and Secrets मध्ये नवीन **`GEMINI_API_KEY`** secret जोडा (Firebase project/web config आधीच सेट आहे).
 
 ## सुरक्षा नोंदी
 - `ALLOWED_ORIGINS` मध्ये फक्त तुमच्या साइटचा domain ठेवा.
