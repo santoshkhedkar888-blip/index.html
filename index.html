@@ -1867,20 +1867,48 @@
       return typeof p === "string" && p.length <= 300 && /^customer_docs\/[^/]+\/[^/]+$/.test(p) ? p : "";
     }
 
+    // फक्त त्याच ग्राहकाच्या फोल्डरमधील फाइल
+    function ownDocPath(p, ownerUid) {
+      const path = safeDocPath(p);
+      return path && ownerUid && path.startsWith(`customer_docs/${ownerUid}/`) ? path : "";
+    }
+
+    // फक्त आपल्या Firebase Storage मधील लिंक (बाहेरच्या साईटच्या लिंक दाखवत नाही)
+    function safeStorageUrl(u) {
+      const href = safeUrl(u);
+      if (!href) return "";
+      const x = new URL(href);
+      const ours = /^\/v0\/b\/sk-computer-53668\.(firebasestorage\.app|appspot\.com)\/o\//.test(x.pathname);
+      return x.hostname === "firebasestorage.googleapis.com" && ours ? href : "";
+    }
+
     function jobDocs(j) {
       const out = [];
       (Array.isArray(j.documents) ? j.documents : []).slice(0, MAX_DOCS_PER_JOB).forEach(d => {
         const label = String((d && d.label) || "कागदपत्र").slice(0, 80);
-        const path = safeDocPath(d && d.path);
+        const path = ownDocPath(d && d.path, j.ownerUid);
         if (path) { out.push({ label, path }); return; }
-        const url = safeUrl(d && (d.url || d.documentUrl));
+        const url = safeStorageUrl(d && (d.url || d.documentUrl));
         if (url) out.push({ label, url });
       });
-      const old = safeUrl(j.documentUrl);
+      const old = safeStorageUrl(j.documentUrl);
       if (old && !out.some(d => d.url === old) && out.length < MAX_DOCS_PER_JOB) {
         out.push({ label: "कागदपत्र", url: old });
       }
       return out;
+    }
+
+    // काम हटवताना त्याची कागदपत्रे Storage मधूनही हटवतो
+    async function deleteJobFiles(j, otherJobs) {
+      const keyOf = d => d.path || d.url;
+      const shared = new Set(otherJobs.flatMap(o => jobDocs(o).map(keyOf)));
+      await Promise.all(jobDocs(j).filter(d => !shared.has(keyOf(d))).map(async d => {
+        try {
+          await deleteObject(sRef(storage, keyOf(d)));
+        } catch (e) {
+          if (e.code !== "storage/object-not-found") throw e;
+        }
+      }));
     }
 
     function docLinksHtml(j) {
@@ -3094,11 +3122,14 @@
     // Admin Delete Job (सुरक्षित दुहेरी पुष्टीकरणासह)
     $("deleteJobBtn").addEventListener("click", () => {
       if (!requireAdmin($("editorMsg")) || !sel || sel.isNew) return;
-      if (!confirm(`"${sel.custName || "ग्राहक"} — ${sel.service || "काम"}" हे जॉब कार्ड कायमचे हटवायचे आहे का?`)) return;
+      if (!confirm(`"${sel.custName || "ग्राहक"} — ${sel.service || "काम"}" हे जॉब कार्ड आणि त्याची कागदपत्रे कायमची हटवायची आहेत का?`)) return;
       const targetId = sel.id;
       const targetTrack = sel.trackingCode;
+      const targetJob = sel;
       withLoading($("deleteJobBtn"), "हटवत आहे...", async () => {
         try {
+          // आधी फाइल्स: त्या हटल्या नाहीत तर कार्ड राहते आणि पुन्हा प्रयत्न करता येतो
+          await deleteJobFiles(targetJob, allJobs.filter(x => x.id !== targetId));
           await deleteDoc(doc(db, "jobs", targetId));
           if (targetTrack) {
             try { await deleteDoc(doc(db, "public_tracking", String(targetTrack).toUpperCase())); } catch (e) {}
