@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "design-board",
+      "displayName": "Design Board",
+      "description": "Create and move planning tasks across a To do, In progress, and Done board.",
+      "actions": [
+        {
+          "name": "add_task",
+          "description": "Add a task to a board column.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "column": { "type": "string", "enum": ["todo", "doing", "done"] }
+            },
+            "required": ["title"]
+          }
+        },
+        {
+          "name": "move_task",
+          "description": "Move a task to another board column.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "column": { "type": "string", "enum": ["todo", "doing", "done"] }
+            },
+            "required": ["id", "column"]
+          }
+        },
+        {
+          "name": "delete_task",
+          "description": "Delete a task from the board.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" }
+            },
+            "required": ["id"]
+          }
+        }
+      ]
+    }
+  ]
+}
