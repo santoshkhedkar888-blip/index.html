@@ -1996,7 +1996,7 @@
         "auth/network-request-failed": "इंटरनेट कनेक्शन तपासा.",
         "permission-denied": "परवानगी नाही. (ईमेल व्हेरिफाय केला आहे का? Rules तपासा.)",
         "storage/unauthorized": "फाइल अपलोड परवानगी नाकारली गेली."
-      })[c] || "काहीतरी त्रुटी आली. पुन्हा प्रयत्न करा.";
+      })[c] || ("काहीतरी त्रुटी आली. पुन्हा प्रयत्न करा." + (c ? " (कोड: " + c + ")" : ""));
     }
 
     function buildUpiUrl(amount, note = "SK Computer Payment") {
