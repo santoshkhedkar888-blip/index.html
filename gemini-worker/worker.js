@@ -202,7 +202,7 @@ async function verifyFirebaseUser(request, env, { requireAdmin = false } = {}) {
   if (adminRes.ok) {
     const doc = await adminRes.json().catch(() => ({}));
     const activeVal = doc?.fields?.active?.booleanValue;
-    isAdmin = activeVal !== false;
+    isAdmin = activeVal === true;
   }
 
   if (requireAdmin && !isAdmin) {
@@ -493,7 +493,7 @@ export default {
 
     const origin = request.headers.get("Origin") || "";
     const allowedOrigins = getAllowedOrigins(env);
-    if (origin && !allowedOrigins.includes(origin)) {
+    if (!allowedOrigins.includes(origin)) {
       return jsonResponse({ error: "Origin allowed नाही." }, 403, corsHeaders);
     }
 
