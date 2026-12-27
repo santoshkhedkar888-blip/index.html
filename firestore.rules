@@ -408,7 +408,7 @@ service cloud.firestore {
         && hasTokenEmail()
         && isValidEmailFormat(data.custEmail)
         && data.custEmail == request.auth.token.email
-        && isValidCustomerService(data.service)
+        && isValidCustomerService(data['service'])
         && data.details is string && data.details.size() >= 5 && data.details.size() <= 1000 && data.details.matches('(?s).*\\S.*')
         && (!('customerRemarks' in data) || (data.customerRemarks is string && data.customerRemarks.size() <= 500))
         && data.status == 'Pending'
@@ -437,7 +437,7 @@ service cloud.firestore {
         && (!('custPhone' in data) || data.custPhone == '' || isValidIndianPhone(data.custPhone))
         && (!('custEmail' in data) || data.custEmail == '' || isValidEmailFormat(data.custEmail))
         && (!('ownerUid' in data) || data.ownerUid == '' || isValidUid(data.ownerUid))
-        && (!('service' in data) || (data.service is string && data.service.size() >= 1 && data.service.size() <= 100))
+        && (!('service' in data) || (data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 100))
         && (!('details' in data) || (data.details is string && data.details.size() <= 2000))
         && (!('customerRemarks' in data) || (data.customerRemarks is string && data.customerRemarks.size() <= 1000))
         && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
@@ -492,7 +492,7 @@ service cloud.firestore {
         && d.maskedName is string && d.maskedName.size() >= 1 && d.maskedName.size() <= 60
         && (d.maskedName == 'ग्राहक' || d.maskedName.matches('^[^\\s@0-9./\\\\*]{1,6}\\*\\*\\*( [^\\s@0-9./\\\\*]{1,6}\\*\\*\\*){0,2}$'))
         && !d.maskedName.matches('(?s).*(@|[0-9]{6,}|\\n|\\r).*')
-        && d.service is string && d.service.size() >= 1 && d.service.size() <= 100
+        && d['service'] is string && d['service'].size() >= 1 && d['service'].size() <= 100
         && isValidStatus(d.status)
         && isValidPaymentStatus(d.paymentStatus)
         && d.updatedAt is timestamp;
@@ -505,7 +505,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/jobs/$(d.jobId))
         && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.get('ownerUid', '') == request.auth.uid
         && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.get('trackingCode', '') == code
-        && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.get('service', '') == d.service;
+        && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.get('service', '') == d['service'];
     }
 
     // ---------- Counter Validation (सध्या client वापरत नाही; भविष्यातील वापरासाठी मर्यादित) ----------
