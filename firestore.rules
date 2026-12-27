@@ -2,98 +2,352 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
+    // ---------- Core Auth & Helper Functions ----------
+    function signedIn() {
       return request.auth != null;
     }
 
-    function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+    // अत्यंत महत्त्वाचे: admins/{uid} मध्ये active: true (boolean) असणे अनिवार्य
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.get('active', false) == true;
     }
 
-    // फक्त सक्रिय (active != false) Admin लाच पूर्ण परवानगी
-    function isActiveAdmin() {
-      return isSignedIn() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active != false;
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true;
     }
 
-    // 1. Admins Collection (फक्त स्वतःचे स्टेटस वाचता येईल, बदल फक्त Firebase Console मधून)
+    function isValidIndianPhone(phone) {
+      return phone is string && phone.matches('^[6-9][0-9]{9}$');
+    }
+
+    function isValidUid(uid) {
+      return uid is string && uid.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+
+    function isValidStatus(st) {
+      return st in ['Pending', 'Processing', 'In Progress', 'Completed', 'Delivered', 'Cancelled'];
+    }
+
+    function isValidPaymentStatus(ps) {
+      return ps in ['Unpaid', 'Partial', 'Paid'];
+    }
+
+    function isValidTrackingCode(code) {
+      return code is string && code.matches('^[A-Z0-9_-]{6,40}$');
+    }
+
+    function isValidIsoDate(d) {
+      return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    // ---------- Payments Validation ----------
+    function validAmounts(data) {
+      return data.totalAmount is number
+        && data.paidAmount is number
+        && data.totalAmount >= 0 && data.totalAmount <= 1000000
+        && data.paidAmount >= 0 && data.paidAmount <= data.totalAmount
+        && (!('payments' in data) || (data.payments is list && data.payments.size() <= 50))
+        && (!('paymentStatus' in data) || (
+          (data.totalAmount > 0 && math.abs(data.totalAmount - data.paidAmount) < 0.005 && data.paymentStatus == 'Paid')
+          || (data.paidAmount > 0 && (data.totalAmount - data.paidAmount) >= 0.005 && data.paymentStatus == 'Partial')
+          || (data.paidAmount == 0 && data.paymentStatus == 'Unpaid')
+        ));
+    }
+
+    // ---------- Documents Validation (storage.rules शी पूर्ण सुसंगत) ----------
+    function isSafeDocFileName(name) {
+      return name is string
+        && name.size() > 0
+        && name.size() <= 160
+        && name.matches('(?i)^[A-Za-z0-9_-][A-Za-z0-9._-]{0,155}\\.(jpe?g|png|webp|pdf)$');
+    }
+
+    function isValidStoragePath(p) {
+      return p is string
+        && p.split('/').size() == 3
+        && (
+          (p.split('/')[0] == 'jobs' && isValidIndianPhone(p.split('/')[1]))
+          || (p.split('/')[0] == 'customer_docs' && isValidUid(p.split('/')[1]))
+        )
+        && isSafeDocFileName(p.split('/')[2]);
+    }
+
+    // ग्राहकासाठी फक्त त्याच्या स्वतःच्या UID मधील पाथच मान्य
+    function isCustomerOwnStoragePath(p, uid) {
+      return p is string
+        && isValidUid(uid)
+        && p.split('/').size() == 3
+        && p.split('/')[0] == 'customer_docs'
+        && p.split('/')[1] == uid
+        && isSafeDocFileName(p.split('/')[2]);
+    }
+
+    function isValidStorageUrl(u) {
+      return u is string
+        && u.size() <= 1000
+        && u.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/sk-computer-53668\\.(firebasestorage\\.app|appspot\\.com)/o/.*');
+    }
+
+    function validDocument(data) {
+      return (!('documentPath' in data) || data.documentPath == '' || isValidStoragePath(data.documentPath))
+        && (!('documentUrl' in data) || data.documentUrl == '' || isValidStorageUrl(data.documentUrl));
+    }
+
+    function validDocumentEntry(entry) {
+      return entry is map
+        && entry.keys().hasOnly(['label', 'category', 'path', 'url', 'documentPath', 'documentUrl', 'uploadedAt', 'uploadedBy'])
+        && (!('label' in entry) || (entry.label is string && entry.label.size() <= 100))
+        && (!('category' in entry) || (entry.category is string && entry.category.size() <= 60))
+        && (!('uploadedAt' in entry) || (entry.uploadedAt is string && entry.uploadedAt.size() <= 40))
+        && (!('uploadedBy' in entry) || entry.uploadedBy in ['customer', 'admin'])
+        && (!('path' in entry) || entry.path == '' || isValidStoragePath(entry.path))
+        && (!('url' in entry) || entry.url == '' || isValidStorageUrl(entry.url))
+        && (!('documentUrl' in entry) || entry.documentUrl == '' || isValidStorageUrl(entry.documentUrl))
+        && (!('documentPath' in entry) || entry.documentPath == '' || isValidStoragePath(entry.documentPath))
+        && (
+          ('path' in entry && entry.path is string && entry.path != '')
+          || ('url' in entry && entry.url is string && entry.url != '')
+          || ('documentPath' in entry && entry.documentPath is string && entry.documentPath != '')
+          || ('documentUrl' in entry && entry.documentUrl is string && entry.documentUrl != '')
+        );
+    }
+
+    function validCustomerDocumentEntry(entry, uid) {
+      return validDocumentEntry(entry)
+        && (!('uploadedBy' in entry) || entry.uploadedBy == 'customer')
+        && (!('path' in entry) || entry.path == '' || isCustomerOwnStoragePath(entry.path, uid))
+        && (!('documentPath' in entry) || entry.documentPath == '' || isCustomerOwnStoragePath(entry.documentPath, uid))
+        && (!('url' in entry) || entry.url == '')
+        && (!('documentUrl' in entry) || entry.documentUrl == '');
+    }
+
+    function validDocuments(data) {
+      return !('documents' in data)
+        || (data.documents is list && data.documents.size() <= 10
+          && (data.documents.size() < 1 || validDocumentEntry(data.documents[0]))
+          && (data.documents.size() < 2 || validDocumentEntry(data.documents[1]))
+          && (data.documents.size() < 3 || validDocumentEntry(data.documents[2]))
+          && (data.documents.size() < 4 || validDocumentEntry(data.documents[3]))
+          && (data.documents.size() < 5 || validDocumentEntry(data.documents[4]))
+          && (data.documents.size() < 6 || validDocumentEntry(data.documents[5]))
+          && (data.documents.size() < 7 || validDocumentEntry(data.documents[6]))
+          && (data.documents.size() < 8 || validDocumentEntry(data.documents[7]))
+          && (data.documents.size() < 9 || validDocumentEntry(data.documents[8]))
+          && (data.documents.size() < 10 || validDocumentEntry(data.documents[9])));
+    }
+
+    function validCustomerDocuments(data, uid) {
+      return !('documents' in data)
+        || (data.documents is list && data.documents.size() <= 10
+          && (data.documents.size() < 1 || validCustomerDocumentEntry(data.documents[0], uid))
+          && (data.documents.size() < 2 || validCustomerDocumentEntry(data.documents[1], uid))
+          && (data.documents.size() < 3 || validCustomerDocumentEntry(data.documents[2], uid))
+          && (data.documents.size() < 4 || validCustomerDocumentEntry(data.documents[3], uid))
+          && (data.documents.size() < 5 || validCustomerDocumentEntry(data.documents[4], uid))
+          && (data.documents.size() < 6 || validCustomerDocumentEntry(data.documents[5], uid))
+          && (data.documents.size() < 7 || validCustomerDocumentEntry(data.documents[6], uid))
+          && (data.documents.size() < 8 || validCustomerDocumentEntry(data.documents[7], uid))
+          && (data.documents.size() < 9 || validCustomerDocumentEntry(data.documents[8], uid))
+          && (data.documents.size() < 10 || validCustomerDocumentEntry(data.documents[9], uid)));
+    }
+
+    // ---------- Customer Profile Validation ----------
+    function validCustomerProfile(data) {
+      return data.keys().hasAll(['name', 'phone', 'address', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'phone', 'address', 'email', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && isValidIndianPhone(data.phone)
+        && data.address is string && data.address.size() <= 300
+        && request.auth.token.email is string
+        && data.email == request.auth.token.email;
+    }
+
+    // ---------- Customer Job Validation ----------
+    function validCustomerJob(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'custName', 'custPhone', 'custEmail', 'service', 'details',
+          'status', 'totalAmount', 'paidAmount', 'paymentStatus', 'payments',
+          'adminNotes', 'consentAccepted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'trackingCode', 'custName', 'custPhone', 'custEmail',
+          'service', 'details', 'customerRemarks', 'documentUrl', 'documentPath',
+          'documents', 'status', 'totalAmount', 'paidAmount', 'paymentStatus',
+          'payments', 'adminNotes', 'consentAccepted', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerUid == request.auth.uid
+        && (!('trackingCode' in data) || isValidTrackingCode(data.trackingCode))
+        && data.custName is string && data.custName.size() >= 2 && data.custName.size() <= 100
+        && isValidIndianPhone(data.custPhone)
+        && request.auth.token.email is string
+        && data.custEmail is string && data.custEmail == request.auth.token.email
+        && data.service is string && data.service.size() > 0 && data.service.size() <= 100
+        && data.details is string && data.details.size() >= 5 && data.details.size() <= 1000
+        && (!('customerRemarks' in data) || (data.customerRemarks is string && data.customerRemarks.size() <= 500))
+        && data.status == 'Pending'
+        && data.totalAmount == 0 && data.paidAmount == 0
+        && data.paymentStatus == 'Unpaid'
+        && data.payments is list && data.payments.size() == 0
+        && data.adminNotes == ''
+        && data.consentAccepted == true
+        && data.createdAt == request.time
+        && data.updatedAt == request.time
+        && (!('documentPath' in data) || data.documentPath == '' || isCustomerOwnStoragePath(data.documentPath, request.auth.uid))
+        && (!('documentUrl' in data) || data.documentUrl == '')
+        && validCustomerDocuments(data, request.auth.uid);
+    }
+
+    // ---------- Admin Job, Bulk Status & Expense Validation ----------
+    function validAdminJob(data) {
+      return (!('custName' in data) || (data.custName is string && data.custName.size() >= 1 && data.custName.size() <= 100))
+        && (!('custPhone' in data) || data.custPhone == '' || isValidIndianPhone(data.custPhone))
+        && (!('custEmail' in data) || (data.custEmail is string && data.custEmail.size() <= 120))
+        && (!('ownerUid' in data) || (data.ownerUid is string && data.ownerUid.size() <= 128))
+        && (!('service' in data) || (data.service is string && data.service.size() <= 100))
+        && (!('details' in data) || (data.details is string && data.details.size() <= 2000))
+        && (!('customerRemarks' in data) || (data.customerRemarks is string && data.customerRemarks.size() <= 1000))
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
+        && (!('status' in data) || isValidStatus(data.status))
+        && (!('trackingCode' in data) || data.trackingCode == '' || isValidTrackingCode(data.trackingCode))
+        && validAmounts(data)
+        && validDocument(data)
+        && validDocuments(data);
+    }
+
+    function validBulkStatusUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && isValidStatus(request.resource.data.status)
+        && (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt is timestamp);
+    }
+
+    function validExpense(d) {
+      return d.keys().hasOnly(['title', 'category', 'amount', 'mode', 'date', 'note', 'adminUid', 'createdAt', 'updatedAt'])
+        && d.title is string && d.title.size() >= 2 && d.title.size() <= 120
+        && d.category is string && d.category.size() >= 2 && d.category.size() <= 60
+        && d.amount is number && d.amount > 0 && d.amount <= 1000000
+        && d.mode in ['रोख', 'UPI', 'इतर']
+        && isValidIsoDate(d.date)
+        && (!('note' in d) || (d.note is string && d.note.size() <= 300))
+        && d.adminUid == request.auth.uid
+        && (!('createdAt' in d) || d.createdAt is timestamp)
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
+    // ---------- Public Tracking Validation (Job-linked & PII-Free) ----------
+    function validPublicTracking(code, d) {
+      return d.keys().hasOnly(['trackingCode', 'jobId', 'maskedName', 'service', 'status', 'paymentStatus', 'updatedAt'])
+        && isValidTrackingCode(code)
+        && d.trackingCode == code
+        && (!('jobId' in d) || (d.jobId is string && d.jobId.size() >= 6 && d.jobId.size() <= 128))
+        && d.maskedName is string && d.maskedName.size() >= 1 && d.maskedName.size() <= 60
+        && d.service is string && d.service.size() >= 1 && d.service.size() <= 100
+        && isValidStatus(d.status)
+        && isValidPaymentStatus(d.paymentStatus)
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
+    function customerOwnsLinkedJob(code, d) {
+      return 'jobId' in d
+        && d.jobId is string
+        && exists(/databases/$(database)/documents/jobs/$(d.jobId))
+        && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.ownerUid == request.auth.uid
+        && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.trackingCode == code
+        && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.service == d.service;
+    }
+
+    // ================= COLLECTIONS =================
+
     match /admins/{uid} {
-      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow get: if signedIn() && request.auth.uid == uid;
       allow list, write: if false;
     }
 
-    // 2. Customers Collection (ग्राहक फक्त स्वतःची माहिती वाचू/बदलू शकतो; Admin सर्व पाहू शकतो)
     match /customers/{uid} {
-      allow read: if isActiveAdmin() || (isSignedIn() && request.auth.uid == uid);
-      allow create, update: if isVerified() && request.auth.uid == uid
-        && request.resource.data.name is string
-        && request.resource.data.name.size() >= 2
-        && request.resource.data.name.size() <= 100
-        && request.resource.data.phone is string
-        && request.resource.data.phone.matches('^[6-9][0-9]{9}$');
-      allow delete: if isActiveAdmin();
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        || (verifiedEmail() && !isAdmin() && request.auth.uid == uid
+          && validCustomerProfile(request.resource.data)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time);
+      allow update: if isAdmin()
+        || (verifiedEmail() && !isAdmin() && request.auth.uid == uid
+          && validCustomerProfile(request.resource.data)
+          && request.resource.data.updatedAt == request.time
+          && (
+            ('createdAt' in resource.data && request.resource.data.createdAt == resource.data.createdAt)
+            || (!('createdAt' in resource.data) && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time))
+          ));
+      allow delete: if isAdmin();
     }
 
-    // 3. Jobs Collection
-    match /jobs/{jobId} {
-      // Admin सर्व कामे पाहू, अपडेट आणि हटवू शकतो
-      allow read, write: if isActiveAdmin();
+    match /jobs/{id} {
+      allow get, list: if isAdmin() || (signedIn() && (
+        resource.data.ownerUid == request.auth.uid
+        || (request.auth.token.phone_number is string
+          && resource.data.custPhone is string
+          && isValidIndianPhone(resource.data.custPhone)
+          && request.auth.token.phone_number == '+91' + resource.data.custPhone)
+      ));
 
-      // ग्राहक फक्त स्वतःची कामे पाहू शकतो
-      allow read: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if (isAdmin() && validAdminJob(request.resource.data))
+        || (verifiedEmail() && !isAdmin() && validCustomerJob(request.resource.data));
 
-      // व्हेरिफायड ग्राहक फक्त नवीन Pending काम नोंदवू शकतो (रक्कम व पेमेंट बदलता येणार नाही)
-      allow create: if isVerified()
-        && request.resource.data.keys().hasOnly([
-          'ownerUid', 'trackingCode', 'custName', 'custPhone', 'custEmail', 'service',
-          'details', 'customerRemarks', 'documentUrl', 'documents', 'status', 'totalAmount',
-          'paidAmount', 'paymentStatus', 'payments', 'adminNotes', 'createdAt', 'updatedAt'
-        ])
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.custEmail == request.auth.token.email
-        && request.resource.data.custName is string
-        && request.resource.data.custName.size() <= 100
-        && request.resource.data.custPhone is string
-        && request.resource.data.custPhone.matches('^[6-9][0-9]{9}$')
-        && request.resource.data.service is string
-        && request.resource.data.service.size() <= 100
-        && request.resource.data.details is string
-        && request.resource.data.details.size() <= 1000
-        && request.resource.data.customerRemarks is string
-        && request.resource.data.customerRemarks.size() <= 500
-        && request.resource.data.trackingCode is string
-        && request.resource.data.trackingCode.size() <= 64
-        && request.resource.data.documentUrl is string
-        && request.resource.data.documentUrl.size() <= 2000
+      allow update: if isAdmin()
+        && (validBulkStatusUpdate() || validAdminJob(request.resource.data));
+
+      allow delete: if isAdmin();
+    }
+
+    match /expenses/{expenseId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && validExpense(request.resource.data)
         && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time
-        && request.resource.data.status == 'Pending'
-        && request.resource.data.totalAmount == 0
-        && request.resource.data.paidAmount == 0
-        && request.resource.data.paymentStatus == 'Unpaid'
-        && request.resource.data.payments is list
-        && request.resource.data.payments.size() == 0
-        && request.resource.data.adminNotes == ''
-        && request.resource.data.documents is list
-        && request.resource.data.documents.size() <= 10;
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin() && validExpense(request.resource.data);
+      allow delete: if isAdmin();
     }
 
-    // 4. Public Tracking Collection (फक्त अचूक कोडने 'get' करता येईल, पूर्ण यादी 'list' बंद)
-    match /public_tracking/{trackingCode} {
-      allow get: if true;
+    // V2.0 मध्ये वापरले जात नाही (public_tracking वापरले जाते)
+    match /publicJobs/{trackId} {
+      allow read, write: if false;
+    }
+
+    match /public_tracking/{code} {
+      allow get: if isValidTrackingCode(code);
       allow list: if false;
-      allow write: if isActiveAdmin();
-
-      // नवीन काम नोंदवताना ग्राहकाला फक्त पहिल्यांदाच Pending ट्रॅकिंग डॉक्युमेंट तयार करता येईल
-      allow create: if isVerified()
-        && !exists(/databases/$(database)/documents/public_tracking/$(trackingCode))
-        && request.resource.data.trackingCode == trackingCode
-        && request.resource.data.status == 'Pending'
-        && request.resource.data.paymentStatus == 'Unpaid';
+      allow create: if validPublicTracking(code, request.resource.data)
+        && (isAdmin() || (verifiedEmail() && !isAdmin()
+          && request.resource.data.status == 'Pending'
+          && request.resource.data.paymentStatus == 'Unpaid'
+          && request.resource.data.updatedAt == request.time
+          && customerOwnsLinkedJob(code, request.resource.data)));
+      allow update: if isAdmin() && validPublicTracking(code, request.resource.data);
+      allow delete: if isAdmin();
     }
 
-    // इतर कोणत्याही कलेक्शनला परवानगी नाही
+    match /activity_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll(['action', 'targetId', 'summary', 'adminEmail', 'adminUid', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['action', 'targetId', 'summary', 'adminEmail', 'adminUid', 'createdAt'])
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.adminEmail is string
+        && (request.resource.data.adminEmail == '' || request.resource.data.adminEmail == request.auth.token.email)
+        && request.resource.data.action is string && request.resource.data.action.size() >= 1 && request.resource.data.action.size() <= 60
+        && request.resource.data.targetId is string && request.resource.data.targetId.size() <= 120
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 300
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /counters/{counterId} {
+      allow read, write: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

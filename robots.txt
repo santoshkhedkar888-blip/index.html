@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /privacy-policy.html
+Allow: /terms.html
+Disallow: /admin.html
+Disallow: /firestore.rules
+Disallow: /storage.rules
+Disallow: /cors.json
+Disallow: /firebase.json
+Disallow: /wrangler.toml
+Disallow: /worker.js
+Disallow: /.github/
+
+Sitemap: https://skcomputer.com/sitemap.xml

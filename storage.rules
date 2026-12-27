@@ -2,37 +2,75 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    function isSignedIn() {
+    function signedIn() {
       return request.auth != null;
     }
 
-    function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true;
     }
 
-    function isActiveAdmin() {
-      return isSignedIn() &&
-        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) &&
-        firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.active != false;
+    // अत्यंत महत्त्वाचे: admins/{uid} मध्ये active: true (boolean) असणे अनिवार्य
+    function isAdmin() {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/admins/$(request.auth.uid)).data.get('active', false) == true;
     }
 
-    match /customer_docs/{uid}/{fileName} {
-      // फक्त संबंधित ग्राहक किंवा Active Admin कागदपत्रे पाहू शकतो
-      allow read: if isActiveAdmin() || (isSignedIn() && request.auth.uid == uid);
+    function isValidIndianPhone(phone) {
+      return phone.matches('^[6-9][0-9]{9}$');
+    }
 
-      // ग्राहक फक्त स्वतःच्या फोल्डरमध्ये 5MB पर्यंतची वैध फाइल अपलोड करू शकतो
-      allow create: if isVerified()
-        && request.auth.uid == uid
-        && request.resource != null
+    function isValidUid(uid) {
+      return uid.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+
+    // फक्त JPG, PNG, WEBP आणि PDF (कमाल 5 MB; कमाल नाव 160 अक्षरे; Extension व MIME जुळणे अनिवार्य)
+    function isAllowedUpload(fileName) {
+      return request.resource != null
         && request.resource.size > 0
         && request.resource.size <= 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|png|webp)|application/pdf');
-
-      // Active Admin, तसेच ग्राहक स्वतःची फाइल हटवू शकतो (काम नोंदवताना त्रुटी आल्यास अपलोड साफ करण्यासाठी)
-      allow delete: if isActiveAdmin() || (isSignedIn() && request.auth.uid == uid);
-      allow update: if false;
+        && fileName.size() <= 160
+        && fileName.matches('(?i)^[A-Za-z0-9_-][A-Za-z0-9._-]{0,155}\\.(jpe?g|png|webp|pdf)$')
+        && (
+          (request.resource.contentType == 'image/jpeg' && fileName.matches('(?i)^.+\\.jpe?g$'))
+          || (request.resource.contentType == 'image/png' && fileName.matches('(?i)^.+\\.png$'))
+          || (request.resource.contentType == 'image/webp' && fileName.matches('(?i)^.+\\.webp$'))
+          || (request.resource.contentType == 'application/pdf' && fileName.matches('(?i)^.+\\.pdf$'))
+        );
     }
 
+    function ownsPhone(phone) {
+      return signedIn()
+        && isValidIndianPhone(phone)
+        && request.auth.token.phone_number is string
+        && request.auth.token.phone_number == '+91' + phone;
+    }
+
+    // 1. Admin / Phone-Auth जॉब कागदपत्रे (list फक्त Admin साठी)
+    match /jobs/{customerPhone}/{fileName} {
+      allow get: if isAdmin() || ownsPhone(customerPhone);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidIndianPhone(customerPhone)
+        && isAllowedUpload(fileName);
+      allow delete: if isAdmin();
+    }
+
+    // 2. ग्राहक पोर्टल कागदपत्रे (व्हेरिफाय केलेला ईमेल आवश्यक; ओव्हरराईट व list ग्राहकासाठी बंद)
+    match /customer_docs/{uid}/{fileName} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if (isAdmin() || (verifiedEmail() && request.auth.uid == uid))
+        && isValidUid(uid)
+        && isAllowedUpload(fileName);
+      allow update: if isAdmin()
+        && isValidUid(uid)
+        && isAllowedUpload(fileName);
+      allow delete: if isAdmin();
+    }
+
+    // इतर सर्व स्टोरेज पाथ्स बंद
     match /{allPaths=**} {
       allow read, write: if false;
     }

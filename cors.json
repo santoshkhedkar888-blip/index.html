@@ -1,0 +1,30 @@
+[
+  {
+    "origin": [
+      "https://skcomputer.com",
+      "https://www.skcomputer.com",
+      "https://skcenter.com",
+      "https://www.skcenter.com",
+      "https://sk-computer-53668.web.app",
+      "https://sk-computer-53668.firebaseapp.com",
+      "https://index-html.santoshkhedkar888.workers.dev",
+      "https://santoshkhedkar888-blip.github.io",
+      "http://localhost:5000",
+      "http://127.0.0.1:5000",
+      "http://localhost:5500",
+      "http://127.0.0.1:5500"
+    ],
+    "method": [
+      "GET",
+      "HEAD",
+      "OPTIONS"
+    ],
+    "responseHeader": [
+      "Content-Type",
+      "Content-Disposition",
+      "Authorization",
+      "x-goog-meta-firebaseStorageDownloadTokens"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

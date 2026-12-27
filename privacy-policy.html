@@ -4,140 +4,143 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>गोपनीयता धोरण (Privacy Policy) - SK Computer</title>
-  <meta name="description" content="SK Computer, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) यांचे गोपनीयता धोरण (Privacy Policy).">
+  <meta name="description" content="SK Computer, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर) यांचे अद्ययावत गोपनीयता धोरण, डेटा सुरक्षा, Firebase App Check, Cloudflare, AI सहाय्य आणि Refund धोरण.">
   <meta name="theme-color" content="#1769e0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231769e0'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3ESK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Yatra+One&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    :root {
-      --primary: #1769e0;
-      --success: #198754;
-      --dark: #172033;
-      --gray: #667085;
-      --light: #f5f8ff;
-      --border: #d0d5dd;
-    }
+    :root { --primary: #1769e0; --success: #16a34a; --dark: #0f172a; --gray: #64748b; --light: #f1f6ff; --border: #dbe3f0; }
     body {
-      margin: 0;
-      padding: 15px;
-      min-height: 100vh;
-      font-family: "Noto Sans Devanagari", "Nirmala UI", Mangal, "Segoe UI", Tahoma, sans-serif;
-      color: #1f2937;
-      background: linear-gradient(135deg, #eaf2ff, #f8fbff);
-      line-height: 1.7;
+      margin: 0; padding: 15px; min-height: 100vh;
+      font-family: "Noto Sans Devanagari", "Nirmala UI", "Segoe UI", sans-serif;
+      color: #1e293b; background: linear-gradient(155deg, #eff6ff, #f8fbff); line-height: 1.75;
     }
-    .container { width: 100%; max-width: 920px; margin: auto; }
-    .card {
-      background: #fff;
-      border-radius: 18px;
-      padding: 24px;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    .container { width: 100%; max-width: 940px; margin: auto; }
+    .hero {
+      background: linear-gradient(135deg, #0f3d91, #1769e0, #0284c7);
+      color: #fff; border-radius: 20px; padding: 24px 20px; margin-bottom: 18px; text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
     }
-    .logo { text-align: center; color: var(--primary); font-size: 28px; font-weight: 800; }
-    .subtitle { text-align: center; color: var(--gray); margin-bottom: 12px; font-size: 14px; }
-    .nav-bar { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .logo { font-family: "Yatra One", "Noto Sans Devanagari", serif; font-size: 32px; }
+    .subtitle { opacity: 0.92; font-size: 14px; margin: 4px 0 14px; }
+    .nav-bar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .nav-btn {
-      display: inline-block;
-      background: var(--primary);
-      color: #fff;
-      text-decoration: none;
-      padding: 9px 16px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 14px;
+      display: inline-block; background: #fff; color: #0f4db3; text-decoration: none;
+      padding: 8px 15px; border-radius: 10px; font-weight: 700; font-size: 13.5px;
     }
-    .nav-btn.wa { background: var(--success); }
+    .nav-btn.wa { background: #22c55e; color: #fff; }
+    .nav-btn.outline { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+      margin-bottom: 18px; box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+    }
     h1 { margin-top: 0; font-size: 22px; color: var(--dark); border-bottom: 2px solid var(--light); padding-bottom: 10px; }
     h2 { font-size: 17px; color: var(--primary); margin: 22px 0 8px; }
-    p, li { font-size: 15px; color: #374151; }
+    p, li { font-size: 15px; color: #334155; }
     ul { padding-left: 20px; margin: 8px 0; }
     li { margin-bottom: 6px; }
     .updated { font-size: 13px; color: var(--gray); margin-bottom: 14px; }
-    .contact-box {
-      background: #eff6ff;
-      border-left: 4px solid var(--primary);
-      padding: 15px 18px;
-      margin-top: 12px;
-      border-radius: 8px;
-      font-size: 14px;
+    .note-box {
+      background: #fff7ed; border-left: 4px solid #f59e0b; padding: 13px 16px;
+      border-radius: 10px; font-size: 14px; margin: 12px 0;
     }
-    .contact-box a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .contact-box {
+      background: #eff6ff; border-left: 4px solid var(--primary); padding: 15px 18px;
+      margin-top: 12px; border-radius: 10px; font-size: 14px;
+    }
+    .contact-box a { color: var(--primary); font-weight: 700; text-decoration: none; }
     .site-footer {
-      text-align: center;
-      padding: 18px;
-      background-color: var(--dark);
-      color: #d1d5db;
-      border-radius: 14px;
-      font-size: 14px;
+      text-align: center; padding: 18px; background: var(--dark); color: #cbd5e1;
+      border-radius: 16px; font-size: 14px;
     }
     .site-footer a { color: #60a5fa; text-decoration: none; margin: 0 8px; }
     .site-footer a:hover { text-decoration: underline; }
-    @media (max-width: 600px) {
-      body { padding: 10px; }
-      .card { padding: 16px; border-radius: 14px; }
-      .logo { font-size: 24px; }
-    }
+    @media (max-width: 600px) { body { padding: 10px; } .card { padding: 16px; } }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card">
+    <header class="hero">
       <div class="logo">SK COMPUTER</div>
       <div class="subtitle">आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर)</div>
       <div class="nav-bar">
-        <a class="nav-btn" href="index.html">🏠 मुख्य पोर्टलवर परत जा</a>
-        <a class="nav-btn wa" href="https://wa.me/918888146077" target="_blank" rel="noopener">💬 WhatsApp संपर्क</a>
+        <a class="nav-btn" href="index.html">मुख्य पोर्टल</a>
+        <a class="nav-btn outline" href="terms.html">सेवा अटी (Terms)</a>
+        <a class="nav-btn wa" href="https://wa.me/918888146077" target="_blank" rel="noopener">WhatsApp</a>
       </div>
-    </div>
+    </header>
 
     <main class="card">
       <h1>गोपनीयता धोरण (Privacy Policy)</h1>
-      <div class="updated">शेवटचे अपडेट: नोव्हेंबर २०२६</div>
+      <div class="updated">शेवटचे अपडेट: २४ डिसेंबर २०२६ • लागू: skcomputer.com, skcenter.com व संबंधित पोर्टल</div>
 
       <p>
-        <strong>SK Computer (SK Centre), एकनाथवाडी</strong> येथे आम्ही ग्राहकांच्या वैयक्तिक माहितीच्या आणि कागदपत्रांच्या सुरक्षिततेला सर्वोच्च प्राधान्य देतो. आमचे ऑनलाइन सेवा पोर्टल वापरताना तुमची माहिती कशी संकलित, वापरली आणि सुरक्षित ठेवली जाते हे या धोरणात स्पष्ट केले आहे.
+        <strong>SK Computer (SK Centre), एकनाथवाडी</strong> येथे आम्ही ग्राहकांच्या वैयक्तिक माहितीच्या व शासकीय कागदपत्रांच्या सुरक्षिततेला सर्वोच्च प्राधान्य देतो. हे पोर्टल वापरताना तुमचा डेटा कसा संकलित, संरक्षित, वापरला आणि हटवला जातो याची संपूर्ण माहिती खालीलप्रमाणे आहे.
       </p>
 
       <h2>१. आम्ही कोणती माहिती संकलित करतो?</h2>
       <ul>
         <li><strong>खाते व ओळख माहिती:</strong> पूर्ण नाव, १० अंकी मोबाईल नंबर, ईमेल पत्ता आणि राहण्याचा पत्ता.</li>
-        <li><strong>सेवा व कामाचे तपशील:</strong> तुम्ही निवडलेली सेवा (उदा. पॅन कार्ड, दाखले, ऑनलाइन अर्ज), कामाचा तपशील आणि ग्राहक सूचना.</li>
-        <li><strong>कागदपत्रे:</strong> कामासाठी तुम्ही स्वतः अपलोड केलेले फोटो किंवा PDF कागदपत्रे (कमाल ५ MB प्रति फाइल).</li>
-        <li><strong>पेमेंट व पावती नोंदी:</strong> सेवेचे शुल्क, भरलेली रक्कम, पेमेंट पद्धत (रोख/UPI/इतर) आणि पावती तपशील.</li>
+        <li><strong>सेवा व अर्जाचे तपशील:</strong> निवडलेली सेवा (पॅन कार्ड, दाखले, ७/१२, ऑनलाइन फॉर्म इ.), कामाचा तपशील आणि ग्राहक सूचना.</li>
+        <li><strong>अपलोड केलेली कागदपत्रे:</strong> कामासाठी आवश्यक असलेले स्पष्ट फोटो किंवा PDF कागदपत्रे (कमाल ५ MB प्रति फाइल, कमाल १० कागदपत्रे).</li>
+        <li><strong>पेमेंट व पावती नोंदी:</strong> एकूण शुल्क, भरलेली रक्कम, पेमेंट पद्धत (रोख / UPI / इतर), पावती क्रमांक व रिफंड नोंदी.</li>
       </ul>
 
-      <h2>२. माहितीचा वापर कशासाठी केला जातो?</h2>
-      <ul>
-        <li>तुम्ही नोंदवलेले शासकीय व ऑनलाइन अर्ज अचूकपणे पूर्ण करण्यासाठी.</li>
-        <li>कामाची स्थिती (Status), पावती आणि आवश्यक अपडेट्स ईमेल किंवा WhatsApp द्वारे कळवण्यासाठी.</li>
-        <li>ग्राहक डॅशबोर्डवर तुमची मागील कामे, पेमेंट इतिहास आणि पावत्या सुरक्षितपणे उपलब्ध करून देण्यासाठी.</li>
-      </ul>
-
-      <h2>३. Public Tracking मधील गोपनीयता सुरक्षा</h2>
+      <h2>२. ग्राहकांची संमती (User Consent)</h2>
       <p>
-        आमच्या <strong>Public Tracking</strong> सुविधेमध्ये फक्त अचूक Tracking Code वापरून कामाची स्थिती तपासता येते. ग्राहकांची गोपनीयता जपण्यासाठी येथे <strong>मोबाईल नंबर, ईमेल, पत्ता किंवा अपलोड केलेली कागदपत्रे कधीही दाखवली जात नाहीत</strong>; फक्त मास्क केलेले नाव, सेवेचे नाव, Status आणि पेमेंट स्थिती दिसते.
+        या पोर्टलवर खाते तयार करून, प्रोफाइल सेव्ह करून किंवा नवीन कामाची नोंदणी करताना संमती चेकबॉक्स निवडून तुम्ही तुमच्या कामासाठी लागणारी माहिती व कागदपत्रे शासकीय पोर्टलवर वापरण्याची आणि कामाचे अपडेट्स ईमेल/WhatsApp द्वारे मिळवण्याची स्पष्ट संमती देता.
       </p>
 
-      <h2>४. डेटा सुरक्षा आणि साठवणूक</h2>
-      <ul>
-        <li>तुमचा डेटा आणि कागदपत्रे <strong>Google Firebase (Authentication, Cloud Firestore आणि Firebase Storage)</strong> वर सुरक्षित नियमांअंतर्गत (Security Rules) साठवली जातात.</li>
-        <li>तुमची कागदपत्रे आणि कामाचा तपशील फक्त तुम्ही स्वतः (लॉगिन करून) आणि SK Computer चे अधिकृत संचालक (Admin) पाहू शकतात.</li>
-        <li>आम्ही ग्राहकांची वैयक्तिक माहिती कोणत्याही त्रयस्थ कंपनीला विकत नाही किंवा जाहिरातीसाठी वापरत नाही.</li>
-      </ul>
-
-      <h2>५. तुमचे अधिकार व डेटा हटवण्याची विनंती</h2>
+      <h2>३. Google Analytics, Firebase Analytics व ब्राउझर स्टोरेज</h2>
       <p>
-        तुम्ही तुमची प्रोफाइल माहिती कधीही ग्राहक डॅशबोर्डवरून अद्ययावत करू शकता. काम पूर्ण झाल्यानंतर तुमची अपलोड केलेली कागदपत्रे किंवा खाते हटवण्यासाठी खालील संपर्क क्रमांकावर किंवा ईमेलवर विनंती करू शकता.
+        वेबसाइटचा वेग, वापरकर्त्यांचा अनुभव आणि तांत्रिक त्रुटी सुधारण्यासाठी आम्ही <strong>Firebase Analytics (Google Analytics)</strong> वापरतो. यामध्ये पृष्ठ भेटी (Page Views), डिव्हाइस प्रकार, ब्राउझर आणि साधारण वापराची अनामिक (Anonymous) तांत्रिक आकडेवारी गोळा केली जाते. तुमची वैयक्तिक कागदपत्रे किंवा पासवर्ड Analytics मध्ये कधीही पाठवले जात नाहीत. तसेच थीम पसंती आणि सुरक्षित ऑफलाइन कॅशसाठी ब्राउझरमध्ये स्थानिक स्टोरेज (<code>localStorage</code> / Service Worker Cache) वापरले जाते.
       </p>
 
-      <h2>६. संपर्क माहिती</h2>
+      <h2>४. Public Tracking मधील गोपनीयता सुरक्षा</h2>
+      <p>
+        आमच्या <strong>Public Tracking</strong> सुविधेमध्ये फक्त अचूक Tracking Code वापरून कामाची स्थिती तपासता येते. येथे <strong>मोबाईल नंबर, ईमेल, पत्ता किंवा कागदपत्रे कधीही दाखवली जात नाहीत</strong>; फक्त मास्क केलेले नाव (उदा. सं*** खे***), सेवेचे नाव, Status आणि पेमेंट स्थिती दिसते.
+      </p>
+
+      <h2>५. तृतीय पक्ष सेवा (Third-Party Services)</h2>
+      <ul>
+        <li><strong>Google Firebase (Authentication, Firestore, Storage, App Check, Analytics):</strong> सुरक्षित लॉगिन, डेटाबेस, खाजगी फाइल साठवणूक व बॉट संरक्षणासाठी.</li>
+        <li><strong>Google reCAPTCHA Enterprise:</strong> Firebase App Check अंतर्गत अनधिकृत बॉट विनंत्या व गैरवापर रोखण्यासाठी.</li>
+        <li><strong>Cloudflare व GitHub Pages:</strong> सुरक्षित HTTPS वेबसाइट होस्टिंग, DNS व प्रॉक्सी सुरक्षेसाठी. Cloudflare च्या अद्ययावत <em>Self-Serve Subscription Agreement</em> व <em>Privacy Policy</em> चे नियम १५ जानेवारी २०२७ पासून त्यांच्या धोरणानुसार लागू राहतील.</li>
+        <li><strong>AI सहाय्य सुविधा (पर्यायी — Gemini AI / Cloudflare Worker Proxy):</strong> पोर्टलवरील AI सहाय्यक वापरताना फक्त तुम्ही स्वतः लिहिलेले प्रश्न/मजकूर सुरक्षित Cloudflare Worker प्रॉक्सीद्वारे Google Gemini API कडे पाठवून उत्तर दिले जाते. कृपया AI चॅटमध्ये आधार क्रमांक, पॅन क्रमांक, पासवर्ड किंवा गोपनीय कागदपत्रे शेअर करू नका.</li>
+        <li><strong>WhatsApp:</strong> ग्राहकाच्या विनंतीनुसार कामाचे अपडेट्स व पावती माहिती पाठवण्यासाठी.</li>
+        <li><strong>Google Fonts व Google Maps:</strong> स्पष्ट मराठी फॉन्ट आणि केंद्राचा पत्ता दाखवण्यासाठी.</li>
+      </ul>
+
+      <h2>६. डेटा किती काळ ठेवला जातो? (Data Retention)</h2>
+      <ul>
+        <li><strong>कामासाठी अपलोड केलेली कागदपत्रे:</strong> काम पूर्ण झाल्यापासून सामान्यतः <strong>९० दिवसांपर्यंत</strong> (किंवा ग्राहकाने आधी विनंती केल्यास तात्काळ) सुरक्षित ठेवली जातात आणि त्यानंतर हटवली जातात.</li>
+        <li><strong>पेमेंट व पावती नोंदी:</strong> हिशोब व कायदेशीर पडताळणीसाठी किमान १ ते ३ वर्षे सुरक्षित ठेवले जातात.</li>
+      </ul>
+
+      <h2>७. डेटा हटवण्याची प्रक्रिया (Data Deletion Process)</h2>
+      <p>तुम्ही कधीही तुमची अपलोड केलेली कागदपत्रे किंवा संपूर्ण ग्राहक खाते हटवण्याची विनंती करू शकता:</p>
+      <ul>
+        <li>नोंदणीकृत ईमेलवरून <a href="mailto:santoshkhedkar888@gmail.com">santoshkhedkar888@gmail.com</a> वर ईमेल पाठवा किंवा WhatsApp (8888146077) वर संपर्क साधा.</li>
+        <li>ओळख पडताळणीनंतर <strong>७ कामकाजाच्या दिवसांत</strong> तुमची कागदपत्रे आणि खात्याचा डेटा कायमचा हटवला जातो.</li>
+      </ul>
+
+      <h2>८. परतावा आणि रद्दीकरण धोरण (Refund & Cancellation Policy)</h2>
+      <div class="note-box">
+        <strong>महत्त्वाची सूचना:</strong> शासकीय पोर्टलवर अर्ज सबमिट करण्यापूर्वी तुम्ही काम रद्द (Cancel) केल्यास भरलेले सेवा शुल्क नियमांनुसार परत (Refund) केले जाते. मात्र एकदा शासकीय पोर्टलवर ऑनलाइन फी भरली गेल्यास किंवा अर्ज प्रक्रिया सुरू झाल्यास शासकीय शुल्क परत करता येणार नाही. अधिक तपशीलासाठी आमच्या <a href="terms.html" style="color:#b45309;font-weight:700">सेवा अटी (Terms & Conditions)</a> पहा.
+      </div>
+
+      <h2>९. तक्रार निवारण व संपर्क (Grievance Redressal)</h2>
+      <p>डेटा गोपनीयता, चुकीची नोंद किंवा कोणत्याही तक्रारीसाठी खालील केंद्र संचालकांशी थेट संपर्क साधावा:</p>
       <div class="contact-box">
+        <strong>तक्रार निवारण अधिकारी / संचालक:</strong> संतोष काकासाहेब खेडकर<br>
         <strong>केंद्राचे नाव:</strong> SK Computer (SK Centre)<br>
-        <strong>संचालक:</strong> संतोष काकासाहेब खेडकर<br>
-        <strong>पत्ता:</strong> मु. पो. एकनाथवाडी, ता. पाथर्डी, जि. अहिल्यानगर, महाराष्ट्र<br>
+        <strong>पत्ता:</strong> मु. पो. एकनाथवाडी, ता. पाथर्डी, जि. अहिल्यानगर, महाराष्ट्र - ४१४११३<br>
         <strong>मोबाईल / WhatsApp:</strong> <a href="tel:+918888146077">+91 8888146077</a><br>
-        <strong>ईमेल:</strong> <a href="mailto:santoshkhedkar888@gmail.com">santoshkhedkar888@gmail.com</a>
+        <strong>ईमेल:</strong> <a href="mailto:santoshkhedkar888@gmail.com">santoshkhedkar888@gmail.com</a><br>
+        <strong>वेळ:</strong> सोमवार ते शनिवार, सकाळी ९:३० ते संध्याकाळी ७:३०
       </div>
     </main>
 
@@ -145,7 +148,8 @@
       <div>&copy; 2026 SK Computer. सर्व हक्क राखीव.</div>
       <div style="margin-top:6px">
         <a href="index.html">Home</a> |
-        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="privacy-policy.html">Privacy Policy</a> |
+        <a href="terms.html">Terms & Conditions</a>
       </div>
     </footer>
   </div>
