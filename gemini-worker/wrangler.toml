@@ -2,6 +2,12 @@ name = "sk-computer-gemini-proxy"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
 [vars]
 # तुमची live GitHub Pages व Cloudflare Workers origins (comma-separated).
 ALLOWED_ORIGINS = "https://santoshkhedkar888-blip.github.io,https://sk-computer.santoshkhedkar888.workers.dev"

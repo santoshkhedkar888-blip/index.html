@@ -43,6 +43,7 @@ service firebase.storage {
     function ownsPhone(phone) {
       return signedIn()
         && isValidIndianPhone(phone)
+        && ('phone_number' in request.auth.token)
         && request.auth.token.phone_number is string
         && request.auth.token.phone_number == '+91' + phone;
     }
