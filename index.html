@@ -6,9 +6,13 @@
   <title>SK Computer - आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी</title>
   <meta name="description" content="SK Computer - आपले सरकार व डिजिटल सेवा केंद्र, एकनाथवाडी (ता. पाथर्डी, जि. अहिल्यानगर). पॅन, आधार, उत्पन्न दाखला, ७/१२ व इतर ऑनलाइन सेवा.">
   <meta name="theme-color" content="#1769e0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://firebasestorage.googleapis.com https://*.googleusercontent.com https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://sk-computer-gemini-proxy.santoshkhedkar888.workers.dev https://*.santoshkhedkar888.workers.dev https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://content-firebaseappcheck.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://sk-computer-53668.firebaseapp.com; frame-src 'self' https://www.google.com https://www.recaptcha.net https://recaptcha.google.com https://sk-computer-53668.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self';">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SK Computer - आपले सरकार सेवा केंद्र, एकनाथवाडी">
   <meta property="og:description" content="ऑनलाइन फॉर्म, पॅन, आधार, दाखले व इतर सेवा. WhatsApp: 8888146077">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231769e0'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-size='28' font-family='Arial' font-weight='800' text-anchor='middle' fill='white'%3ESK%3C/text%3E%3C/svg%3E">
   <!-- जलद व आकर्षक मराठी + इंग्रजी फॉन्ट्स (display=swap मुळे पेज लगेच उघडते) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1079,7 +1083,7 @@
         <div class="full" id="passwordField">
           <label for="password">पासवर्ड</label>
           <div class="pw-wrap">
-            <input type="password" id="password" placeholder="तुमचा पासवर्ड (किमान ६ अक्षरे)" autocomplete="current-password" maxlength="128">
+            <input type="password" id="password" placeholder="तुमचा पासवर्ड (किमान ८ अक्षरे)" autocomplete="current-password" maxlength="128">
             <button type="button" id="togglePwBtn" class="pw-toggle" aria-label="पासवर्ड पहा किंवा लपवा" title="पासवर्ड पहा">👁️</button>
           </div>
         </div>
@@ -1196,6 +1200,12 @@
               </div>
               <div id="custAiTriagePreview" class="ai-doc-result hidden"></div>
               <small class="helper-note">सर्व कागदपत्रे ऐच्छिक आहेत. एका कामासाठी कमाल १० स्पष्ट फोटो किंवा PDF फाइल अपलोड करता येतील. फोटो निवडल्यावर "🤖 तपासा" ने स्पष्टता तपासता येते.</small>
+            </div>
+            <div class="full">
+              <label for="jConsent" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:500;font-size:13px">
+                <input type="checkbox" id="jConsent" style="width:18px;height:18px;min-height:18px;margin-top:2px;flex-shrink:0">
+                <span>मी दिलेली माहिती अचूक आहे व मी <a href="privacy-policy.html" target="_blank" rel="noopener">गोपनीयता धोरण</a> आणि <a href="terms.html" target="_blank" rel="noopener">सेवा अटी</a> मान्य करतो/करते. *</span>
+              </label>
             </div>
           </div>
           <button id="addJob" class="btn-green">🚀 काम नोंदवा</button>
@@ -1501,6 +1511,7 @@
       <div style="margin-top:8px">
         <a href="index.html">Home</a> |
         <a href="privacy-policy.html">Privacy Policy</a> |
+        <a href="terms.html">Terms</a> |
         <a href="https://wa.me/918888146077" target="_blank" rel="noopener">WhatsApp मदत</a>
       </div>
     </footer>
@@ -1622,7 +1633,7 @@
     const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp|pdf)$/i;
     const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB प्रति फाइल
     const MAX_DOCS_PER_JOB = 10;            // कमाल १० कागदपत्रे
-    const MAX_PAYMENTS_PER_JOB = 50;        // कमाल ५० पेमेंट नोंदी
+    const MAX_PAYMENTS_PER_JOB = 20;        // कमाल २० पेमेंट नोंदी (firestore.rules शी पूर्ण सुसंगत)
     const MAX_AMOUNT_PAISE = 1000000 * 100; // कमाल ₹10,00,000
     const INDIAN_PHONE_RE = /^[6-9][0-9]{9}$/;
     const TRACK_RATE_LIMIT = { max: 10, windowMs: 60 * 1000, hits: [] };
@@ -1921,8 +1932,12 @@
 
     function maskCustomerName(name) {
       const words = String(name || "").trim().split(/\s+/).filter(Boolean);
-      if (!words.length) return "ग्राहक";
-      return words.slice(0, 3).map(w => firstGrapheme(w) + "***").join(" ");
+      const masked = words.slice(0, 3).map(w => {
+        const cleaned = String(w).replace(/[\s@0-9./\\*\r\n]+/g, "");
+        const ch = firstGrapheme(cleaned);
+        return ch ? ch.slice(0, 6) + "***" : "";
+      }).filter(Boolean);
+      return masked.length ? masked.join(" ") : "ग्राहक";
     }
 
     async function syncPublicTracking(trackingCode, jobLike) {
@@ -1930,15 +1945,19 @@
       if (!code) return;
       const c = calc(jobLike);
       const status = ALLOWED_STATUSES.includes(jobLike.status) ? jobLike.status : "Pending";
+      const payload = {
+        trackingCode: code,
+        maskedName: maskCustomerName(jobLike.custName),
+        service: VALID_SERVICE_SET.has(jobLike.service) ? jobLike.service : "सेवा",
+        status,
+        paymentStatus: c.ps,
+        updatedAt: serverTimestamp()
+      };
+      if (typeof jobLike.id === "string" && jobLike.id.length >= 6 && jobLike.id.length <= 128) {
+        payload.jobId = jobLike.id;
+      }
       try {
-        await setDoc(doc(db, "public_tracking", code), {
-          trackingCode: code,
-          maskedName: maskCustomerName(jobLike.custName),
-          service: VALID_SERVICE_SET.has(jobLike.service) ? jobLike.service : "सेवा",
-          status,
-          paymentStatus: c.ps,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        await setDoc(doc(db, "public_tracking", code), payload, { merge: true });
       } catch (e) {
         console.warn("Public tracking sync skipped:", e.code || e.message);
       }
@@ -1988,7 +2007,7 @@
       return ({
         "auth/invalid-credential": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
         "auth/email-already-in-use": "हा ईमेल आधीच नोंदणीकृत आहे.",
-        "auth/weak-password": "पासवर्ड किमान ६ अक्षरांचा असावा.",
+        "auth/weak-password": "पासवर्ड किमान ८ अक्षरांचा असावा.",
         "auth/invalid-email": "ईमेल पत्ता योग्य नाही.",
         "auth/user-not-found": "या ईमेलने खाते सापडले नाही.",
         "auth/missing-password": "पासवर्ड टाका.",
@@ -2043,13 +2062,24 @@
 
     // नवीन कागदपत्रांचा फक्त Storage path साठवला जातो; लिंक उघडतानाच तयार होते
     function safeDocPath(p) {
-      return typeof p === "string" && p.length <= 300 && /^customer_docs\/[^/]+\/[^/]+$/.test(p) ? p : "";
+      if (typeof p !== "string" || p.length > 300) return "";
+      const parts = p.split("/");
+      if (parts.length !== 3) return "";
+      const [root, folder, fileName] = parts;
+      const safeFile = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,155}\.(jpe?g|png|webp|pdf)$/i.test(fileName);
+      if (!safeFile) return "";
+      if (root === "customer_docs" && /^[A-Za-z0-9_-]{1,128}$/.test(folder)) return p;
+      if (root === "jobs" && /^[6-9][0-9]{9}$/.test(folder)) return p;
+      return "";
     }
 
-    // फक्त त्याच ग्राहकाच्या फोल्डरमधील फाइल
+    // फक्त त्याच ग्राहकाच्या फोल्डरमधील किंवा (Admin/Phone साठी) वैध jobs पाथची फाइल
     function ownDocPath(p, ownerUid) {
       const path = safeDocPath(p);
-      return path && ownerUid && path.startsWith(`customer_docs/${ownerUid}/`) ? path : "";
+      if (!path) return "";
+      if (ownerUid && path.startsWith(`customer_docs/${ownerUid}/`)) return path;
+      if (isAdmin && path.startsWith("jobs/")) return path;
+      return "";
     }
 
     // फक्त आपल्या Firebase Storage मधील लिंक (बाहेरच्या साईटच्या लिंक दाखवत नाही)
@@ -2065,7 +2095,7 @@
       const out = [];
       (Array.isArray(j.documents) ? j.documents : []).slice(0, MAX_DOCS_PER_JOB).forEach(d => {
         const label = String((d && d.label) || "कागदपत्र").slice(0, 80);
-        const path = ownDocPath(d && d.path, j.ownerUid);
+        const path = ownDocPath(d && (d.path || d.documentPath), j.ownerUid);
         if (path) { out.push({ label, path }); return; }
         const url = safeStorageUrl(d && (d.url || d.documentUrl));
         if (url) out.push({ label, url });
@@ -2103,9 +2133,14 @@
       const a = e.target.closest("a[data-doc-path]");
       if (!a) return;
       e.preventDefault();
+      const docPath = safeDocPath(a.dataset.docPath);
+      if (!docPath) {
+        alert("अवैध कागदपत्र पाथ.");
+        return;
+      }
       const w = window.open("", "_blank");   // पॉपअप ब्लॉक होऊ नये म्हणून आधी उघडतो
       try {
-        const url = await getDownloadURL(sRef(storage, a.dataset.docPath));
+        const url = await getDownloadURL(sRef(storage, docPath));
         if (w) { w.opener = null; w.location.href = url; } else window.location.href = url;
       } catch (err) {
         if (w) w.close();
@@ -2382,8 +2417,8 @@
         message($("authMsg"), "कृपया योग्य ईमेल पत्ता टाका.", "error");
         return;
       }
-      if (pw.length < 6) {
-        message($("authMsg"), "पासवर्ड किमान ६ अक्षरांचा असावा.", "error");
+      if (pw.length < 8) {
+        message($("authMsg"), "पासवर्ड किमान ८ अक्षरांचा असावा.", "error");
         return;
       }
       withLoading($("registerBtn"), "खाते तयार होत आहे...", async () => {
@@ -2483,6 +2518,7 @@
       ["pName", "pPhone", "pAddress", "jDetails", "jRemarks", "password", "adminSearch", "custSearch"].forEach(i => {
         if ($(i)) $(i).value = "";
       });
+      if ($("jConsent")) $("jConsent").checked = false;
       if ($("password")) $("password").type = "password";
       if ($("togglePwBtn")) $("togglePwBtn").textContent = "👁️";
       if ($("statusFilter")) $("statusFilter").value = "all";
@@ -2515,7 +2551,7 @@
       try {
         const adminSnap = await getDoc(doc(db, "admins", user.uid));
         if (run !== authRun) return;
-        const adminActive = adminSnap.exists() && adminSnap.data()?.active !== false;
+        const adminActive = adminSnap.exists() && adminSnap.data()?.active === true;
         if (adminActive) {
           isAdmin = true;
           $("servicesCard").classList.add("hidden");
@@ -2610,13 +2646,19 @@
 
     async function saveProfileDoc(p) {
       const u = auth.currentUser;
-      await setDoc(doc(db, "customers", u.uid), {
+      const ref = doc(db, "customers", u.uid);
+      const existing = await getDoc(ref);
+      const payload = {
         name: p.name,
         phone: p.phone,
         address: p.address,
         email: u.email || "",
         updatedAt: serverTimestamp()
-      }, { merge: true });
+      };
+      if (!existing.exists()) {
+        payload.createdAt = serverTimestamp();
+      }
+      await setDoc(ref, payload, { merge: true });
     }
 
     $("saveProfile").addEventListener("click", () => {
@@ -2640,6 +2682,7 @@
       const service = $("jService").value;
       const details = $("jDetails").value.trim();
       const customerRemarks = $("jRemarks").value.trim();
+      const consentAccepted = Boolean($("jConsent") && $("jConsent").checked);
 
       if (!VALID_SERVICE_SET.has(service)) {
         message($("customerMsg"), "कृपया यादीतून योग्य सेवा निवडा.", "error", true);
@@ -2656,6 +2699,11 @@
       }
       if (customerRemarks.length > 500) {
         message($("customerMsg"), "ग्राहक सूचना ५०० अक्षरांपेक्षा कमी असाव्यात.", "error", true);
+        return;
+      }
+      if (!consentAccepted) {
+        message($("customerMsg"), "कृपया गोपनीयता धोरण व अटी मान्य करण्याचा बॉक्स निवडा.", "error", true);
+        if ($("jConsent")) $("jConsent").focus();
         return;
       }
 
@@ -2717,16 +2765,18 @@
             paymentStatus: "Unpaid",
             payments: [],
             adminNotes: "",
+            consentAccepted: true,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp()
           };
 
-          await addDoc(collection(db, "jobs"), newJobPayload);
+          const jobRef = await addDoc(collection(db, "jobs"), newJobPayload);
           jobSaved = true;
-          await syncPublicTracking(trackingCode, newJobPayload);
+          await syncPublicTracking(trackingCode, { ...newJobPayload, id: jobRef.id });
 
           $("jDetails").value = "";
           $("jRemarks").value = "";
+          if ($("jConsent")) $("jConsent").checked = false;
           if ($("custAiTriagePreview")) {
             $("custAiTriagePreview").className = "ai-doc-result hidden";
             $("custAiTriagePreview").textContent = "";
@@ -3519,13 +3569,19 @@
     });
 
     // ---------- Gemini AI Features (1: सहाय्यक, 2: कागदपत्र तपासणी, 3: WhatsApp संदेश, 4: वर्गीकरण) ----------
+    const TRUSTED_PROXY_ORIGIN = new URL(AI_PROXY_URL).origin;
     function normalizeProxyUrl(raw) {
       const v = String(raw || "").trim().replace(/\/+$/, "");
       if (!v) return "";
       try {
         const u = new URL(v);
-        const isLocal = u.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(u.hostname);
-        if (u.protocol === "https:" || isLocal) return u.origin + u.pathname.replace(/\/+$/, "");
+        if (u.protocol !== "https:") return "";
+        // फक्त स्वतःच्या अधिकृत Cloudflare Worker origin लाच परवानगी (ID token गळती टाळण्यासाठी)
+        const isTrustedOrigin =
+          u.origin === TRUSTED_PROXY_ORIGIN ||
+          /^[a-z0-9-]+\.santoshkhedkar888\.workers\.dev$/i.test(u.hostname);
+        if (!isTrustedOrigin) return "";
+        return u.origin + u.pathname.replace(/\/+$/, "");
       } catch (e) {}
       return "";
     }
@@ -3621,12 +3677,7 @@
 
       await withLoading($("aiSendBtn"), "विचारत आहे...", async () => {
         try {
-          const context = {
-            shopHours: "सकाळी ९:३० ते संध्याकाळी ७:३० (SK Computer, एकनाथवाडी)",
-            notices: NOTICES.slice(0, 8),
-            services: SERVICES.map(s => ({ name: s[0], docs: s[1] }))
-          };
-          const data = await callAiProxy("/api/assistant", { question, context });
+          const data = await callAiProxy("/api/assistant", { question });
           if (thinkingEl) thinkingEl.textContent = data.answer || "उत्तर उपलब्ध नाही.";
         } catch (err) {
           if (thinkingEl) {
@@ -3899,7 +3950,7 @@
       const raw = $("aiProxyUrlInput").value.trim();
       const norm = normalizeProxyUrl(raw);
       if (raw && !norm) {
-        message($("aiSettingsMsg"), "कृपया वैध https:// Worker URL टाका.", "error");
+        message($("aiSettingsMsg"), "कृपया फक्त अधिकृत https:// Cloudflare Worker URL टाका.", "error");
         return;
       }
       try {
@@ -3938,6 +3989,13 @@
         }
       });
     });
+
+    // ---------- PWA Service Worker Registration ----------
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
-            </html>
+</html>

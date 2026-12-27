@@ -1,4 +1,4 @@
-const CACHE_NAME = "sk-computer-v3";
+const CACHE_NAME = "sk-computer-v4";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
