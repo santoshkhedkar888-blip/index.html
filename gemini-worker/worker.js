@@ -221,19 +221,35 @@ function extractInteractionText(data) {
   return parts.join("").trim();
 }
 
+async function fetchWithTimeout(url, options, timeoutMs, timeoutMsg) {
+  try {
+    return await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (err) {
+    if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+      throw Object.assign(new Error(timeoutMsg), { status: 504 });
+    }
+    throw err;
+  }
+}
+
 async function callInteractions(env, body) {
   if (!env.GEMINI_API_KEY) {
     console.error(JSON.stringify({ event: "missing_gemini_api_key" }));
     throw Object.assign(new Error("AI सेवा सध्या उपलब्ध नाही."), { status: 500 });
   }
-  const res = await fetch(`${GEMINI_BASE}/v1/interactions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": env.GEMINI_API_KEY
+  const res = await fetchWithTimeout(
+    `${GEMINI_BASE}/v1/interactions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY
+      },
+      body: JSON.stringify({ ...body, store: false })
     },
-    body: JSON.stringify({ ...body, store: false })
-  });
+    30000,
+    "AI सेवेकडून उत्तर येण्यास जास्त वेळ लागला. कृपया पुन्हा प्रयत्न करा."
+  );
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error(JSON.stringify({ event: "gemini_interactions_error", status: res.status, message: data?.error?.message || "" }));
@@ -247,14 +263,19 @@ async function callDecisions(env, body) {
     console.error(JSON.stringify({ event: "missing_gemini_api_key" }));
     throw Object.assign(new Error("AI सेवा सध्या उपलब्ध नाही."), { status: 500 });
   }
-  const res = await fetch(`${GEMINI_BASE}/v1beta/decisions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": env.GEMINI_API_KEY
+  const res = await fetchWithTimeout(
+    `${GEMINI_BASE}/v1beta/decisions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY
+      },
+      body: JSON.stringify(body)
     },
-    body: JSON.stringify(body)
-  });
+    15000,
+    "AI वर्गीकरण सेवेकडून उत्तर येण्यास जास्त वेळ लागला. कृपया पुन्हा प्रयत्न करा."
+  );
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error(JSON.stringify({ event: "gemini_decisions_error", status: res.status, message: data?.error?.message || "" }));
@@ -277,13 +298,15 @@ async function verifyFirebaseUser(request, env, { requireAdmin = false } = {}) {
     throw Object.assign(new Error("Server कॉन्फिगरेशन त्रुटी."), { status: 500 });
   }
 
-  const lookupRes = await fetch(
+  const lookupRes = await fetchWithTimeout(
     `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(env.FIREBASE_WEB_API_KEY)}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken })
-    }
+    },
+    10000,
+    "लॉगिन पडताळणीस जास्त वेळ लागला. कृपया पुन्हा प्रयत्न करा."
   );
   if (!lookupRes.ok) {
     throw Object.assign(new Error("लॉगिन सत्र अवैध किंवा कालबाह्य झाले आहे."), { status: 401 });
@@ -299,14 +322,18 @@ async function verifyFirebaseUser(request, env, { requireAdmin = false } = {}) {
 
   // Admin तपासणी: firestore.rules प्रमाणेच /admins/{uid}.active === true (strict boolean) अनिवार्य
   let isAdmin = false;
-  const adminRes = await fetch(
+  const adminRes = await fetchWithTimeout(
     `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID)}/databases/(default)/documents/admins/${encodeURIComponent(user.localId)}`,
-    { headers: { Authorization: `Bearer ${idToken}` } }
+    { headers: { Authorization: `Bearer ${idToken}` } },
+    10000,
+    "Admin अधिकार पडताळणीस जास्त वेळ लागला. कृपया पुन्हा प्रयत्न करा."
   );
   if (adminRes.ok) {
     const doc = await adminRes.json().catch(() => ({}));
     const activeVal = doc?.fields?.active?.booleanValue;
     isAdmin = activeVal === true;
+  } else if (adminRes.status !== 403 && adminRes.status !== 404) {
+    console.error(JSON.stringify({ event: "admin_lookup_error", status: adminRes.status }));
   }
 
   if (requireAdmin && !isAdmin) {
@@ -363,7 +390,7 @@ async function handleCheckDocument(body, env) {
   if (!base64Data || estimateBase64Bytes(base64Data) > MAX_DOC_BYTES) {
     throw Object.assign(new Error("फाइल रिकामी आहे किंवा 5 MB पेक्षा मोठी आहे."), { status: 400 });
   }
-  if (!/^[A-Za-z0-9+/=]+$/.test(base64Data)) {
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64Data)) {
     throw Object.assign(new Error("अवैध base64 फाइल डेटा."), { status: 400 });
   }
   if (!verifyFileMagicBytes(base64Data, mimeType)) {

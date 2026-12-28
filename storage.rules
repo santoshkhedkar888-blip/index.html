@@ -60,7 +60,7 @@ service firebase.storage {
 
     // 2. ग्राहक पोर्टल कागदपत्रे (व्हेरिफाय केलेला ईमेल आवश्यक; ओव्हरराईट व list ग्राहकासाठी बंद)
     match /customer_docs/{uid}/{fileName} {
-      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow get: if isAdmin() || (verifiedEmail() && request.auth.uid == uid);
       allow list: if isAdmin();
       allow create: if (isAdmin() || (verifiedEmail() && request.auth.uid == uid))
         && isValidUid(uid)

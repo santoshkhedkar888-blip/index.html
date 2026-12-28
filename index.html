@@ -2135,7 +2135,7 @@
       e.preventDefault();
       const docPath = safeDocPath(a.dataset.docPath);
       if (!docPath) {
-        alert("अवैध कागदपत्र पाथ.");
+        showToast("अवैध कागदपत्र पाथ.", "error");
         return;
       }
       const w = window.open("", "_blank");   // पॉपअप ब्लॉक होऊ नये म्हणून आधी उघडतो
@@ -2144,7 +2144,7 @@
         if (w) { w.opener = null; w.location.href = url; } else window.location.href = url;
       } catch (err) {
         if (w) w.close();
-        alert("कागदपत्र उघडता आले नाही.");
+        showToast("कागदपत्र उघडता आले नाही.", "error");
       }
     });
 
@@ -3337,7 +3337,6 @@
         payments: payCheck.payments,
         paidAmount: payCheck.paid,
         paymentStatus: payCheck.ps,
-        ...(sel.aiTriage ? { aiTriage: sel.aiTriage } : {}),
         updatedAt: serverTimestamp()
       };
       const wasCompleted = sel.status === "Completed";

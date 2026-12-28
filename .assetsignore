@@ -9,6 +9,5 @@ firestore.rules
 storage.rules
 README.md
 SECURITY.md
-qrcodejs.LICENSE
 cors.json
 firebase.json
