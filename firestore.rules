@@ -30,32 +30,32 @@ service cloud.firestore {
     //   - custName: string (required on create, 1..100 chars; customer create 2..100 chars)
     //   - custPhone: string (required on customer create, optional/'' for admin; valid Indian phone when non-empty)
     //   - custEmail: string (required on customer create == token.email; optional <= 120 chars for admin)
-    //   - service: string (required on create, 1..100 chars; customer create pinned to 11 exact services)
+    //   - service: string (required on create, 1..100 chars, non-whitespace; customer create pinned to 11 exact services)
     //   - details: string (required on customer create 5..1000 chars; optional <= 2000 chars for admin)
     //   - customerRemarks: string (optional, <= 500 chars for customer, <= 1000 chars for admin)
-    //   - documentUrl: string (optional, '' for customer; valid Firebase Storage URL for admin, <= 1000 chars)
+    //   - documentUrl: string (optional, '' for customer; valid Firebase Storage URL under jobs/ or customer_docs/ with no '..', <= 1000 chars)
     //   - documentPath: string (optional, '' or valid storage path; customer scoped to customer_docs/{uid}/...)
     //   - documents: list of maps (optional, max 10 items; each validated strictly)
     //   - status: string (required on create; enum: Pending, Processing, In Progress, Completed, Delivered, Cancelled)
     //   - totalAmount: number (required, 0..1000000; 0 on customer create)
     //   - paidAmount: number (required, 0..totalAmount; 0 on customer create)
     //   - paymentStatus: string (optional on admin update; enum: Unpaid, Partial, Paid; consistent with amounts)
-    //   - payments: list of maps (optional, max 20 items; all indices 0..19 strictly validated; [] on customer create)
+    //   - payments: list of maps (optional, max 20 items; all indices 0..19 strictly validated with valid calendar date/time; [] on customer create)
     //   - adminNotes: string (required '' on customer create; optional <= 2000 chars for admin)
     //   - consentAccepted: bool (required true on customer create; locked once true on admin update)
-    //   - aiTriage: map (optional, admin-only; strict 12-field schema matching normalizeTriageResult)
+    //   - aiTriage: map (optional, admin-only; strict 12-field schema matching normalizeTriageResult, non-whitespace strings, ISO-8601 UTC classifiedAt)
     //   - createdAt: timestamp (required == request.time on create; immutable if present on update)
     //   - updatedAt: timestamp (required == request.time on create/update)
-    //   Access: list only for admin or ownerUid == auth.uid; get also allows phone-auth only for offline jobs (ownerUid == '').
+    //   Access: list only for admin or ownerUid == auth.uid; get only for admin, ownerUid == auth.uid, or phone-auth on offline jobs (ownerUid == '').
     //
     // Collection: expenses
     // Document ID: {expenseId} (^[A-Za-z0-9_-]{1,64}$)
     // Fields:
-    //   - title: string (required, 2..120 chars)
-    //   - category: string (required, 2..60 chars)
+    //   - title: string (required, 2..120 chars, non-whitespace)
+    //   - category: string (required, 2..60 chars, non-whitespace)
     //   - amount: number (required, > 0 && <= 1000000)
     //   - mode: string (required, enum: 'रोख', 'UPI', 'इतर')
-    //   - date: string (required, strict YYYY-MM-DD)
+    //   - date: string (required, strict calendar-valid YYYY-MM-DD; rejects Feb 30/31 and Apr/Jun/Sep/Nov 31)
     //   - note: string (optional, <= 300 chars)
     //   - adminUid: string (required, == request.auth.uid on create; immutable on update)
     //   - createdAt: timestamp (required == request.time on create; immutable on update)
@@ -65,9 +65,9 @@ service cloud.firestore {
     // Document ID: {code} (get: ^[A-Z0-9_-]{6,40}$; customer create: ^SK-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$; admin create/update: ^[A-Z0-9_-]{10,40}$)
     // Fields:
     //   - trackingCode: string (required, == code)
-    //   - jobId: string (optional for admin, required for customer create; 6..128 chars; linked to owned job; immutable once set)
+    //   - jobId: string (optional for admin, required for customer create; ^[A-Za-z0-9_-]{6,128}$; linked to owned job; immutable once set)
     //   - maskedName: string (required, 1..60 chars; must be 'ग्राहक' or contain '***', no '@' or 6+ digits/newlines)
-    //   - service: string (required, 1..100 chars; matches linked job for customer create)
+    //   - service: string (required, 1..100 chars, non-whitespace; matches linked job for customer create)
     //   - status: string (required, valid status enum; 'Pending' on customer create)
     //   - paymentStatus: string (required, valid paymentStatus enum; 'Unpaid' on customer create)
     //   - updatedAt: timestamp (required, == request.time on create/update)
@@ -77,7 +77,7 @@ service cloud.firestore {
     // Collection: activity_logs (append-only admin audit log)
     // Document ID: {logId}
     // Fields:
-    //   - action: string (required, 1..60 chars)
+    //   - action: string (required, 1..60 chars, non-whitespace)
     //   - targetId: string (required, 0..120 chars)
     //   - summary: string (required, 0..300 chars)
     //   - adminEmail: string (required, '' or verified == request.auth.token.email, <= 120 chars)
@@ -88,7 +88,7 @@ service cloud.firestore {
     // Document ID: {counterId} (^[A-Za-z0-9_-]{1,64}$)
     // Fields:
     //   - value: int (required, 0..10000000; non-decreasing on update)
-    //   - prefix: string (optional, <= 20 chars)
+    //   - prefix: string (optional, <= 20 chars; immutable on update)
     //   - updatedAt: timestamp (required, == request.time)
     //
     // ===============================================================
@@ -175,7 +175,8 @@ service cloud.firestore {
     }
 
     function isValidIsoDate(d) {
-      return d is string && d.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+      return d is string
+        && d.matches('^[0-9]{4}-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|[12][0-9]))$');
     }
 
     function createdAtPreservedOnUpdate() {
@@ -196,7 +197,7 @@ service cloud.firestore {
         && p.amt is number && p.amt > 0 && p.amt <= 1000000
         && p.mode in ['रोख', 'UPI', 'इतर']
         && p.date is string && p.date.size() >= 10 && p.date.size() <= 40
-        && p.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(T[0-9:.]+Z)?$');
+        && p.date.matches('^[0-9]{4}-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|[12][0-9]))(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6})?Z)?$');
     }
 
     function validPaymentsList(payments) {
@@ -274,7 +275,8 @@ service cloud.firestore {
     function isValidStorageUrl(u) {
       return u is string
         && u.size() <= 1000
-        && u.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/sk-computer-53668\\.(firebasestorage\\.app|appspot\\.com)/o/.*');
+        && !u.matches('.*\\.\\..*')
+        && u.matches('^https://firebasestorage\\.googleapis\\.com/v0/b/sk-computer-53668\\.(firebasestorage\\.app|appspot\\.com)/o/(jobs%2F[6-9][0-9]{9}|customer_docs%2F[A-Za-z0-9_-]{1,128})%2F[A-Za-z0-9_-][A-Za-z0-9._-]{0,155}\\.([Jj][Pp][Ee]?[Gg]|[Pp][Nn][Gg]|[Ww][Ee][Bb][Pp]|[Pp][Dd][Ff])(\\?[A-Za-z0-9=&._%-]*)?$');
     }
 
     function validDocument(data) {
@@ -355,18 +357,20 @@ service cloud.firestore {
           'urgencyConfidence', 'urgencyTopProb', 'needsFollowup',
           'needsFollowupProb', 'model', 'classifiedAt'
         ])
-        && t.requestType is string && t.requestType.size() >= 1 && t.requestType.size() <= 60
-        && t.requestTypeLabelMr is string && t.requestTypeLabelMr.size() >= 1 && t.requestTypeLabelMr.size() <= 100
+        && t.requestType is string && t.requestType.size() >= 1 && t.requestType.size() <= 60 && t.requestType.matches('(?s).*\\S.*')
+        && t.requestTypeLabelMr is string && t.requestTypeLabelMr.size() >= 1 && t.requestTypeLabelMr.size() <= 100 && t.requestTypeLabelMr.matches('(?s).*\\S.*')
         && t.requestTypeConfidence is number && t.requestTypeConfidence >= 0 && t.requestTypeConfidence <= 1
         && t.urgencyScore is number && t.urgencyScore >= 0 && t.urgencyScore <= 10
         && t.urgencyLevel is int && t.urgencyLevel >= 0 && t.urgencyLevel <= 3
-        && t.urgencyLabelMr is string && t.urgencyLabelMr.size() >= 1 && t.urgencyLabelMr.size() <= 60
+        && t.urgencyLabelMr is string && t.urgencyLabelMr.size() >= 1 && t.urgencyLabelMr.size() <= 60 && t.urgencyLabelMr.matches('(?s).*\\S.*')
         && t.urgencyConfidence is number && t.urgencyConfidence >= 0 && t.urgencyConfidence <= 1
         && t.urgencyTopProb is number && t.urgencyTopProb >= 0 && t.urgencyTopProb <= 1
         && t.needsFollowup is bool
         && t.needsFollowupProb is number && t.needsFollowupProb >= 0 && t.needsFollowupProb <= 1
-        && t.model is string && t.model.size() >= 1 && t.model.size() <= 80
-        && t.classifiedAt is string && t.classifiedAt.size() >= 10 && t.classifiedAt.size() <= 40;
+        && t.model is string && t.model.size() >= 1 && t.model.size() <= 80 && t.model.matches('(?s).*\\S.*')
+        && t.classifiedAt is string && t.classifiedAt.size() >= 20 && t.classifiedAt.size() <= 40
+        && t.classifiedAt.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,6})?Z$')
+        && isValidIsoDate(t.classifiedAt[0:10]);
     }
 
     // ---------- Customer Profile Validation ----------
@@ -437,7 +441,7 @@ service cloud.firestore {
         && (!('custPhone' in data) || data.custPhone == '' || isValidIndianPhone(data.custPhone))
         && (!('custEmail' in data) || data.custEmail == '' || isValidEmailFormat(data.custEmail))
         && (!('ownerUid' in data) || data.ownerUid == '' || isValidUid(data.ownerUid))
-        && (!('service' in data) || (data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 100))
+        && (!('service' in data) || (data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 100 && data['service'].matches('(?s).*\\S.*')))
         && (!('details' in data) || (data.details is string && data.details.size() <= 2000))
         && (!('customerRemarks' in data) || (data.customerRemarks is string && data.customerRemarks.size() <= 1000))
         && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
@@ -471,8 +475,8 @@ service cloud.firestore {
     function validExpense(d) {
       return d.keys().hasAll(['title', 'category', 'amount', 'mode', 'date', 'adminUid', 'createdAt', 'updatedAt'])
         && d.keys().hasOnly(['title', 'category', 'amount', 'mode', 'date', 'note', 'adminUid', 'createdAt', 'updatedAt'])
-        && d.title is string && d.title.size() >= 2 && d.title.size() <= 120
-        && d.category is string && d.category.size() >= 2 && d.category.size() <= 60
+        && d.title is string && d.title.size() >= 2 && d.title.size() <= 120 && d.title.matches('(?s).*\\S.*')
+        && d.category is string && d.category.size() >= 2 && d.category.size() <= 60 && d.category.matches('(?s).*\\S.*')
         && d.amount is number && d.amount > 0 && d.amount <= 1000000
         && d.mode in ['रोख', 'UPI', 'इतर']
         && isValidIsoDate(d.date)
@@ -488,11 +492,11 @@ service cloud.firestore {
         && d.keys().hasOnly(['trackingCode', 'jobId', 'maskedName', 'service', 'status', 'paymentStatus', 'updatedAt'])
         && isValidTrackingCode(code)
         && d.trackingCode == code
-        && (!('jobId' in d) || (d.jobId is string && d.jobId.size() >= 6 && d.jobId.size() <= 128))
+        && (!('jobId' in d) || (d.jobId is string && d.jobId.matches('^[A-Za-z0-9_-]{6,128}$')))
         && d.maskedName is string && d.maskedName.size() >= 1 && d.maskedName.size() <= 60
         && (d.maskedName == 'ग्राहक' || d.maskedName.matches('^[^\\s@0-9./\\\\*]{1,6}\\*\\*\\*( [^\\s@0-9./\\\\*]{1,6}\\*\\*\\*){0,2}$'))
         && !d.maskedName.matches('(?s).*(@|[0-9]{6,}|\\n|\\r).*')
-        && d['service'] is string && d['service'].size() >= 1 && d['service'].size() <= 100
+        && d['service'] is string && d['service'].size() >= 1 && d['service'].size() <= 100 && d['service'].matches('(?s).*\\S.*')
         && isValidStatus(d.status)
         && isValidPaymentStatus(d.paymentStatus)
         && d.updatedAt is timestamp;
@@ -501,7 +505,7 @@ service cloud.firestore {
     function customerOwnsLinkedJob(code, d) {
       return 'jobId' in d
         && d.jobId is string
-        && d.jobId.size() >= 6 && d.jobId.size() <= 128
+        && d.jobId.matches('^[A-Za-z0-9_-]{6,128}$')
         && exists(/databases/$(database)/documents/jobs/$(d.jobId))
         && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.get('ownerUid', '') == request.auth.uid
         && get(/databases/$(database)/documents/jobs/$(d.jobId)).data.get('trackingCode', '') == code
@@ -549,10 +553,9 @@ service cloud.firestore {
     }
 
     match /jobs/{id} {
-      // Nonexistent docs साठी clean not-found; phone-auth read फक्त offline admin-created (ownerUid == '') जॉबसाठी
+      // फक्त admin, owner किंवा offline admin-created (ownerUid == '') जॉबसाठी phone-auth read
       allow get: if isAdmin() || (signedIn() && (
-        resource == null
-        || resource.data.get('ownerUid', '') == request.auth.uid
+        resource.data.get('ownerUid', '') == request.auth.uid
         || (resource.data.get('ownerUid', '') == ''
           && hasTokenPhone()
           && isValidIndianPhone(resource.data.get('custPhone', ''))
@@ -636,7 +639,6 @@ service cloud.firestore {
           (isAdmin()
             && isAdminTrackingCode(code)
             && (!('jobId' in request.resource.data)
-              || request.resource.data.jobId == ''
               || exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))))
           || (verifiedEmail() && !isAdmin()
             && isStrongTrackingCode(code)
@@ -653,7 +655,7 @@ service cloud.firestore {
           (resource.data.get('jobId', '') != ''
             && request.resource.data.get('jobId', '') == resource.data.get('jobId', ''))
           || (resource.data.get('jobId', '') == ''
-            && (request.resource.data.get('jobId', '') == ''
+            && (!('jobId' in request.resource.data)
               || exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))))
         );
       allow delete: if isAdmin();
@@ -672,7 +674,7 @@ service cloud.firestore {
           request.resource.data.adminEmail == ''
           || (verifiedEmail() && hasTokenEmail() && request.resource.data.adminEmail == request.auth.token.email)
         )
-        && request.resource.data.action is string && request.resource.data.action.size() >= 1 && request.resource.data.action.size() <= 60
+        && request.resource.data.action is string && request.resource.data.action.size() >= 1 && request.resource.data.action.size() <= 60 && request.resource.data.action.matches('(?s).*\\S.*')
         && request.resource.data.targetId is string && request.resource.data.targetId.size() <= 120
         && request.resource.data.summary is string && request.resource.data.summary.size() <= 300
         && request.resource.data.createdAt == request.time;
@@ -687,7 +689,8 @@ service cloud.firestore {
       allow update: if isAdmin()
         && counterId.matches('^[A-Za-z0-9_-]{1,64}$')
         && validCounter(request.resource.data)
-        && request.resource.data.value >= resource.data.value;
+        && request.resource.data.value >= resource.data.value
+        && request.resource.data.get('prefix', '') == resource.data.get('prefix', '');
       allow delete: if false;
     }
 

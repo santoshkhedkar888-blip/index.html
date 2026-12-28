@@ -2025,7 +2025,7 @@
       return `upi://pay?pa=${encodeURIComponent(SHOP_UPI_ID)}&pn=${encodeURIComponent(SHOP_NAME)}&am=${fromPaise(amtP).toFixed(2)}&cu=INR&tn=${encodeURIComponent(tn)}`;
     }
 
-    // QRCode लायब्ररी लोड होईपर्यंत सुरक्षित प्रतीक्षा (बॅकअप CDN साठी)
+    // स्थानिकरित्या होस्ट केलेली QRCode लायब्ररी लोड होईपर्यंत सुरक्षित प्रतीक्षा
     function ensureQRCode(timeoutMs = 6000) {
       if (typeof QRCode !== "undefined") return Promise.resolve(true);
       return new Promise(resolve => {
@@ -3815,18 +3815,25 @@
 
     // Feature 4: कामाचे/चौकशीचे आपोआप वर्गीकरण (gemini-decision-2)
     function normalizeTriageResult(d) {
+      const clamp = (val, min, max) => {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return min;
+        return Math.max(min, Math.min(max, n));
+      };
+      const cleanStr = (val, fallback, maxLen) =>
+        String(val ?? "").trim().slice(0, maxLen) || fallback;
       return {
-        requestType: String(d.requestType || "other"),
-        requestTypeLabelMr: String(d.requestTypeLabelMr || "इतर सेवा"),
-        requestTypeConfidence: Number(d.requestTypeConfidence) || 0,
-        urgencyScore: Number(d.urgencyScore) || 0,
-        urgencyLevel: Math.max(0, Math.min(3, Number(d.urgencyLevel) || 0)),
-        urgencyLabelMr: String(d.urgencyLabelMr || "सामान्य"),
-        urgencyConfidence: Number(d.urgencyConfidence) || 0,
-        urgencyTopProb: Number(d.urgencyTopProb) || 0,
-        needsFollowup: Boolean(d.needsFollowup),
-        needsFollowupProb: Number(d.needsFollowupProb) || 0,
-        model: String(d.model || "gemini-decision-2"),
+        requestType: cleanStr(d && d.requestType, "other", 60),
+        requestTypeLabelMr: cleanStr(d && d.requestTypeLabelMr, "इतर सेवा", 100),
+        requestTypeConfidence: clamp(d && d.requestTypeConfidence, 0, 1),
+        urgencyScore: clamp(d && d.urgencyScore, 0, 10),
+        urgencyLevel: Math.round(clamp(d && d.urgencyLevel, 0, 3)),
+        urgencyLabelMr: cleanStr(d && d.urgencyLabelMr, "सामान्य", 60),
+        urgencyConfidence: clamp(d && d.urgencyConfidence, 0, 1),
+        urgencyTopProb: clamp(d && d.urgencyTopProb, 0, 1),
+        needsFollowup: Boolean(d && d.needsFollowup),
+        needsFollowupProb: clamp(d && d.needsFollowupProb, 0, 1),
+        model: cleanStr(d && d.model, "gemini-decision-2", 80),
         classifiedAt: new Date().toISOString()
       };
     }
