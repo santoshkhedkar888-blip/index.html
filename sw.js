@@ -1,4 +1,4 @@
-const CACHE_NAME = "sk-computer-v5";
+const CACHE_NAME = "sk-computer-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const SHELL_ASSETS = [
   "./privacy-policy.html",
   "./terms.html",
   "./manifest.json",
+  "./qrcode.min.js",
   "./icon-192.png",
   "./icon-512.png"
 ];
@@ -32,6 +33,7 @@ self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+
   // फक्त स्वतःच्या डोमेनवरील स्टॅटिक वेब फाइल्ससाठी कॅश; Firebase / Google / Worker APIs थेट नेटवर्कवरून
   if (url.origin !== self.location.origin) return;
   if (/\.(rules|json)$/i.test(url.pathname) && !url.pathname.endsWith("/manifest.json")) return;
@@ -46,6 +48,12 @@ self.addEventListener("fetch", event => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then(cached => cached || caches.match("./index.html")))
+      .catch(() =>
+        caches.match(req).then(cached => {
+          if (cached) return cached;
+          if (req.mode === "navigate") return caches.match("./index.html");
+          return Response.error();
+        })
+      )
   );
 });
